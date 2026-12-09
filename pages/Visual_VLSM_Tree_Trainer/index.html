@@ -130,13 +130,18 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button onclick="toggleTopologyPanel()" id="btn-toggle-topology" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/20 transition flex items-center gap-1.5">
-                    <i class="ph ph-graph text-base"></i>
+                <button onclick="openCustomDesigner()" id="btn-custom-designer" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 shadow-2xs transition flex items-center gap-1.5" title="Design a custom network">
+                    <i class="ph ph-sliders-horizontal text-base text-slate-500 dark:text-slate-400"></i>
+                    <span class="hidden sm:inline">Custom Network</span>
+                </button>
+
+                <button onclick="toggleTopologyPanel()" id="btn-toggle-topology" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 shadow-2xs transition flex items-center gap-1.5">
+                    <i class="ph ph-graph text-base text-slate-500 dark:text-slate-400"></i>
                     <span id="lbl-toggle-topology">Show Network</span>
                 </button>
 
-                <button onclick="toggleReportPanel()" id="btn-toggle-report" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/20 transition flex items-center gap-1.5">
-                    <i class="ph ph-clipboard-text text-base"></i>
+                <button onclick="toggleReportPanel()" id="btn-toggle-report" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 shadow-2xs transition flex items-center gap-1.5">
+                    <i class="ph ph-clipboard-text text-base text-slate-500 dark:text-slate-400"></i>
                     <span id="lbl-toggle-report">Show Report</span>
                 </button>
 
@@ -311,6 +316,101 @@
         </section>
     </main>
 
+    <!-- Custom Network Designer Modal -->
+    <div id="custom-designer-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-3 sm:p-6" onclick="if(event.target === this) closeCustomDesigner()">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden node-enter">
+            
+            <!-- Modal Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center text-lg">
+                        <i class="ph ph-sliders-horizontal"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">Custom Network Designer</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Configure starting block, reserved ranges, and LAN requirements</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="designerLoadCurrent()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition">
+                        Load Current
+                    </button>
+                    <button type="button" onclick="designerClear()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 text-slate-700 dark:text-slate-200 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-300 dark:border-slate-700 transition">
+                        Clear
+                    </button>
+                    <button type="button" onclick="closeCustomDesigner()" class="text-slate-400 hover:text-slate-800 dark:hover:text-white p-1.5 rounded-lg">
+                        <i class="ph ph-x text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+                
+                <!-- Starting Block & Reserved Ranges -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Starting Block -->
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Starting Block</span>
+                            <span id="designer-total-ips" class="text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">512 IPs</span>
+                        </div>
+                        <div class="flex items-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20 transition">
+                            <input type="text" id="designer-root-ip" placeholder="172.16.0.0" oninput="renderDesignerSummary()"
+                                class="w-full bg-transparent font-mono text-sm font-bold text-slate-900 dark:text-white focus:outline-none">
+                            <span class="font-mono font-bold text-slate-400 mx-1.5">/</span>
+                            <input type="number" id="designer-root-prefix" min="8" max="30" placeholder="23" oninput="renderDesignerSummary()"
+                                class="w-12 bg-transparent font-mono text-sm font-bold text-sky-600 dark:text-sky-400 focus:outline-none text-center">
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Unaligned IPs will be automatically aligned to the Network ID.</p>
+                    </div>
+
+                    <!-- Reserved Subnets -->
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Reserved Ranges (Optional)</span>
+                            <button type="button" onclick="designerAddReserved()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 transition flex items-center gap-1">
+                                <i class="ph ph-plus"></i> Add Range
+                            </button>
+                        </div>
+                        <div id="designer-reserved-list" class="space-y-2 max-h-32 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- LANs Section -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                <i class="ph ph-network text-sky-500 text-base"></i>
+                                <span>LANs &amp; Requirements</span>
+                            </h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">For multiple last addresses (e.g. penultimate &amp; last), separate devices with commas in order: <code>R1, R2</code> or <code>R1, R2, GW</code>.</p>
+                        </div>
+                        <button type="button" onclick="designerAddLan()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-xs transition flex items-center gap-1.5">
+                            <i class="ph ph-plus-bold"></i> Add LAN
+                        </button>
+                    </div>
+
+                    <div id="designer-lans-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90">
+                <div id="designer-summary" class="text-xs font-mono text-slate-600 dark:text-slate-300"></div>
+                <div class="flex items-center gap-2.5 ml-auto">
+                    <button type="button" onclick="closeCustomDesigner()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="applyCustomDesigner()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5">
+                        <i class="ph ph-check-bold"></i> Apply &amp; Start Solving
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Subnet inspector modal -->
     <div id="inspector-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 flex items-center justify-center p-4" onclick="if(event.target === this) closeInspector()">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 node-enter">
@@ -450,6 +550,37 @@
             return { networkInt, prefix, end: networkInt + Math.pow(2, 32 - prefix) - 1 };
         }
 
+        function getSpecialDevicesList(req) {
+            if (Array.isArray(req.specialDevices) && req.specialDevices.length) return req.specialDevices;
+            if (req.specialDevice) return [req.specialDevice];
+            return [];
+        }
+
+        function getSpecialIpList(req, details) {
+            const devs = getSpecialDevicesList(req);
+            if (!devs.length) return [];
+            const lastInt = ipToInt(details.lastHost);
+            return devs.map((dev, idx) => ({
+                device: dev,
+                address: intToIp((lastInt - (devs.length - 1 - idx)) >>> 0),
+                isLast: idx === devs.length - 1
+            }));
+        }
+
+        function formatSpecialIpSummary(req, details) {
+            const list = getSpecialIpList(req, details);
+            if (list.length) return list.map(item => `${item.device} = ${item.address}`).join(', ');
+            return req.getSpecialIp ? req.getSpecialIp(details) : '';
+        }
+
+        function formatSpecialRequirementText(req) {
+            const devs = getSpecialDevicesList(req);
+            if (!devs.length) return '';
+            if (devs.length === 1) return `${devs[0]} uses the last address`;
+            if (devs.length === 2) return `${devs[0]}, ${devs[1]} use the last 2 addresses`;
+            return `${devs.join(', ')} use the last ${devs.length} addresses`;
+        }
+
         // Application state
         let state = {
             scenarioType: 'default',
@@ -474,11 +605,11 @@
         function loadDefaultExercise() {
             state.scenarioType = 'default';
             initExercise("10.108.54.0", 23, [
-                { id: 'lan1', name: 'LAN1', devices: 'R1, H1, S1', hosts: 120, specialDevice: 'R1', getSpecialIp: d => `R1 = ${d.lastHost}` },
-                { id: 'lan2', name: 'LAN2', devices: 'R2, H2, S2', hosts: 120, specialDevice: 'R2', getSpecialIp: d => `R2 = ${d.lastHost}` },
-                { id: 'lan3', name: 'LAN3', devices: 'R1, R2', hosts: 5, specialDevice: 'R1', getSpecialIp: d => `R1 = ${d.lastHost}` },
-                { id: 'lan4', name: 'LAN4', devices: 'R1, GW', hosts: 5, specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` },
-                { id: 'lan5', name: 'LAN5', devices: 'R2, GW', hosts: 5, specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` }
+                { id: 'lan1', name: 'LAN1', devices: 'R1, H1, S1', hosts: 120, specialDevices: ['R1'] },
+                { id: 'lan2', name: 'LAN2', devices: 'R2, H2, S2', hosts: 120, specialDevices: ['R2'] },
+                { id: 'lan3', name: 'LAN3', devices: 'R1, R2', hosts: 5, specialDevices: ['R1'] },
+                { id: 'lan4', name: 'LAN4', devices: 'R1, GW', hosts: 5, specialDevices: ['GW'] },
+                { id: 'lan5', name: 'LAN5', devices: 'R2, GW', hosts: 5, specialDevices: ['GW'] }
             ]);
         }
 
@@ -500,53 +631,49 @@
                 {
                     type: 'enterprise_switch',
                     buildReqs: () => [
-                        { id: 'lan1', name: 'LAN1', devices: 'R1, H1, S1', hosts: pickRandom([60, 100, 120, 200, 240]), specialDevice: 'R1', getSpecialIp: d => `R1 = ${d.lastHost}` },
-                        { id: 'lan2', name: 'LAN2', devices: 'R2, H2, S2', hosts: pickRandom([45, 60, 110, 120]), specialDevice: 'R2', getSpecialIp: d => `R2 = ${d.lastHost}` },
-                        { id: 'lan3', name: 'LAN3', devices: 'R1, R2', hosts: pickRandom([2, 5, 6]), specialDevice: 'R1', getSpecialIp: d => `R1 = ${d.lastHost}` },
-                        { id: 'lan4', name: 'LAN4', devices: 'R1, GW', hosts: pickRandom([2, 5]), specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` },
-                        { id: 'lan5', name: 'LAN5', devices: 'R2, GW', hosts: pickRandom([2, 5]), specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` }
+                        { id: 'lan1', name: 'LAN1', devices: 'R1, H1, S1', hosts: pickRandom([60, 100, 120, 200, 240]), specialDevices: ['R1'] },
+                        { id: 'lan2', name: 'LAN2', devices: 'R2, H2, S2', hosts: pickRandom([45, 60, 110, 120]), specialDevices: ['R2'] },
+                        { id: 'lan3', name: 'LAN3', devices: 'R1, R2', hosts: pickRandom([2, 5, 6]), specialDevices: ['R1'] },
+                        { id: 'lan4', name: 'LAN4', devices: 'R1, GW', hosts: pickRandom([2, 5]), specialDevices: ['GW'] },
+                        { id: 'lan5', name: 'LAN5', devices: 'R2, GW', hosts: pickRandom([2, 5]), specialDevices: ['GW'] }
                     ]
                 },
                 {
                     type: 'segmented_switches',
                     buildReqs: () => [
-                        { id: 'lan_sw2', name: 'LAN-A', devices: 'GW, R1, H2', hosts: pickRandom([50, 90, 120, 180]), specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` },
-                        { id: 'lan_sw3', name: 'LAN-B', devices: 'R2, H1', hosts: pickRandom([25, 45, 60, 110]), specialDevice: 'R2', getSpecialIp: d => `R2 = ${d.lastHost}` },
-                        { id: 'lan_srv', name: 'Server-LAN', devices: 'GW, Server', hosts: pickRandom([10, 14, 24, 28]), specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` },
-                        { id: 'lan_link', name: 'Transit-R1-R2', devices: 'R1, R2', hosts: pickRandom([2, 5, 6]), specialDevice: 'R1', getSpecialIp: d => `R1 = ${d.lastHost}` },
-                        { id: 'lan_gw_r1', name: 'P2P-GW-R1', devices: 'GW, R1', hosts: pickRandom([2, 6, 12]), specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` }
+                        { id: 'lan1', name: 'LAN1', devices: 'GW, R1, H2', hosts: pickRandom([50, 90, 120, 180]), specialDevices: ['GW'] },
+                        { id: 'lan2', name: 'LAN2', devices: 'R2, H1', hosts: pickRandom([25, 45, 60, 110]), specialDevices: ['R2'] },
+                        { id: 'lan3', name: 'LAN3', devices: 'GW, S1', hosts: pickRandom([10, 14, 24, 28]), specialDevices: ['GW'] },
+                        { id: 'lan4', name: 'LAN4', devices: 'R1, R2', hosts: pickRandom([2, 5, 6]), specialDevices: ['R1'] },
+                        { id: 'lan5', name: 'LAN5', devices: 'GW, R1', hosts: pickRandom([2, 6, 12]), specialDevices: ['GW'] }
                     ]
                 },
                 {
                     type: 'dmz_cloud',
                     buildReqs: () => [
-                        { id: 'lan1', name: 'LAN1', devices: 'R1, H1', hosts: pickRandom([60, 100, 120, 220]), specialDevice: 'R1', getSpecialIp: d => `R1 = ${d.lastHost}` },
-                        { id: 'lan2', name: 'LAN2', devices: 'R2, H2', hosts: pickRandom([25, 50, 60, 110]), specialDevice: 'R2', getSpecialIp: d => `R2 = ${d.lastHost}` },
-                        { id: 'srv_lan', name: 'Server-LAN', devices: 'R2, S1', hosts: pickRandom([12, 24, 28]), specialDevice: 'R2', getSpecialIp: d => `R2 = ${d.lastHost}` },
-                        { id: 'mgmt_lan', name: 'Mgmt-LAN', devices: 'GW, M1', hosts: pickRandom([6, 10, 14]), specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` },
-                        { id: 'core_link', name: 'Core-Link', devices: 'R1, R2', hosts: pickRandom([2, 5]), specialDevice: 'R1', getSpecialIp: d => `R1 = ${d.lastHost}` }
+                        { id: 'lan1', name: 'LAN1', devices: 'R1, H1', hosts: pickRandom([60, 100, 120, 220]), specialDevices: ['R1'] },
+                        { id: 'lan2', name: 'LAN2', devices: 'R2, H2', hosts: pickRandom([25, 50, 60, 110]), specialDevices: ['R2'] },
+                        { id: 'lan3', name: 'LAN3', devices: 'R2, S1', hosts: pickRandom([12, 24, 28]), specialDevices: ['R2'] },
+                        { id: 'lan4', name: 'LAN4', devices: 'GW, M1', hosts: pickRandom([6, 10, 14]), specialDevices: ['GW'] },
+                        { id: 'lan5', name: 'LAN5', devices: 'R1, R2', hosts: pickRandom([2, 5]), specialDevices: ['R1'] }
                     ]
                 },
                 {
-                    type: 'hq_branches',
+                    type: 'dual_router_server',
                     buildReqs: () => [
-                        { id: 'hq_lan', name: 'HQ-LAN', devices: 'R-HQ, S1, H1', hosts: pickRandom([120, 220, 350, 480]), specialDevice: 'R-HQ', getSpecialIp: d => `R-HQ = ${d.lastHost}` },
-                        { id: 'br1_lan', name: 'Branch1-LAN', devices: 'R-B1, H2', hosts: pickRandom([50, 60, 110]), specialDevice: 'R-B1', getSpecialIp: d => `R-B1 = ${d.lastHost}` },
-                        { id: 'br2_lan', name: 'Branch2-LAN', devices: 'R-B2, H3', hosts: pickRandom([20, 28, 50]), specialDevice: 'R-B2', getSpecialIp: d => `R-B2 = ${d.lastHost}` },
-                        { id: 'wan1', name: 'WAN-Link1', devices: 'GW, R-B1', hosts: 2, specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` },
-                        { id: 'wan2', name: 'WAN-Link2', devices: 'GW, R-B2', hosts: 2, specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` },
-                        { id: 'dmz', name: 'DMZ-Net', devices: 'GW, S-Web', hosts: pickRandom([6, 12, 14]), specialDevice: 'GW', getSpecialIp: d => `GW = ${d.lastHost}` }
+                        { id: 'lan1', name: 'LAN1', devices: 'H1, R1', hosts: pickRandom([40, 60, 100, 120]), specialDevices: ['R1'] },
+                        { id: 'lan2', name: 'LAN2', devices: 'H2, R2', hosts: pickRandom([60, 110, 180, 200]), specialDevices: ['R2'] },
+                        { id: 'lan3', name: 'LAN3', devices: 'R1, R2, GW', hosts: pickRandom([10, 20, 50, 100]), specialDevices: ['R1', 'R2', 'GW'] },
+                        { id: 'lan4', name: 'LAN4', devices: 'S1, GW', hosts: pickRandom([10, 18, 20, 28]), specialDevices: ['GW'] }
                     ]
                 },
                 {
-                    type: 'multi_router_core',
+                    type: 'linear_gateway',
                     buildReqs: () => [
-                        { id: 'net_eng', name: 'LAN-Eng', devices: 'R1, H1, H2', hosts: pickRandom([60, 100, 120, 200]), specialDevice: 'R1', getSpecialIp: d => `R1 = ${d.lastHost}` },
-                        { id: 'net_srv', name: 'Server-Farm', devices: 'R2, S1, S2', hosts: pickRandom([24, 28, 55, 60]), specialDevice: 'R2', getSpecialIp: d => `R2 = ${d.lastHost}` },
-                        { id: 'net_mgmt', name: 'LAN-Mgmt', devices: 'R3, Admin', hosts: pickRandom([6, 10, 14, 25]), specialDevice: 'R3', getSpecialIp: d => `R3 = ${d.lastHost}` },
-                        { id: 'p2p_12', name: 'Core-1-2', devices: 'R1, R2', hosts: pickRandom([2, 5]), specialDevice: 'R1', getSpecialIp: d => `R1 = ${d.lastHost}` },
-                        { id: 'p2p_23', name: 'Core-2-3', devices: 'R2, R3', hosts: pickRandom([2, 5]), specialDevice: 'R2', getSpecialIp: d => `R2 = ${d.lastHost}` },
-                        { id: 'p2p_13', name: 'Core-1-3', devices: 'R1, R3', hosts: pickRandom([2, 5]), specialDevice: 'R3', getSpecialIp: d => `R3 = ${d.lastHost}` }
+                        { id: 'lan1', name: 'LAN1', devices: 'H1, R1', hosts: pickRandom([50, 100, 120, 200]), specialDevices: ['R1'] },
+                        { id: 'lan2', name: 'LAN2', devices: 'H2, R2', hosts: pickRandom([40, 60, 100, 120]), specialDevices: ['R2'] },
+                        { id: 'lan3', name: 'LAN3', devices: 'R1, R2', hosts: pickRandom([10, 25, 50]), specialDevices: ['R1', 'R2'] },
+                        { id: 'lan4', name: 'LAN4', devices: 'S1, R2, GW', hosts: pickRandom([14, 20, 28]), specialDevices: ['R2', 'GW'] }
                     ]
                 }
             ];
@@ -599,18 +726,23 @@
             nodeIdCounter = 1;
             state.rootNetworkInt = ipToInt(rootIp);
             state.rootPrefix = rootPrefix;
-            state.requirements = reqs.map(r => ({
-                id: r.id,
-                name: r.name,
-                devices: r.devices,
-                hosts: r.hosts,
-                specialDevice: r.specialDevice,
-                getSpecialIp: r.getSpecialIp,
-                forcedNetwork: r.forcedNetwork || '',
-                forcedPrefix: r.forcedPrefix || '',
-                targetPrefix: getOptimalPrefix(r.hosts),
-                assignedNodeId: null
-            }));
+            state.requirements = reqs.map(r => {
+                const specialDevices = Array.isArray(r.specialDevices)
+                    ? r.specialDevices.filter(Boolean)
+                    : (r.specialDevice ? [r.specialDevice] : []);
+                return {
+                    id: r.id,
+                    name: r.name,
+                    devices: r.devices || '',
+                    hosts: r.hosts,
+                    specialDevices,
+                    specialDevice: specialDevices.length ? specialDevices[specialDevices.length - 1] : null,
+                    forcedNetwork: r.forcedNetwork || '',
+                    forcedPrefix: r.forcedPrefix || '',
+                    targetPrefix: getOptimalPrefix(r.hosts),
+                    assignedNodeId: null
+                };
+            });
             
             state.selectedReqId = state.requirements[0]?.id || null;
             state.nodes = {};
@@ -642,6 +774,327 @@
         function resetTree() {
             initExercise(intToIp(state.rootNetworkInt), state.rootPrefix, state.requirements);
             showToast("Tree reset to initial state.", "info");
+        }
+
+        /**
+         * CUSTOM NETWORK DESIGNER
+         */
+        let designerState = {
+            rootIp: '',
+            rootPrefix: 23,
+            reserved: [],
+            lans: []
+        };
+
+        function openCustomDesigner() {
+            designerLoadCurrent(true);
+            document.getElementById('custom-designer-modal').classList.remove('hidden');
+        }
+
+        function closeCustomDesigner() {
+            document.getElementById('custom-designer-modal').classList.add('hidden');
+        }
+
+        function designerLoadCurrent(silent = false) {
+            designerState.rootIp = intToIp(state.rootNetworkInt);
+            designerState.rootPrefix = state.rootPrefix;
+            designerState.reserved = state.reservedSubnets.map(r => ({
+                network: r.network || '',
+                prefix: r.prefix || ''
+            }));
+            designerState.lans = state.requirements.map(r => ({
+                name: r.name,
+                devices: r.devices || '',
+                hosts: r.hosts,
+                lastDevices: getSpecialDevicesList(r).join(', '),
+                forcedNetwork: r.forcedNetwork || '',
+                forcedPrefix: r.forcedPrefix || ''
+            }));
+            document.getElementById('designer-root-ip').value = designerState.rootIp;
+            document.getElementById('designer-root-prefix').value = designerState.rootPrefix;
+            renderDesigner();
+            if (!silent) showToast("Loaded current network into designer.", "info");
+        }
+
+        function designerClear() {
+            designerState.rootIp = '192.168.0.0';
+            designerState.rootPrefix = 24;
+            designerState.reserved = [];
+            designerState.lans = [
+                { name: 'LAN1', devices: 'H1, R1', hosts: 50, lastDevices: 'R1', forcedNetwork: '', forcedPrefix: '' }
+            ];
+            document.getElementById('designer-root-ip').value = designerState.rootIp;
+            document.getElementById('designer-root-prefix').value = designerState.rootPrefix;
+            renderDesigner();
+        }
+
+        function designerAddReserved() {
+            designerState.reserved.push({ network: '', prefix: '' });
+            renderDesignerReserved();
+            renderDesignerSummary();
+        }
+
+        function designerRemoveReserved(idx) {
+            designerState.reserved.splice(idx, 1);
+            renderDesignerReserved();
+            renderDesignerSummary();
+        }
+
+        function designerAddLan() {
+            const nextNum = designerState.lans.length + 1;
+            designerState.lans.push({
+                name: `LAN${nextNum}`,
+                devices: '',
+                hosts: 10,
+                lastDevices: '',
+                forcedNetwork: '',
+                forcedPrefix: ''
+            });
+            renderDesignerLans();
+            renderDesignerSummary();
+        }
+
+        function designerRemoveLan(idx) {
+            if (designerState.lans.length <= 1) {
+                showToast("At least one LAN is required.", "warning");
+                return;
+            }
+            designerState.lans.splice(idx, 1);
+            renderDesignerLans();
+            renderDesignerSummary();
+        }
+
+        function renderDesigner() {
+            renderDesignerReserved();
+            renderDesignerLans();
+            renderDesignerSummary();
+        }
+
+        function renderDesignerReserved() {
+            const list = document.getElementById('designer-reserved-list');
+            list.innerHTML = '';
+            if (!designerState.reserved.length) {
+                list.innerHTML = '<p class="text-[11px] text-slate-400 italic py-1">No reserved ranges added.</p>';
+                return;
+            }
+
+            designerState.reserved.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-[minmax(0,1fr)_64px_28px] items-center gap-1.5';
+
+                const net = document.createElement('input');
+                net.type = 'text';
+                net.placeholder = '172.16.0.0';
+                net.value = item.network;
+                net.className = 'min-w-0 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono text-slate-800 dark:text-slate-100';
+                net.addEventListener('input', e => {
+                    designerState.reserved[idx].network = e.target.value;
+                    renderDesignerSummary();
+                });
+
+                const pref = document.createElement('input');
+                pref.type = 'number';
+                pref.min = '0';
+                pref.max = '32';
+                pref.placeholder = '27';
+                pref.value = item.prefix;
+                pref.className = 'min-w-0 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs font-mono text-slate-800 dark:text-slate-100 text-center';
+                pref.addEventListener('input', e => {
+                    designerState.reserved[idx].prefix = e.target.value;
+                    renderDesignerSummary();
+                });
+
+                const rm = document.createElement('button');
+                rm.type = 'button';
+                rm.innerHTML = '<i class="ph ph-trash"></i>';
+                rm.className = 'h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 flex items-center justify-center transition';
+                rm.addEventListener('click', () => designerRemoveReserved(idx));
+
+                row.append(net, pref, rm);
+                list.appendChild(row);
+            });
+        }
+
+        function renderDesignerLans() {
+            const list = document.getElementById('designer-lans-list');
+            list.innerHTML = '';
+
+            designerState.lans.forEach((lan, idx) => {
+                const hostsNum = Math.max(1, parseInt(lan.hosts, 10) || 1);
+                const optPrefix = getOptimalPrefix(hostsNum);
+                const usable = Math.pow(2, 32 - optPrefix) - 2;
+
+                const card = document.createElement('div');
+                card.className = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2.5';
+
+                card.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-[110px_130px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_32px] gap-2 items-end">
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">LAN Name</label>
+                            <input type="text" data-field="name" value="${escapeHtml(lan.name)}" placeholder="LAN${idx + 1}"
+                                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Max Hosts</label>
+                            <div class="relative flex items-center">
+                                <input type="number" min="1" max="16777214" data-field="hosts" value="${lan.hosts}"
+                                    class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono font-semibold text-sky-700 dark:text-sky-300 pr-11">
+                                <span data-badge="opt" class="absolute right-2 text-[10px] font-mono font-bold text-slate-400">/${optPrefix}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Devices (opt.)</label>
+                            <input type="text" data-field="devices" value="${escapeHtml(lan.devices)}" placeholder="H1, R1"
+                                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono text-slate-800 dark:text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Last Addr(s) (opt.)</label>
+                            <input type="text" data-field="lastDevices" value="${escapeHtml(lan.lastDevices)}" placeholder="R1 or R1, R2"
+                                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono text-amber-700 dark:text-amber-300">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Forced NetID (opt.)</label>
+                            <input type="text" data-field="forcedNetwork" value="${escapeHtml(lan.forcedNetwork)}" placeholder="e.g. 192.168.255.0"
+                                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono text-slate-800 dark:text-slate-200">
+                        </div>
+                        <button type="button" data-action="remove" title="Remove LAN"
+                            class="h-8 w-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 flex items-center justify-center transition">
+                            <i class="ph ph-trash text-base"></i>
+                        </button>
+                    </div>
+                    <div class="text-[10px] font-mono text-slate-400 flex items-center justify-between">
+                        <span data-info="cap">Optimal subnet: /${optPrefix} (${usable} usable hosts, ${usable + 2} total IPs)</span>
+                    </div>`;
+
+                card.querySelectorAll('input').forEach(inp => {
+                    inp.addEventListener('input', e => {
+                        const field = e.target.dataset.field;
+                        designerState.lans[idx][field] = field === 'hosts' ? e.target.value : e.target.value;
+                        if (field === 'hosts') {
+                            const h = Math.max(1, parseInt(e.target.value, 10) || 1);
+                            const p = getOptimalPrefix(h);
+                            const u = Math.pow(2, 32 - p) - 2;
+                            card.querySelector('[data-badge="opt"]').textContent = `/${p}`;
+                            card.querySelector('[data-info="cap"]').textContent = `Optimal subnet: /${p} (${u} usable hosts, ${u + 2} total IPs)`;
+                        }
+                        renderDesignerSummary();
+                    });
+                });
+
+                card.querySelector('[data-action="remove"]').addEventListener('click', () => designerRemoveLan(idx));
+                list.appendChild(card);
+            });
+        }
+
+        function renderDesignerSummary() {
+            const prefix = parseInt(document.getElementById('designer-root-prefix').value, 10);
+            const totalIpsEl = document.getElementById('designer-total-ips');
+            const summaryEl = document.getElementById('designer-summary');
+
+            const validPrefix = !isNaN(prefix) && prefix >= 8 && prefix <= 30;
+            const totalAvailable = validPrefix ? Math.pow(2, 32 - prefix) : 0;
+            totalIpsEl.textContent = validPrefix ? `${totalAvailable} IPs` : 'Invalid /prefix';
+
+            let reservedIps = 0;
+            designerState.reserved.forEach(r => {
+                const block = r.network.trim() && r.prefix !== '' ? getAddressBlock(r.network.trim(), r.prefix, 0, 32) : null;
+                if (block) reservedIps += Math.pow(2, 32 - block.prefix);
+            });
+
+            const requiredIps = designerState.lans.reduce((sum, l) => {
+                const h = Math.max(1, parseInt(l.hosts, 10) || 1);
+                return sum + Math.pow(2, 32 - getOptimalPrefix(h));
+            }, 0);
+
+            const totalNeeded = requiredIps + reservedIps;
+            const fits = validPrefix && totalNeeded <= totalAvailable;
+
+            summaryEl.innerHTML = `
+                <span class="${fits ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} font-semibold">
+                    ${designerState.lans.length} LAN(s): ${requiredIps} IPs${reservedIps ? ` + ${reservedIps} reserved` : ''} / ${validPrefix ? totalAvailable : '?'} available
+                </span>
+                ${!fits && validPrefix ? '<span class="ml-2 text-rose-500">(Exceeds starting block!)</span>' : ''}
+            `;
+        }
+
+        function applyCustomDesigner() {
+            const ipStr = document.getElementById('designer-root-ip').value.trim();
+            const prefixVal = parseInt(document.getElementById('designer-root-prefix').value, 10);
+
+            const rawIpInt = ipToInt(ipStr);
+            if (rawIpInt === null) {
+                showToast("Invalid starting IP address.", "error");
+                return;
+            }
+            if (isNaN(prefixVal) || prefixVal < 8 || prefixVal > 30) {
+                showToast("Starting prefix must be between /8 and /30.", "error");
+                return;
+            }
+
+            const reservedList = [];
+            for (const r of designerState.reserved) {
+                const net = r.network.trim();
+                const pref = String(r.prefix).trim();
+                if (!net && !pref) continue;
+                const block = getAddressBlock(net, pref, 0, 32);
+                if (!block) {
+                    showToast("Invalid reserved subnet range. Fix or remove it.", "error");
+                    return;
+                }
+                reservedList.push({
+                    id: `reserved_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                    network: intToIp(block.networkInt),
+                    prefix: String(block.prefix)
+                });
+            }
+
+            const newReqs = [];
+            for (let i = 0; i < designerState.lans.length; i++) {
+                const l = designerState.lans[i];
+                const name = l.name.trim() || `LAN${i + 1}`;
+                const hosts = parseInt(l.hosts, 10);
+                if (isNaN(hosts) || hosts < 1) {
+                    showToast(`Invalid host count for ${name}.`, "error");
+                    return;
+                }
+                const optPrefix = getOptimalPrefix(hosts);
+                const forcedNet = l.forcedNetwork.trim();
+                if (forcedNet) {
+                    const forcedBlock = getAddressBlock(forcedNet, String(optPrefix), 8, 30);
+                    if (!forcedBlock) {
+                        showToast(`Forced NetID for ${name} is invalid or not aligned to /${optPrefix}.`, "error");
+                        return;
+                    }
+                }
+                const specialDevices = l.lastDevices.split(',').map(s => s.trim()).filter(Boolean);
+                newReqs.push({
+                    id: `custom_lan_${i + 1}_${Date.now().toString(36).slice(-4)}`,
+                    name,
+                    devices: l.devices.trim(),
+                    hosts,
+                    specialDevices,
+                    forcedNetwork: forcedNet,
+                    forcedPrefix: forcedNet ? String(optPrefix) : ''
+                });
+            }
+
+            const maskInt = (~0 << (32 - prefixVal)) >>> 0;
+            const alignedNetworkInt = (rawIpInt & maskInt) >>> 0;
+            const alignedIpStr = intToIp(alignedNetworkInt);
+
+            state.scenarioType = 'custom';
+            state.reservedSubnets = reservedList;
+            initExercise(alignedIpStr, prefixVal, newReqs);
+            closeCustomDesigner();
+            showToast(`Custom network applied (${newReqs.length} LANs on ${alignedIpStr}/${prefixVal}).`, "success");
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         /**
@@ -698,16 +1151,16 @@
             reservedContainer.replaceChildren();
 
             const headings = document.createElement('div');
-            headings.className = 'grid grid-cols-[48px_minmax(0,1fr)_72px] items-center gap-1.5 text-[9px] font-semibold uppercase tracking-wide text-slate-400';
+            headings.className = 'grid grid-cols-[54px_minmax(0,1fr)_72px] items-center gap-1.5 text-[9px] font-semibold uppercase tracking-wide text-slate-400';
             headings.innerHTML = `<span>LAN</span><span>NetID</span><span>/Prefix</span>`;
             reqContainer.appendChild(headings);
 
             state.requirements.forEach(req => {
                 const row = document.createElement('div');
-                row.className = 'grid grid-cols-[48px_minmax(0,1fr)_72px] items-center gap-1.5';
+                row.className = 'grid grid-cols-[54px_minmax(0,1fr)_72px] items-center gap-1.5';
 
                 const name = document.createElement('span');
-                name.className = 'text-[11px] font-semibold text-slate-600 dark:text-slate-300';
+                name.className = 'text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate';
                 name.textContent = req.name;
 
                 const network = document.createElement('input');
@@ -810,8 +1263,8 @@
 
             return `<g transform="translate(${x}, ${y})" onclick="selectRequirement('${st.id}')" class="cursor-pointer">
                 <rect width="${w}" height="${h}" rx="7" class="${boxClass}" stroke-width="${st.selected || st.assigned ? '1.6' : '1.2'}"/>
-                <text x="${w / 2}" y="${h === 36 ? 15 : 16}" text-anchor="middle" font-size="9.5" font-weight="bold" class="${titleClass}">${line1}</text>
-                <text x="${w / 2}" y="${h === 36 ? 28 : 30}" text-anchor="middle" font-size="8.5" class="fill-amber-600 dark:fill-amber-400">${subText}</text>
+                <text x="${w / 2}" y="${h === 36 ? 15 : 16}" text-anchor="middle" font-size="9.5" font-weight="bold" class="${titleClass}">${escapeHtml(line1)}</text>
+                <text x="${w / 2}" y="${h === 36 ? 28 : 30}" text-anchor="middle" font-size="8.5" class="fill-amber-600 dark:fill-amber-400">${escapeHtml(subText)}</text>
             </g>`;
         }
 
@@ -823,13 +1276,17 @@
                 const req = state.requirements.find(r => r.id === id);
                 if (!req) return { id, assigned: false, selected: false, cidr: 'pending', special: '', hosts: 0 };
                 const selected = !req.assignedNodeId && state.selectedReqId === req.id;
+                const devs = getSpecialDevicesList(req);
                 if (!req.assignedNodeId) {
+                    let specialLabel = '';
+                    if (devs.length === 1) specialLabel = `${devs[0]} = last address`;
+                    else if (devs.length > 1) specialLabel = `${devs.join(', ')} = last ${devs.length}`;
                     return {
                         id: req.id,
                         assigned: false,
                         selected,
                         cidr: 'pending',
-                        special: req.specialDevice ? `${req.specialDevice} = last address` : '',
+                        special: specialLabel,
                         hosts: req.hosts
                     };
                 }
@@ -840,7 +1297,7 @@
                     assigned: true,
                     selected: false,
                     cidr: d.cidr,
-                    special: req.getSpecialIp ? req.getSpecialIp(d) : '',
+                    special: formatSpecialIpSummary(req, d),
                     hosts: req.hosts
                 };
             };
@@ -868,9 +1325,9 @@
                         <text x="78" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-indigo-700 dark:fill-indigo-300">GW</text>
                         <text x="78" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Gateway</text>
                     </g>
-                    ${svgLanPill(526, 12, 294, 36, l4, 'LAN4 (R1-GW)')}
-                    ${svgLanPill(526, 56, 294, 36, l5, 'LAN5 (R2-GW)')}
-                    ${svgLanPill(18, 84, 294, 36, l3, 'LAN3 (R1-R2)')}
+                    ${svgLanPill(526, 12, 294, 36, l4, 'LAN4 (R1, GW)')}
+                    ${svgLanPill(526, 56, 294, 36, l5, 'LAN5 (R2, GW)')}
+                    ${svgLanPill(18, 84, 294, 36, l3, 'LAN3 (R1, R2)')}
                     <path d="M 374 120 L 374 140 L 84 140 L 84 166" fill="none" class="stroke-slate-500" stroke-width="1.5"/>
                     <path d="M 392 120 L 392 147 L 218 147 L 218 166" fill="none" class="stroke-slate-500" stroke-width="1.5"/>
                     <path d="M 410 120 L 410 154 L 352 154 L 352 166" fill="none" class="stroke-slate-500" stroke-width="1.5"/>
@@ -899,7 +1356,7 @@
             }
 
             if (state.scenarioType === 'segmented_switches') {
-                const lSw2 = getLanStatus('lan_sw2'), lSw3 = getLanStatus('lan_sw3'), lSrv = getLanStatus('lan_srv'), lLnk = getLanStatus('lan_link'), lP2p = getLanStatus('lan_gw_r1');
+                const l1 = getLanStatus('lan1'), l2 = getLanStatus('lan2'), l3 = getLanStatus('lan3'), l4 = getLanStatus('lan4'), l5 = getLanStatus('lan5');
                 container.innerHTML = `
                 <svg viewBox="0 0 840 276" class="w-full max-w-4xl h-auto select-none font-mono">
                     <line x1="120" y1="158" x2="156" y2="158" class="stroke-slate-400 dark:stroke-slate-600" stroke-width="1.6" stroke-dasharray="3 2"/>
@@ -947,20 +1404,20 @@
                     <g transform="translate(646, 204)">
                         <rect width="112" height="44" rx="8" class="fill-white dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" stroke-width="1.4"/>
                         ${getSvgDeviceIcon('server', 10, 14)}
-                        <text x="66" y="20" text-anchor="middle" font-size="11" font-weight="bold" class="fill-slate-800 dark:fill-white">Server</text>
-                        <text x="66" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">App Server</text>
+                        <text x="66" y="20" text-anchor="middle" font-size="11" font-weight="bold" class="fill-slate-800 dark:fill-white">S1</text>
+                        <text x="66" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Server</text>
                     </g>
-                    ${svgLanPill(14, 14, 240, 36, lP2p, 'P2P-GW-R1')}
-                    ${svgLanPill(14, 58, 240, 36, lLnk, 'Transit-R1-R2')}
-                    ${svgLanPill(442, 132, 192, 36, lSw2, 'LAN-A (Sw2)')}
-                    ${svgLanPill(642, 132, 192, 36, lSw3, 'LAN-B (Sw3)')}
-                    ${svgLanPill(14, 206, 286, 38, lSrv, 'Server-LAN (Sw4)')}
+                    ${svgLanPill(14, 14, 240, 36, l5, 'LAN5 (GW, R1)')}
+                    ${svgLanPill(14, 58, 240, 36, l4, 'LAN4 (R1, R2)')}
+                    ${svgLanPill(442, 132, 192, 36, l1, 'LAN1 (Sw2)')}
+                    ${svgLanPill(642, 132, 192, 36, l2, 'LAN2 (Sw3)')}
+                    ${svgLanPill(14, 206, 286, 38, l3, 'LAN3 (GW, S1)')}
                 </svg>`;
                 return;
             }
 
             if (state.scenarioType === 'dmz_cloud') {
-                const l1 = getLanStatus('lan1'), l2 = getLanStatus('lan2'), lSrv = getLanStatus('srv_lan'), lMgmt = getLanStatus('mgmt_lan'), lCore = getLanStatus('core_link');
+                const l1 = getLanStatus('lan1'), l2 = getLanStatus('lan2'), l3 = getLanStatus('lan3'), l4 = getLanStatus('lan4'), l5 = getLanStatus('lan5');
                 container.innerHTML = `
                 <svg viewBox="0 0 840 278" class="w-full max-w-4xl h-auto select-none font-mono">
                     <line x1="252" y1="32" x2="178" y2="32" class="stroke-slate-500" stroke-width="1.6"/>
@@ -999,7 +1456,7 @@
                     ${svgSwitchBox(612, 178, 'Sw3', 76)}
                     <line x1="688" y1="190" x2="726" y2="190" class="stroke-slate-500" stroke-width="1.6"/>
                     ${[
-                        { x: 30, label: 'M1', sub: 'Mgmt', icon: 'host' },
+                        { x: 30, label: 'M1', sub: 'Host M1', icon: 'host' },
                         { x: 138, label: 'H1', sub: 'Host 1', icon: 'host' },
                         { x: 250, label: 'H2', sub: 'Host 2', icon: 'host' },
                         { x: 362, label: 'R1', sub: 'Router 1', icon: 'router' },
@@ -1013,83 +1470,161 @@
                             <text x="56" y="34" text-anchor="middle" font-size="8" class="fill-slate-500 dark:fill-slate-400">${dev.sub}</text>
                         </g>
                     `).join('')}
-                    ${svgLanPill(16, 224, 152, 40, lMgmt, 'Mgmt-LAN')}
+                    ${svgLanPill(16, 224, 152, 40, l4, 'LAN4 (GW, M1)')}
                     ${svgLanPill(180, 224, 198, 40, l1, 'LAN1 (R1, H1)')}
                     ${svgLanPill(390, 224, 198, 40, l2, 'LAN2 (R2, H2)')}
-                    ${svgLanPill(600, 224, 224, 40, lSrv, 'Server-LAN (R2, S1)')}
-                    ${svgLanPill(414, 84, 210, 36, lCore, 'Core-Link (R1-R2)')}
+                    ${svgLanPill(600, 224, 224, 40, l3, 'LAN3 (R2, S1)')}
+                    ${svgLanPill(414, 84, 210, 36, l5, 'LAN5 (R1, R2)')}
                 </svg>`;
                 return;
             }
 
-            if (state.scenarioType === 'hq_branches') {
-                const hq = getLanStatus('hq_lan'), br1 = getLanStatus('br1_lan'), br2 = getLanStatus('br2_lan'), w1 = getLanStatus('wan1'), w2 = getLanStatus('wan2'), dmz = getLanStatus('dmz');
+            if (state.scenarioType === 'dual_router_server') {
+                const l1 = getLanStatus('lan1'), l2 = getLanStatus('lan2'), l3 = getLanStatus('lan3'), l4 = getLanStatus('lan4');
                 container.innerHTML = `
-                <svg viewBox="0 0 840 268" class="w-full max-w-4xl h-auto select-none font-mono">
-                    <path d="M 358 32 L 268 32" class="stroke-slate-500" stroke-width="1.8"/>
-                    <path d="M 375 54 L 144 122" stroke="${w1.assigned ? '#10b981' : '#64748b'}" stroke-width="2" ${w1.assigned ? '' : 'stroke-dasharray="4 3"'}/>
-                    <path d="M 465 54 L 696 122" stroke="${w2.assigned ? '#10b981' : '#64748b'}" stroke-width="2" ${w2.assigned ? '' : 'stroke-dasharray="4 3"'}/>
-                    <line x1="420" y1="54" x2="420" y2="122" class="stroke-slate-500" stroke-width="2"/>
-                    ${svgLanPill(38, 12, 230, 40, dmz, 'DMZ-Net')}
-                    <g transform="translate(358, 10)">
-                        <rect width="124" height="44" rx="8" class="fill-indigo-500/15 stroke-indigo-500" stroke-width="1.5"/>
-                        ${getSvgDeviceIcon('gateway', 12, 14)}
-                        <text x="72" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-indigo-700 dark:fill-indigo-300">GW</text>
-                        <text x="72" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Edge Gateway</text>
+                <svg viewBox="0 0 840 278" class="w-full max-w-4xl h-auto select-none font-mono">
+                    <line x1="126" y1="32" x2="178" y2="32" class="stroke-slate-400 dark:stroke-slate-600" stroke-width="1.6" stroke-dasharray="3 2"/>
+                    <line x1="252" y1="32" x2="352" y2="32" class="stroke-slate-400 dark:stroke-slate-600" stroke-width="1.6" stroke-dasharray="3 2"/>
+                    <g transform="translate(18, 12)">
+                        <rect width="108" height="40" rx="7" class="fill-slate-100 dark:fill-slate-800/70 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.2" stroke-dasharray="3 2"/>
+                        ${getSvgDeviceIcon('server', 8, 12)}
+                        <text x="64" y="18" text-anchor="middle" font-size="10" font-weight="bold" class="fill-slate-600 dark:fill-slate-300">External</text>
+                        <text x="64" y="31" text-anchor="middle" font-size="8" class="fill-slate-500 dark:fill-slate-400">9.9.9.9/32</text>
                     </g>
-                    ${svgLanPill(138, 68, 184, 36, w1, 'WAN-Link1')}
-                    ${svgLanPill(518, 68, 184, 36, w2, 'WAN-Link2')}
+                    ${svgSwitchBox(178, 20, 'Sw0', 74)}
+                    <g transform="translate(352, 10)">
+                        <rect width="136" height="44" rx="8" class="fill-indigo-500/15 stroke-indigo-500" stroke-width="1.5"/>
+                        ${getSvgDeviceIcon('gateway', 14, 14)}
+                        <text x="78" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-indigo-700 dark:fill-indigo-300">GW</text>
+                        <text x="78" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Gateway</text>
+                    </g>
+                    <line x1="488" y1="32" x2="544" y2="32" class="stroke-slate-500" stroke-width="1.6"/>
+                    ${svgSwitchBox(544, 20, 'Sw2', 74)}
+                    <line x1="618" y1="32" x2="674" y2="32" class="stroke-slate-500" stroke-width="1.6"/>
+                    <g transform="translate(674, 10)">
+                        <rect width="110" height="44" rx="8" class="fill-white dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" stroke-width="1.4"/>
+                        ${getSvgDeviceIcon('server', 10, 14)}
+                        <text x="66" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-slate-800 dark:fill-white">S1</text>
+                        <text x="66" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Server</text>
+                    </g>
+                    ${svgLanPill(524, 62, 260, 38, l4, 'LAN4 (S1, GW)')}
+
+                    <line x1="420" y1="54" x2="420" y2="96" class="stroke-slate-500" stroke-width="1.8"/>
+                    ${svgSwitchBox(360, 96, 'Sw1', 120)}
+                    ${svgLanPill(18, 86, 300, 38, l3, 'LAN3 (R1, R2, GW)')}
+
+                    <path d="M 380 120 L 380 142 L 104 142 L 104 166" fill="none" class="stroke-slate-500" stroke-width="1.5"/>
+                    <path d="M 405 120 L 405 150 L 294 150 L 294 166" fill="none" class="stroke-slate-500" stroke-width="1.5"/>
+                    <path d="M 435 120 L 435 150 L 544 150 L 544 166" fill="none" class="stroke-slate-500" stroke-width="1.5"/>
+                    <path d="M 460 120 L 460 142 L 734 142 L 734 166" fill="none" class="stroke-slate-500" stroke-width="1.5"/>
                     ${[
-                        { colX: 20, rName: 'R-B1', sub: 'Branch 1', lanTitle: 'Branch1-LAN', st: br1 },
-                        { colX: 296, rName: 'R-HQ', sub: 'Headquarters', lanTitle: 'HQ-LAN', st: hq },
-                        { colX: 572, rName: 'R-B2', sub: 'Branch 2', lanTitle: 'Branch2-LAN', st: br2 }
-                    ].map(site => `
-                        <g>
-                            <rect x="${site.colX + 59}" y="122" width="130" height="42" rx="8" class="fill-white dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" stroke-width="1.5"/>
-                            ${getSvgDeviceIcon('router', site.colX + 70, 135)}
-                            <text x="${site.colX + 134}" y="141" text-anchor="middle" font-size="11" font-weight="bold" class="fill-slate-800 dark:fill-white">${site.rName}</text>
-                            <text x="${site.colX + 134}" y="154" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">${site.sub}</text>
-                            <line x1="${site.colX + 124}" y1="164" x2="${site.colX + 124}" y2="188" class="stroke-slate-500" stroke-width="1.5"/>
-                            ${svgLanPill(site.colX, 188, 248, 46, site.st, site.lanTitle)}
+                        { x: 54, label: 'H1', sub: 'Host 1', icon: 'host' },
+                        { x: 244, label: 'R1', sub: 'Router 1', icon: 'router' },
+                        { x: 494, label: 'R2', sub: 'Router 2', icon: 'router' },
+                        { x: 684, label: 'H2', sub: 'Host 2', icon: 'host' }
+                    ].map(dev => `
+                        <g transform="translate(${dev.x}, 166)">
+                            <rect width="100" height="44" rx="8" class="fill-white dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" stroke-width="1.5"/>
+                            ${getSvgDeviceIcon(dev.icon, 10, 14)}
+                            <text x="60" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-slate-800 dark:fill-white">${dev.label}</text>
+                            <text x="60" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">${dev.sub}</text>
                         </g>
                     `).join('')}
+                    ${svgLanPill(54, 224, 290, 40, l1, 'LAN1 (H1, R1)')}
+                    ${svgLanPill(494, 224, 290, 40, l2, 'LAN2 (H2, R2)')}
                 </svg>`;
                 return;
             }
 
-            const eng = getLanStatus('net_eng'), srv = getLanStatus('net_srv'), mgmt = getLanStatus('net_mgmt'), p12 = getLanStatus('p2p_12'), p23 = getLanStatus('p2p_23'), p13 = getLanStatus('p2p_13');
+            if (state.scenarioType === 'linear_gateway') {
+                const l1 = getLanStatus('lan1'), l2 = getLanStatus('lan2'), l3 = getLanStatus('lan3'), l4 = getLanStatus('lan4');
+                container.innerHTML = `
+                <svg viewBox="0 0 840 278" class="w-full max-w-4xl h-auto select-none font-mono">
+                    <line x1="126" y1="32" x2="210" y2="32" class="stroke-slate-400 dark:stroke-slate-600" stroke-width="1.6" stroke-dasharray="3 2"/>
+                    <g transform="translate(18, 12)">
+                        <rect width="108" height="40" rx="7" class="fill-slate-100 dark:fill-slate-800/70 stroke-slate-300 dark:stroke-slate-700" stroke-width="1.2" stroke-dasharray="3 2"/>
+                        ${getSvgDeviceIcon('server', 8, 12)}
+                        <text x="64" y="18" text-anchor="middle" font-size="10" font-weight="bold" class="fill-slate-600 dark:fill-slate-300">External</text>
+                        <text x="64" y="31" text-anchor="middle" font-size="8" class="fill-slate-500 dark:fill-slate-400">1.1.1.1/32</text>
+                    </g>
+                    <g transform="translate(210, 10)">
+                        <rect width="126" height="44" rx="8" class="fill-indigo-500/15 stroke-indigo-500" stroke-width="1.5"/>
+                        ${getSvgDeviceIcon('gateway', 12, 14)}
+                        <text x="74" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-indigo-700 dark:fill-indigo-300">GW</text>
+                        <text x="74" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Gateway</text>
+                    </g>
+                    <line x1="336" y1="32" x2="430" y2="32" class="stroke-slate-500" stroke-width="1.8"/>
+                    ${svgSwitchBox(430, 20, 'Sw1', 100)}
+                    <line x1="530" y1="32" x2="620" y2="32" class="stroke-slate-500" stroke-width="1.6"/>
+                    <g transform="translate(620, 10)">
+                        <rect width="110" height="44" rx="8" class="fill-white dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" stroke-width="1.4"/>
+                        ${getSvgDeviceIcon('server', 10, 14)}
+                        <text x="66" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-slate-800 dark:fill-white">S1</text>
+                        <text x="66" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Server</text>
+                    </g>
+                    ${svgLanPill(530, 62, 276, 38, l4, 'LAN4 (S1, R2, GW)')}
+
+                    <path d="M 480 44 L 480 120 L 210 120 L 210 166" fill="none" class="stroke-slate-500" stroke-width="1.5"/>
+                    <path d="M 480 44 L 480 120 L 630 120 L 630 166" fill="none" class="stroke-slate-500" stroke-width="1.5"/>
+                    ${svgLanPill(285, 134, 270, 38, l3, 'LAN3 (R1, R2)')}
+
+                    <line x1="134" y1="188" x2="160" y2="188" class="stroke-slate-500" stroke-width="1.6"/>
+                    <line x1="680" y1="188" x2="706" y2="188" class="stroke-slate-500" stroke-width="1.6"/>
+                    ${[
+                        { x: 34, label: 'H1', sub: 'Host 1', icon: 'host' },
+                        { x: 160, label: 'R1', sub: 'Router 1', icon: 'router' },
+                        { x: 580, label: 'R2', sub: 'Router 2', icon: 'router' },
+                        { x: 706, label: 'H2', sub: 'Host 2', icon: 'host' }
+                    ].map(dev => `
+                        <g transform="translate(${dev.x}, 166)">
+                            <rect width="100" height="44" rx="8" class="fill-white dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" stroke-width="1.5"/>
+                            ${getSvgDeviceIcon(dev.icon, 10, 14)}
+                            <text x="60" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-slate-800 dark:fill-white">${dev.label}</text>
+                            <text x="60" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">${dev.sub}</text>
+                        </g>
+                    `).join('')}
+                    ${svgLanPill(34, 224, 260, 40, l1, 'LAN1 (H1, R1)')}
+                    ${svgLanPill(546, 224, 260, 40, l2, 'LAN2 (H2, R2)')}
+                </svg>`;
+                return;
+            }
+
+            // Custom Network Dynamic Topology
+            const cols = Math.min(3, Math.max(1, state.requirements.length));
+            const pillW = 248;
+            const pillH = 44;
+            const gapX = 24;
+            const gapY = 20;
+            const rows = Math.ceil(state.requirements.length / cols);
+            const totalW = Math.max(600, cols * pillW + (cols + 1) * gapX);
+            const totalH = 96 + rows * (pillH + gapY) + 16;
+            const centerX = totalW / 2;
+
+            let pillsHtml = '';
+            let linesHtml = '';
+            state.requirements.forEach((req, idx) => {
+                const r = Math.floor(idx / cols);
+                const c = idx % cols;
+                const rowCount = Math.min(cols, state.requirements.length - r * cols);
+                const rowStartX = (totalW - (rowCount * pillW + (rowCount - 1) * gapX)) / 2;
+                const x = rowStartX + c * (pillW + gapX);
+                const y = 96 + r * (pillH + gapY);
+                const st = getLanStatus(req.id);
+                const title = req.devices ? `${req.name} (${req.devices})` : req.name;
+                linesHtml += `<line x1="${centerX}" y1="56" x2="${x + pillW / 2}" y2="${y}" class="stroke-slate-400 dark:stroke-slate-600" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+                pillsHtml += svgLanPill(x, y, pillW, pillH, st, title);
+            });
+
             container.innerHTML = `
-            <svg viewBox="0 0 840 268" class="w-full max-w-4xl h-auto select-none font-mono">
-                <line x1="420" y1="32" x2="210" y2="145" stroke="${p12.assigned ? '#10b981' : '#64748b'}" stroke-width="2" ${p12.assigned ? '' : 'stroke-dasharray="4 3"'}/>
-                <line x1="210" y1="145" x2="630" y2="145" stroke="${p23.assigned ? '#10b981' : '#64748b'}" stroke-width="2" ${p23.assigned ? '' : 'stroke-dasharray="4 3"'}/>
-                <line x1="420" y1="32" x2="630" y2="145" stroke="${p13.assigned ? '#10b981' : '#64748b'}" stroke-width="2" ${p13.assigned ? '' : 'stroke-dasharray="4 3"'}/>
-                <line x1="475" y1="32" x2="555" y2="32" class="stroke-slate-500" stroke-width="1.6"/>
-                <line x1="210" y1="167" x2="210" y2="198" class="stroke-slate-500" stroke-width="1.6"/>
-                <line x1="630" y1="167" x2="630" y2="198" class="stroke-slate-500" stroke-width="1.6"/>
-                ${svgLanPill(138, 64, 186, 36, p12, 'Core-1-2')}
-                ${svgLanPill(516, 64, 186, 36, p13, 'Core-1-3')}
-                ${svgLanPill(327, 127, 186, 36, p23, 'Core-2-3')}
-                <g transform="translate(365, 10)">
-                    <rect width="110" height="44" rx="8" class="fill-indigo-500/15 stroke-indigo-500" stroke-width="1.5"/>
-                    ${getSvgDeviceIcon('router', 14, 14)}
-                    <text x="66" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-indigo-700 dark:fill-indigo-300">R1</text>
-                    <text x="66" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Core 1</text>
+            <svg viewBox="0 0 ${totalW} ${totalH}" class="w-full max-w-4xl h-auto select-none font-mono">
+                ${linesHtml}
+                <g transform="translate(${centerX - 95}, 12)">
+                    <rect width="190" height="44" rx="8" class="fill-indigo-500/15 stroke-indigo-500" stroke-width="1.5"/>
+                    ${getSvgDeviceIcon('gateway', 12, 14)}
+                    <text x="108" y="20" text-anchor="middle" font-size="11.5" font-weight="bold" class="fill-indigo-700 dark:fill-indigo-300">Custom Network</text>
+                    <text x="108" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">${intToIp(state.rootNetworkInt)}/${state.rootPrefix}</text>
                 </g>
-                <g transform="translate(155, 123)">
-                    <rect width="110" height="44" rx="8" class="fill-white dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" stroke-width="1.5"/>
-                    ${getSvgDeviceIcon('router', 14, 14)}
-                    <text x="66" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-slate-800 dark:fill-white">R2</text>
-                    <text x="66" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Core 2</text>
-                </g>
-                <g transform="translate(575, 123)">
-                    <rect width="110" height="44" rx="8" class="fill-white dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" stroke-width="1.5"/>
-                    ${getSvgDeviceIcon('router', 14, 14)}
-                    <text x="66" y="20" text-anchor="middle" font-size="12" font-weight="bold" class="fill-slate-800 dark:fill-white">R3</text>
-                    <text x="66" y="34" text-anchor="middle" font-size="8.5" class="fill-slate-500 dark:fill-slate-400">Core 3</text>
-                </g>
-                ${svgLanPill(555, 12, 246, 40, eng, 'LAN-Eng')}
-                ${svgLanPill(70, 198, 280, 48, srv, 'Server-Farm')}
-                ${svgLanPill(490, 198, 280, 48, mgmt, 'LAN-Mgmt')}
+                ${pillsHtml}
             </svg>`;
         }
 
@@ -1253,15 +1788,16 @@
                 .forEach(req => {
                     const node = state.nodes[req.assignedNodeId];
                     const d = getSubnetDetails(node.networkInt, node.prefix);
+                    const specialText = formatSpecialIpSummary(req, d);
                     summaryContainer.innerHTML += `
                         <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col gap-1">
                             <div class="flex justify-between items-center">
-                                <span class="font-bold text-emerald-600 dark:text-emerald-400">${req.name} <span class="text-slate-500 dark:text-slate-400 font-normal">(${req.hosts} host)</span></span>
+                                <span class="font-bold text-emerald-600 dark:text-emerald-400">${escapeHtml(req.name)} <span class="text-slate-500 dark:text-slate-400 font-normal">(${req.hosts} host)</span></span>
                                 <span class="text-slate-900 dark:text-white font-bold bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">${d.cidr}</span>
                             </div>
                             <div class="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap justify-between gap-2">
                                 <span>Range: ${d.firstHost} – ${d.lastHost}</span>
-                                <span class="text-sky-600 dark:text-sky-300 font-semibold">${req.getSpecialIp ? req.getSpecialIp(d) : ''}</span>
+                                <span class="text-sky-600 dark:text-sky-300 font-semibold">${escapeHtml(specialText)}</span>
                             </div>
                         </div>`;
                 });
@@ -1281,6 +1817,7 @@
             if (!node) return;
             const d = getSubnetDetails(node.networkInt, node.prefix);
             const assignedReq = node.assignedReqId ? state.requirements.find(r => r.id === node.assignedReqId) : null;
+            const specialText = assignedReq ? formatSpecialIpSummary(assignedReq, d) : '';
 
             document.getElementById('inspector-content').innerHTML = `
                 <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-center space-y-2">
@@ -1319,10 +1856,10 @@
                         <div class="text-amber-600 dark:text-amber-300 mt-0.5">${d.lastHost}</div>
                     </div>
                 </div>
-                ${assignedReq && assignedReq.getSpecialIp ? `
+                ${assignedReq && specialText ? `
                     <div class="bg-emerald-500/10 border border-emerald-500/30 p-3 rounded-xl text-xs">
-                        <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Specified Assignment (${assignedReq.name}):</div>
-                        <div class="font-mono text-slate-900 dark:text-white font-semibold">${assignedReq.getSpecialIp(d)}</div>
+                        <div class="font-bold text-emerald-700 dark:text-emerald-400 mb-1">Specified Assignment (${escapeHtml(assignedReq.name)}):</div>
+                        <div class="font-mono text-slate-900 dark:text-white font-semibold">${escapeHtml(specialText)}</div>
                     </div>` : ''}`;
 
             document.getElementById('inspector-modal').classList.remove('hidden');
@@ -1345,18 +1882,22 @@
 
         function getDeviceAddresses(req, details) {
             const devices = req.devices.split(',').map(d => d.trim()).filter(Boolean);
-            const routers = devices.filter(d => /^(R[\w-]*|GW)$/i.test(d) && d !== req.specialDevice);
-            const hosts = devices.filter(d => !/^(R[\w-]*|GW)$/i.test(d) && d !== req.specialDevice);
+            const specialList = getSpecialIpList(req, details);
+            const specialNames = new Set(specialList.map(s => s.device));
+
+            // Ensure any special device not explicitly listed in devices still appears
+            const nonSpecial = devices.filter(d => !specialNames.has(d));
+            const routers = nonSpecial.filter(d => /^(R[\w-]*|GW)$/i.test(d));
+            const hosts = nonSpecial.filter(d => !/^(R[\w-]*|GW)$/i.test(d));
+
             const addresses = [];
             let nextHost = ipToInt(details.firstHost);
-            let nextRouter = ipToInt(details.lastHost);
+            let nextRouter = (ipToInt(details.lastHost) - specialList.length) >>> 0;
 
-            hosts.forEach(device => addresses.push({ device, address: intToIp(nextHost++) }));
-            if (req.specialDevice && devices.includes(req.specialDevice) && /^(R[\w-]*|GW)$/i.test(req.specialDevice)) nextRouter--;
-            routers.reverse().forEach(device => addresses.push({ device, address: intToIp(nextRouter--) }));
-            if (req.specialDevice && devices.includes(req.specialDevice)) {
-                addresses.push({ device: req.specialDevice, address: details.lastHost });
-            }
+            hosts.forEach(device => addresses.push({ device, address: intToIp(nextHost++), isLast: false }));
+            routers.reverse().forEach(device => addresses.push({ device, address: intToIp(nextRouter--), isLast: false }));
+            specialList.forEach(item => addresses.push({ device: item.device, address: item.address, isLast: item.isLast, isReservedEnd: true }));
+
             return addresses;
         }
 
@@ -1385,6 +1926,7 @@
                     const details = getSubnetDetails(node.networkInt, node.prefix);
                     const content = document.createElement('div');
                     content.className = 'p-3 space-y-2';
+                    const devAddrs = getDeviceAddresses(req, details);
                     content.innerHTML = `
                         <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px]">
                             <dt class="text-slate-500 dark:text-slate-400">Network ID</dt><dd class="font-mono text-right text-slate-700 dark:text-slate-200">${details.network}</dd>
@@ -1392,22 +1934,23 @@
                             <dt class="text-slate-500 dark:text-slate-400">Broadcast</dt><dd class="font-mono text-right text-slate-700 dark:text-slate-200">${details.broadcast}</dd>
                             <dt class="text-slate-500 dark:text-slate-400">Usable range</dt><dd class="font-mono text-right text-slate-700 dark:text-slate-200">${details.firstHost} – ${details.lastHost}</dd>
                         </dl>
+                        ${devAddrs.length ? `
                         <ul class="border-t border-slate-200 dark:border-slate-800 pt-1.5 space-y-1">
-                            ${getDeviceAddresses(req, details).map(item => `
+                            ${devAddrs.map(item => `
                                 <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-[11px]">
                                     <span class="flex min-w-0 items-center gap-1.5">
-                                        <span class="font-medium text-slate-600 dark:text-slate-300">${item.device}</span>
+                                        <span class="font-medium text-slate-600 dark:text-slate-300">${escapeHtml(item.device)}</span>
                                         ${item.address === details.lastHost ? `<span class="rounded bg-amber-500/10 px-1 py-0.5 text-[8px] font-sans font-bold tracking-wide text-amber-600 dark:text-amber-400">LAST</span>` : ''}
                                     </span>
                                     <span class="whitespace-nowrap text-right font-mono font-semibold text-slate-900 dark:text-slate-100">${item.address}</span>
                                 </li>
                             `).join('')}
-                        </ul>`;
+                        </ul>` : ''}`;
                     section.appendChild(content);
                 } else {
                     const pending = document.createElement('p');
                     pending.className = 'px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400';
-                    pending.textContent = `${req.devices} · ${req.hosts} hosts required`;
+                    pending.textContent = req.devices ? `${req.devices} · ${req.hosts} hosts required` : `${req.hosts} hosts required`;
                     section.appendChild(pending);
                 }
                 container.appendChild(section);
@@ -1424,7 +1967,7 @@
                 state.reservedSubnets.forEach(item => {
                     const entry = document.createElement('li');
                     entry.className = 'font-mono text-[11px] text-slate-700 dark:text-slate-300';
-                    const prefixText = item.prefix.trim();
+                    const prefixText = String(item.prefix).trim();
                     const block = item.network.trim() && prefixText !== '' ? getAddressBlock(item.network.trim(), prefixText, 0, 32) : null;
                     entry.textContent = block ? `${intToIp(block.networkInt)}/${block.prefix}` : `${item.network || 'NetID'} / ${prefixText || 'Prefix'}`;
                     list.appendChild(entry);
@@ -1445,6 +1988,8 @@
                 const isSelected = req.id === state.selectedReqId && !isDone;
                 const assignedNode = isDone ? state.nodes[req.assignedNodeId] : null;
                 const assignedDetails = assignedNode ? getSubnetDetails(assignedNode.networkInt, assignedNode.prefix) : null;
+                const specialReqText = formatSpecialRequirementText(req);
+                const specialDoneText = assignedDetails ? formatSpecialIpSummary(req, assignedDetails) : '';
 
                 const card = document.createElement('div');
                 card.onclick = () => selectRequirement(req.id);
@@ -1459,8 +2004,8 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                <span class="font-bold text-sm ${isDone ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">${req.name}</span>
-                                <span class="text-[11px] text-slate-500 dark:text-slate-400">(${req.devices})</span>
+                                <span class="font-bold text-sm ${isDone ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-900 dark:text-white'}">${escapeHtml(req.name)}</span>
+                                ${req.devices ? `<span class="text-[11px] text-slate-500 dark:text-slate-400">(${escapeHtml(req.devices)})</span>` : ''}
                             </div>
                         </div>
                         <div class="shrink-0">
@@ -1475,16 +2020,16 @@
                     <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono text-[11px] text-sky-700 dark:text-sky-300 font-semibold">Up to ${req.hosts} hosts</span>
                         ${isDone ? getColoredPrefixHtml(req.targetPrefix, 'text-xs') : ''}
-                        ${req.specialDevice ? `
+                        ${specialReqText ? `
                             <span class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                                 <i class="ph ph-info text-slate-400"></i>
-                                ${req.specialDevice} uses the last address
+                                ${escapeHtml(specialReqText)}
                             </span>` : ''}
                     </div>
                     ${isDone && assignedDetails ? `
-                        <div class="mt-2 pt-1.5 border-t border-emerald-500/20 flex items-center justify-between text-[11px] font-mono">
+                        <div class="mt-2 pt-1.5 border-t border-emerald-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
                             <span class="text-emerald-700 dark:text-emerald-300 font-bold">${assignedDetails.cidr}</span>
-                            <span class="text-amber-600 dark:text-amber-300 text-[11px] font-semibold">${req.getSpecialIp ? req.getSpecialIp(assignedDetails) : ''}</span>
+                            <span class="text-amber-600 dark:text-amber-300 text-[11px] font-semibold">${escapeHtml(specialDoneText)}</span>
                         </div>` : ''}`;
 
                 container.appendChild(card);
@@ -1558,7 +2103,7 @@
                                 <div class="w-full flex items-center justify-between gap-2">
                                     <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1 truncate">
                                         <i class="ph ph-check-circle-fill"></i>
-                                        ${assignedReq.name}
+                                        ${escapeHtml(assignedReq.name)}
                                     </span>
                                     <button onclick="assignNode('${node.id}')" class="text-[11px] px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition">
                                         Release
@@ -1661,7 +2206,7 @@
             };
 
             toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg backdrop-blur-md text-xs sm:text-sm font-medium max-w-sm node-enter ${styles[type]}`;
-            toast.innerHTML = `<i class="ph ${icons[type]} text-lg shrink-0"></i><span>${message}</span>`;
+            toast.innerHTML = `<i class="ph ${icons[type]} text-lg shrink-0"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
 
             setTimeout(() => {
