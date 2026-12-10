@@ -105,6 +105,15 @@
             height: 2px;
             background-color: var(--connector-color, #475569);
         }
+        #report-panel.is-fullscreen {
+            position: absolute;
+            inset: 0;
+            z-index: 60;
+            width: auto;
+            height: auto;
+            max-height: none;
+            border-top-width: 0;
+        }
         :root {
             --connector-color: #cbd5e1;
         }
@@ -254,8 +263,8 @@
                 <div id="topology-body" class="p-3 sm:p-4 overflow-x-auto flex justify-center"></div>
             </div>
 
-            <div class="flex flex-1 min-h-0 flex-col lg:flex-row">
-                <div id="tree-workspace" class="flex-1 min-w-0 min-h-0 flex flex-col">
+            <div class="flex flex-1 min-h-0 flex-col">
+                <div id="tree-workspace" class="relative flex-1 min-w-0 min-h-0 flex flex-col">
                     <!-- Legend above the tree canvas -->
                     <div class="bg-white/50 dark:bg-slate-900/30 border-b border-slate-200 dark:border-slate-800/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div class="flex flex-wrap items-center gap-4 text-slate-600 dark:text-slate-400">
@@ -275,22 +284,34 @@
                     <div id="tree-viewport" class="flex-1 min-h-[520px] lg:min-h-0 overflow-auto p-6 sm:p-10 flex justify-start items-start">
                         <div id="tree-canvas" class="min-w-max mx-auto flex flex-col items-center pb-16"></div>
                     </div>
+                    <button id="btn-close-report" type="button" class="hidden absolute bottom-0 left-1/2 z-40 flex h-7 w-8 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 shadow-md hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white" title="Close VLSM report" aria-label="Close VLSM report">
+                        <i class="ph ph-caret-down text-sm"></i>
+                    </button>
                 </div>
 
-                <!-- Address report sidebar -->
-                <aside id="report-panel" class="hidden w-full lg:w-[360px] lg:max-h-none max-h-[50vh] shrink-0 lg:border-l border-t lg:border-t-0 border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 overflow-y-auto">
-                    <div class="sticky top-0 z-10 px-4 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-                        <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                            <i class="ph ph-clipboard-text text-indigo-500 text-lg"></i> Address report
-                        </h2>
-                        <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Subnet details and device addresses update as you allocate the tree.</p>
+                <!-- VLSM report below the interactive tree -->
+                <aside id="report-panel" class="hidden h-[42vh] min-h-[220px] max-h-[70vh] w-full shrink-0 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-y-auto lg:h-[38%] lg:max-h-[65%]">
+                    <div id="report-resize-handle" class="sticky top-0 z-20 relative h-1.5 w-full cursor-ns-resize touch-none bg-white/95 dark:bg-slate-900/95 backdrop-blur" title="Drag to resize report height" aria-label="Resize VLSM report">
                     </div>
-                    <div id="address-report" class="p-3 space-y-3"></div>
+                    <div class="sticky top-1.5 z-10 flex items-start justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                <i class="ph ph-clipboard-text text-indigo-500 text-lg"></i> VLSM report
+                            </h2>
+                            <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Address-space map, subnet details, and free ranges update as you allocate the tree.</p>
+                        </div>
+                        <button id="btn-toggle-report-fullscreen" type="button" onclick="toggleReportFullscreen()" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700" title="Expand report in workspace" aria-label="Expand report in workspace">
+                            <i id="icon-report-fullscreen" class="ph ph-arrows-out text-sm"></i>
+                        </button>
+                    </div>
+                    <div id="address-report" class="p-4 sm:p-6 space-y-4"></div>
                 </aside>
             </div>
 
+            <div id="allocation-progress" class="relative z-30 shrink-0 border-t border-slate-200 bg-white/90 px-4 py-2 dark:border-slate-800 dark:bg-slate-900/90"></div>
+
             <!-- Victory banner -->
-            <div id="victory-banner" class="hidden absolute inset-0 bg-slate-900/75 dark:bg-slate-950/85 backdrop-blur-sm z-20 flex items-center justify-center p-4">
+            <div id="victory-banner" class="hidden absolute inset-0 bg-slate-200/70 dark:bg-slate-950/85 backdrop-blur-sm z-20 flex items-center justify-center p-4">
                 <div class="bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl text-center space-y-5 node-enter">
                     <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto text-4xl border border-emerald-500/30">
                         <i class="ph ph-trophy"></i>
@@ -445,6 +466,7 @@
                     ? "p-1.5 rounded-md text-xs bg-white dark:bg-slate-700 text-sky-600 dark:text-sky-400 shadow-xs transition"
                     : "p-1.5 rounded-md text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
             });
+            if (document.getElementById('address-report')) renderReport();
         }
 
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -592,7 +614,9 @@
             nodes: {},
             rootNodeId: null,
             topologyVisible: false,
-            reportVisible: false
+            reportVisible: false,
+            reportFullscreen: false,
+            reportHeightBeforeFullscreen: ''
         };
 
         let nodeIdCounter = 1;
@@ -1108,10 +1132,32 @@
         }
 
         function toggleReportPanel() {
+            if (state.reportVisible && state.reportFullscreen) toggleReportFullscreen();
             state.reportVisible = !state.reportVisible;
             document.getElementById('report-panel').classList.toggle('hidden', !state.reportVisible);
+            document.getElementById('btn-close-report').classList.toggle('hidden', !state.reportVisible);
             document.getElementById('lbl-toggle-report').textContent = state.reportVisible ? "Hide Report" : "Show Report";
             renderReport();
+        }
+
+        function toggleReportFullscreen() {
+            const panel = document.getElementById('report-panel');
+            const button = document.getElementById('btn-toggle-report-fullscreen');
+            const icon = document.getElementById('icon-report-fullscreen');
+            state.reportFullscreen = !state.reportFullscreen;
+
+            if (state.reportFullscreen) {
+                state.reportHeightBeforeFullscreen = panel.style.height;
+                panel.style.height = 'auto';
+            } else {
+                panel.style.height = state.reportHeightBeforeFullscreen;
+                state.reportHeightBeforeFullscreen = '';
+            }
+
+            panel.classList.toggle('is-fullscreen', state.reportFullscreen);
+            icon.className = `ph ${state.reportFullscreen ? 'ph-arrows-in' : 'ph-arrows-out'} text-sm`;
+            button.title = state.reportFullscreen ? 'Restore report layout' : 'Expand report in workspace';
+            button.setAttribute('aria-label', button.title);
         }
 
         function updateConstraintInput(reqId, property, value) {
@@ -1901,80 +1947,366 @@
             return addresses;
         }
 
+        function getReportReservedBlocks(rootStart, rootEnd) {
+            return state.reservedSubnets.reduce((blocks, item) => {
+                const network = (item.network || '').trim();
+                const prefix = String(item.prefix || '').trim();
+                const block = network && prefix ? getAddressBlock(network, prefix, 0, 32) : null;
+                if (block && block.networkInt >= rootStart && block.end <= rootEnd) {
+                    blocks.push({ ...block, id: item.id, name: 'Reserved' });
+                }
+                return blocks;
+            }, []);
+        }
+
+        function rangeToCidrs(start, end) {
+            const blocks = [];
+            let current = start;
+
+            while (current <= end) {
+                let prefix = 32;
+                for (let candidate = 0; candidate <= 32; candidate++) {
+                    const size = Math.pow(2, 32 - candidate);
+                    if (current % size === 0 && current + size - 1 <= end) {
+                        prefix = candidate;
+                        break;
+                    }
+                }
+                const totalAddresses = Math.pow(2, 32 - prefix);
+                blocks.push({ networkInt: current, end: current + totalAddresses - 1, prefix, totalAddresses });
+                current += totalAddresses;
+            }
+
+            return blocks;
+        }
+
+        function getReportSegments(allocatedBlocks, reservedBlocks, rootStart, rootEnd) {
+            const boundaries = new Set([rootStart, rootEnd + 1]);
+            [...allocatedBlocks, ...reservedBlocks].forEach(block => {
+                boundaries.add(block.networkInt);
+                boundaries.add(block.end + 1);
+            });
+            const sortedBoundaries = [...boundaries].sort((a, b) => a - b);
+            const intervals = [];
+
+            for (let i = 0; i < sortedBoundaries.length - 1; i++) {
+                const start = sortedBoundaries[i];
+                const end = sortedBoundaries[i + 1] - 1;
+                const allocation = allocatedBlocks.find(block => block.networkInt <= start && block.end >= end);
+                const reservation = reservedBlocks.find(block => block.networkInt <= start && block.end >= end);
+                const type = allocation ? 'allocated' : reservation ? 'reserved' : 'free';
+                const block = allocation || reservation;
+                const key = type === 'free' ? 'free' : `${type}_${block.id}`;
+                const previous = intervals[intervals.length - 1];
+
+                if (previous && previous.type === type && previous.key === key && previous.end + 1 === start) {
+                    previous.end = end;
+                } else {
+                    intervals.push({ type, key, block, start, end });
+                }
+            }
+
+            return intervals.flatMap(interval => interval.type === 'free'
+                ? rangeToCidrs(interval.start, interval.end).map(block => ({ ...block, type: 'free' }))
+                : [{
+                    ...interval.block,
+                    networkInt: interval.start,
+                    end: interval.end,
+                    totalAddresses: interval.end - interval.start + 1,
+                    type: interval.type
+                }]);
+        }
+
+        function getCurrentAllocationMap() {
+            const rootStart = state.rootNetworkInt;
+            const rootTotal = Math.pow(2, 32 - state.rootPrefix);
+            const rootEnd = rootStart + rootTotal - 1;
+            const rootDetails = getSubnetDetails(rootStart, state.rootPrefix);
+            const palette = ['#38bdf8', '#10b981', '#a78bfa', '#f59e0b', '#ec4899', '#14b8a6', '#6366f1', '#84cc16'];
+            const isDarkTheme = document.documentElement.classList.contains('dark');
+            const freeColor = isDarkTheme ? '#334155' : '#e2e8f0';
+            const freeLegendColor = isDarkTheme ? '#475569' : '#cbd5e1';
+            const allocatedBlocks = state.requirements.reduce((blocks, req, index) => {
+                const node = req.assignedNodeId ? state.nodes[req.assignedNodeId] : null;
+                if (node) {
+                    blocks.push({
+                        id: req.id,
+                        name: req.name,
+                        networkInt: node.networkInt,
+                        end: node.networkInt + Math.pow(2, 32 - node.prefix) - 1,
+                        totalAddresses: Math.pow(2, 32 - node.prefix),
+                        prefix: node.prefix,
+                        index
+                    });
+                }
+                return blocks;
+            }, []).sort((a, b) => a.networkInt - b.networkInt);
+            const reservedBlocks = getReportReservedBlocks(rootStart, rootEnd);
+            const reportSegments = getReportSegments(allocatedBlocks, reservedBlocks, rootStart, rootEnd);
+            return { rootStart, rootTotal, rootEnd, rootDetails, palette, freeColor, freeLegendColor, allocatedBlocks, reservedBlocks, reportSegments };
+        }
+
+        function renderAllocationProgress() {
+            const container = document.getElementById('allocation-progress');
+            if (!container) return;
+            container.classList.toggle('hidden', state.reportVisible);
+            if (state.reportVisible) {
+                container.innerHTML = '';
+                return;
+            }
+            const { rootTotal, rootDetails, palette, freeColor, allocatedBlocks, reportSegments } = getCurrentAllocationMap();
+            const segments = reportSegments.map(segment => {
+                const color = segment.type === 'allocated'
+                    ? palette[segment.index % palette.length]
+                    : segment.type === 'reserved' ? '#f59e0b' : freeColor;
+                const label = segment.type === 'allocated'
+                    ? segment.name
+                    : segment.type === 'reserved' ? 'Reserved' : 'Unallocated';
+                const prefix = segment.prefix === undefined
+                    ? rangeToCidrs(segment.networkInt, segment.end)[0].prefix
+                    : segment.prefix;
+                return `<span class="block h-full shrink-0 border-r border-slate-950/45"
+                    style="width:${segment.totalAddresses / rootTotal * 100}%;min-width:2px;background-color:${color}"
+                    title="${escapeHtml(`${label}: ${intToIp(segment.networkInt)}/${prefix}`)}">
+                    ${segment.type === 'allocated' ? `<span class="block truncate px-1 text-[9px] font-bold leading-5 text-slate-950">${escapeHtml(segment.name)} /${prefix}</span>` : ''}
+                </span>`;
+            }).join('');
+
+            container.innerHTML = `
+                <button type="button" onclick="toggleReportPanel()" class="absolute left-1/2 top-0 z-30 flex h-7 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 shadow-md hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white" title="Open VLSM report" aria-label="Open VLSM report">
+                    <i class="ph ph-caret-up text-sm"></i>
+                </button>
+                <div class="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px]">
+                    <span class="font-semibold text-slate-700 dark:text-slate-300">Subnet allocation</span>
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono text-slate-500 dark:text-slate-400">${allocatedBlocks.length}/${state.requirements.length} LANs · ${rootDetails.cidr}</span>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <div role="img" aria-label="Subnet allocation progress: ${allocatedBlocks.length} of ${state.requirements.length} LANs assigned"
+                        class="flex h-5 min-w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">${segments}</div>
+                </div>`;
+        }
+
+        function initReportResize() {
+            const panel = document.getElementById('report-panel');
+            const handle = document.getElementById('report-resize-handle');
+            const closeButton = document.getElementById('btn-close-report');
+            if (!panel || !handle || !closeButton) return;
+
+            let startY = 0;
+            let startHeight = 0;
+            let isResizing = false;
+            let didDrag = false;
+            let suppressCloseClick = false;
+
+            const startResize = event => {
+                if (event.button !== 0 || state.reportFullscreen) return;
+                if (event.currentTarget === handle) event.preventDefault();
+                isResizing = true;
+                didDrag = false;
+                startY = event.clientY;
+                startHeight = panel.getBoundingClientRect().height;
+            };
+            handle.addEventListener('pointerdown', startResize);
+            closeButton.addEventListener('pointerdown', startResize);
+
+            window.addEventListener('pointermove', event => {
+                if (!isResizing) return;
+                const delta = event.clientY - startY;
+                if (Math.abs(delta) > 3) didDrag = true;
+                if (!didDrag) return;
+                const parentHeight = panel.parentElement.getBoundingClientRect().height;
+                const minHeight = 220;
+                const maxHeight = Math.min(window.innerHeight * 0.7, Math.max(minHeight, parentHeight - 160));
+                const nextHeight = Math.max(minHeight, Math.min(maxHeight, startHeight - delta));
+                panel.style.height = `${nextHeight}px`;
+            });
+
+            const stopResize = () => {
+                if (!isResizing) return;
+                isResizing = false;
+                if (didDrag) {
+                    suppressCloseClick = true;
+                    window.setTimeout(() => { suppressCloseClick = false; }, 0);
+                }
+            };
+            window.addEventListener('pointerup', stopResize);
+            window.addEventListener('pointercancel', stopResize);
+            closeButton.addEventListener('click', event => {
+                if (suppressCloseClick) {
+                    event.preventDefault();
+                    suppressCloseClick = false;
+                    return;
+                }
+                toggleReportPanel();
+            });
+            window.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && state.reportFullscreen) toggleReportFullscreen();
+            });
+        }
+
         function renderReport() {
             const container = document.getElementById('address-report');
             if (!container) return;
-            container.innerHTML = '';
+            const { rootStart, rootTotal, rootDetails, palette, freeColor, freeLegendColor, allocatedBlocks, reservedBlocks, reportSegments } = getCurrentAllocationMap();
 
-            state.requirements.forEach(req => {
-                const section = document.createElement('section');
-                section.className = 'rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/60 overflow-hidden';
+            const mapSegments = reportSegments.map(segment => {
+                const color = segment.type === 'allocated'
+                    ? palette[segment.index % palette.length]
+                    : segment.type === 'reserved' ? '#f59e0b' : freeColor;
+                const prefix = segment.prefix === undefined
+                    ? rangeToCidrs(segment.networkInt, segment.end)[0].prefix
+                    : segment.prefix;
+                const name = segment.type === 'allocated'
+                    ? segment.name
+                    : segment.type === 'reserved' ? 'RESERVED' : 'FREE';
+                const percentage = segment.totalAddresses / rootTotal * 100;
+                const cidr = `${intToIp(segment.networkInt)}/${prefix}`;
+                return `
+                    <div class="relative flex h-12 shrink-0 items-center justify-center overflow-hidden border-r border-slate-950/20 px-1 text-center text-[10px] font-bold text-slate-950"
+                        style="width:${percentage}%;min-width:2px;background-color:${color}"
+                        title="${escapeHtml(`${name}: ${cidr} (${segment.totalAddresses} addresses)`)}">
+                        ${percentage >= 8 ? `<span class="truncate">${escapeHtml(name)}<br><span class="font-mono">/${prefix}</span></span>` : ''}
+                    </div>`;
+            }).join('');
+            const mapLegend = reportSegments.map(segment => {
+                const color = segment.type === 'allocated'
+                    ? palette[segment.index % palette.length]
+                    : segment.type === 'reserved' ? '#f59e0b' : freeLegendColor;
+                const prefix = segment.prefix === undefined
+                    ? rangeToCidrs(segment.networkInt, segment.end)[0].prefix
+                    : segment.prefix;
+                const label = segment.type === 'allocated'
+                    ? segment.name
+                    : segment.type === 'reserved' ? 'RESERVED' : 'FREE';
+                return `<span class="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] text-slate-700 dark:text-slate-300">
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-sm" style="background-color:${color}"></span>
+                    <span><strong>${escapeHtml(label)}:</strong> <code class="font-mono">${intToIp(segment.networkInt)}/${prefix}</code> (${segment.totalAddresses})</span>
+                </span>`;
+            }).join('');
+
+            const subnetRows = state.requirements.map((req, index) => {
                 const node = req.assignedNodeId ? state.nodes[req.assignedNodeId] : null;
-                const header = document.createElement('div');
-                header.className = 'flex items-center justify-between gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800';
-
-                const name = document.createElement('span');
-                name.className = 'text-xs font-bold text-slate-800 dark:text-slate-100';
-                name.textContent = req.name;
-                const cidr = document.createElement('span');
-                cidr.className = 'text-[11px] font-mono font-semibold text-sky-700 dark:text-sky-300';
-                cidr.textContent = node ? `${intToIp(node.networkInt)}/${node.prefix}` : 'Subnet not assigned';
-                header.append(name, cidr);
-                section.appendChild(header);
-
-                if (node) {
-                    const details = getSubnetDetails(node.networkInt, node.prefix);
-                    const content = document.createElement('div');
-                    content.className = 'p-3 space-y-2';
-                    const devAddrs = getDeviceAddresses(req, details);
-                    content.innerHTML = `
-                        <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px]">
-                            <dt class="text-slate-500 dark:text-slate-400">Network ID</dt><dd class="font-mono text-right text-slate-700 dark:text-slate-200">${details.network}</dd>
-                            <dt class="text-slate-500 dark:text-slate-400">Subnet mask</dt><dd class="font-mono text-right text-slate-700 dark:text-slate-200">${details.mask}</dd>
-                            <dt class="text-slate-500 dark:text-slate-400">Broadcast</dt><dd class="font-mono text-right text-slate-700 dark:text-slate-200">${details.broadcast}</dd>
-                            <dt class="text-slate-500 dark:text-slate-400">Usable range</dt><dd class="font-mono text-right text-slate-700 dark:text-slate-200">${details.firstHost} – ${details.lastHost}</dd>
-                        </dl>
-                        ${devAddrs.length ? `
-                        <ul class="border-t border-slate-200 dark:border-slate-800 pt-1.5 space-y-1">
-                            ${devAddrs.map(item => `
-                                <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-[11px]">
-                                    <span class="flex min-w-0 items-center gap-1.5">
-                                        <span class="font-medium text-slate-600 dark:text-slate-300">${escapeHtml(item.device)}</span>
-                                        ${item.address === details.lastHost ? `<span class="rounded bg-amber-500/10 px-1 py-0.5 text-[8px] font-sans font-bold tracking-wide text-amber-600 dark:text-amber-400">LAST</span>` : ''}
-                                    </span>
-                                    <span class="whitespace-nowrap text-right font-mono font-semibold text-slate-900 dark:text-slate-100">${item.address}</span>
-                                </li>
-                            `).join('')}
-                        </ul>` : ''}`;
-                    section.appendChild(content);
-                } else {
-                    const pending = document.createElement('p');
-                    pending.className = 'px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400';
-                    pending.textContent = req.devices ? `${req.devices} · ${req.hosts} hosts required` : `${req.hosts} hosts required`;
-                    section.appendChild(pending);
+                if (!node) {
+                    return `<tr class="border-t border-slate-200 dark:border-slate-700">
+                        <td class="whitespace-nowrap px-3 py-2.5 font-bold text-slate-600 dark:text-slate-300">${escapeHtml(req.name)}</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono">${req.hosts} (cap ${Math.pow(2, 32 - req.targetPrefix) - 2})</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono">—</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono">/${req.targetPrefix} optimal</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono">Not allocated</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono">—</td>
+                        <td class="px-3 py-2.5 text-slate-500 dark:text-slate-400">Awaiting assignment</td>
+                    </tr>`;
                 }
-                container.appendChild(section);
-            });
 
-            if (state.reservedSubnets.length) {
-                const reservedList = document.createElement('section');
-                reservedList.className = 'rounded-xl border border-amber-500/30 bg-amber-500/5 p-3';
-                const title = document.createElement('h3');
-                title.className = 'mb-2 text-xs font-bold text-amber-700 dark:text-amber-300';
-                title.textContent = 'Reserved';
-                const list = document.createElement('ul');
-                list.className = 'space-y-1';
-                state.reservedSubnets.forEach(item => {
-                    const entry = document.createElement('li');
-                    entry.className = 'font-mono text-[11px] text-slate-700 dark:text-slate-300';
-                    const prefixText = String(item.prefix).trim();
-                    const block = item.network.trim() && prefixText !== '' ? getAddressBlock(item.network.trim(), prefixText, 0, 32) : null;
-                    entry.textContent = block ? `${intToIp(block.networkInt)}/${block.prefix}` : `${item.network || 'NetID'} / ${prefixText || 'Prefix'}`;
-                    list.appendChild(entry);
+                const details = getSubnetDetails(node.networkInt, node.prefix);
+                const deviceAddresses = getDeviceAddresses(req, details);
+                return `<tr class="border-t border-slate-200 dark:border-slate-700">
+                    <td class="whitespace-nowrap px-3 py-2.5 font-bold" style="color:${palette[index % palette.length]}">${escapeHtml(req.name)}</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 font-mono">${req.hosts} (cap ${details.usableHosts})</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold">${details.network}</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 font-mono">/${details.prefix} (${details.mask})</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 font-mono">${details.firstHost} – ${details.lastHost}</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 font-mono">${details.broadcast}</td>
+                    <td class="min-w-[220px] px-3 py-2.5">
+                        <div class="flex flex-wrap gap-1">
+                            ${deviceAddresses.length ? deviceAddresses.map(item => `
+                                <span class="whitespace-nowrap rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-1 font-mono text-[10px] font-semibold text-sky-700 dark:text-sky-300">${escapeHtml(item.device)}: ${item.address}</span>
+                            `).join('') : '<span class="text-slate-400">—</span>'}
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            const freeRows = reportSegments.filter(segment => segment.type === 'free')
+                .flatMap(segment => rangeToCidrs(segment.networkInt, segment.end))
+                .map(block => {
+                    const details = getSubnetDetails(block.networkInt, block.prefix);
+                    return `<tr class="border-t border-slate-200 dark:border-slate-700">
+                        <td class="px-3 py-2.5"><span class="rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-1 text-[10px] font-bold uppercase text-violet-700 dark:text-violet-300">Unallocated</span></td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold">${details.network}</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono">/${details.prefix}</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono">${details.mask}</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono">${details.network} – ${details.broadcast}</td>
+                        <td class="whitespace-nowrap px-3 py-2.5 font-mono">${block.totalAddresses}</td>
+                    </tr>`;
                 });
-                reservedList.append(title, list);
-                container.appendChild(reservedList);
-            }
+            const reservedRows = reservedBlocks.map(block => {
+                const details = getSubnetDetails(block.networkInt, block.prefix);
+                const overlapsAllocation = allocatedBlocks.some(allocated =>
+                    allocated.networkInt <= block.end && allocated.end >= block.networkInt
+                );
+                return `<tr class="border-t border-slate-200 dark:border-slate-700">
+                    <td class="px-3 py-2.5"><span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">${overlapsAllocation ? 'Reserved · overlaps LAN' : 'Reserved'}</span></td>
+                    <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold">${details.network}</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 font-mono">/${details.prefix}</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 font-mono">${details.mask}</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 font-mono">${details.network} – ${details.broadcast}</td>
+                    <td class="whitespace-nowrap px-3 py-2.5 font-mono">${details.totalAddresses}</td>
+                </tr>`;
+            });
+            const otherReserved = state.reservedSubnets.filter(item =>
+                !reservedBlocks.some(block => block.id === item.id)
+            );
+            const otherReservedRows = otherReserved.map(item => `<tr class="border-t border-slate-200 dark:border-slate-700">
+                <td class="px-3 py-2.5"><span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">Outside report range / invalid</span></td>
+                <td class="whitespace-nowrap px-3 py-2.5 font-mono">${escapeHtml(item.network || '—')}</td>
+                <td class="whitespace-nowrap px-3 py-2.5 font-mono">/${escapeHtml(String(item.prefix || '—'))}</td>
+                <td class="px-3 py-2.5 font-mono">—</td>
+                <td class="px-3 py-2.5 font-mono">Not included in map</td>
+                <td class="px-3 py-2.5 font-mono">—</td>
+            </tr>`);
+            const addressSpaceRows = [...reservedRows, ...freeRows, ...otherReservedRows].join('') ||
+                '<tr><td colspan="6" class="px-3 py-4 text-center text-slate-500 dark:text-slate-400">No unallocated or reserved address space remains.</td></tr>';
+
+            container.innerHTML = `
+                <section class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-4 sm:p-5">
+                    <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Visual Binary Subnet Allocation Map</h3>
+                        <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${rootDetails.cidr} (${rootDetails.network} – ${rootDetails.broadcast})</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <div class="flex min-w-[700px] overflow-hidden rounded-lg border border-slate-300 dark:border-slate-700">${mapSegments}</div>
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2">${mapLegend}</div>
+                </section>
+
+                <section class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60">
+                    <div class="border-b border-slate-200 dark:border-slate-700 px-4 py-3">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Allocated Subnets (Minimal Subnet / Maximal Netmask)</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[1050px] border-collapse text-left text-[11px] text-slate-700 dark:text-slate-300">
+                            <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+                                <tr>
+                                    <th class="px-3 py-2.5">LAN</th><th class="px-3 py-2.5">Req. hosts</th><th class="px-3 py-2.5">NetID</th>
+                                    <th class="px-3 py-2.5">Netmask (CIDR / extended)</th><th class="px-3 py-2.5">Hostmin – Hostmax</th>
+                                    <th class="px-3 py-2.5">Broadcast</th><th class="px-3 py-2.5">Assigned node IPs</th>
+                                </tr>
+                            </thead>
+                            <tbody>${subnetRows}</tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60">
+                    <div class="border-b border-slate-200 dark:border-slate-700 px-4 py-3">
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Unallocated &amp; Reserved Address Spaces</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[850px] border-collapse text-left text-[11px] text-slate-700 dark:text-slate-300">
+                            <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+                                <tr>
+                                    <th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5">NetID</th><th class="px-3 py-2.5">Netmask (CIDR)</th>
+                                    <th class="px-3 py-2.5">Netmask (extended)</th><th class="px-3 py-2.5">Range</th><th class="px-3 py-2.5">Address count</th>
+                                </tr>
+                            </thead>
+                            <tbody>${addressSpaceRows}</tbody>
+                        </table>
+                    </div>
+                </section>`;
+            renderAllocationProgress();
         }
 
         function renderRequirements() {
@@ -2220,6 +2552,7 @@
         window.onload = function() {
             setTheme('system');
             initMiddleMousePan();
+            initReportResize();
             loadDefaultExercise();
         };
     </script>
