@@ -56,6 +56,38 @@
       --vlan-t-bg: rgba(249, 115, 22, 0.18);
       --vlan-t-text: #fb923c;
       --vlan-t-border: rgba(249, 115, 22, 0.5);
+      --nat-bg: #0b1120;
+      --nat-panel: #131c2e;
+      --nat-text: #f1f5f9;
+      --nat-label: #cbd5e1;
+      --nat-muted: #94a3b8;
+      --nat-stroke: #475569;
+      --nat-line: #e2e8f0;
+      --nat-divider: #334155;
+      --nat-accent: #38bdf8;
+      --nat-accent-text: #7dd3fc;
+      --nat-red: #f87171;
+      --nat-pill-bg: #111827;
+      --nat-zone-bg: #1e293b;
+      --nat-zone-stroke: #334155;
+      --nat-zone-text: #cbd5e1;
+      --nat-iface-bg: rgba(56, 189, 248, 0.16);
+      --nat-iface-stroke: #38bdf8;
+      --nat-iface-text: #7dd3fc;
+      --nat-info-bg: #0f1d30;
+      --nat-info-stroke: #1e3a5f;
+      --nat-code-bg: #060a12;
+      --nat-code-text: #e2e8f0;
+      --nat-code-muted: #94a3b8;
+      --nat-code-accent: #7dd3fc;
+      --nat-ct-bg: #162032;
+      --nat-ct-stroke: #334155;
+      --nat-ct-bar: #64748b;
+      --nat-srv-body: #475569;
+      --nat-srv-bay: #64748b;
+      --nat-srv-base: #334155;
+      --nat-srv-slot: #0b1120;
+      --nat-srv-stroke: #adbacc;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -109,6 +141,38 @@
       --vlan-t-bg: rgba(234, 88, 12, 0.14);
       --vlan-t-text: #c2410c;
       --vlan-t-border: rgba(234, 88, 12, 0.45);
+      --nat-bg: #ffffff;
+      --nat-panel: #ffffff;
+      --nat-text: #0f172a;
+      --nat-label: #334155;
+      --nat-muted: #64748b;
+      --nat-stroke: #1e293b;
+      --nat-line: #1e293b;
+      --nat-divider: #cbd5e1;
+      --nat-accent: #0284c7;
+      --nat-accent-text: #0369a1;
+      --nat-red: #ef4444;
+      --nat-pill-bg: #ffffff;
+      --nat-zone-bg: #f1f5f9;
+      --nat-zone-stroke: #cbd5e1;
+      --nat-zone-text: #475569;
+      --nat-iface-bg: #e0f2fe;
+      --nat-iface-stroke: #7dd3fc;
+      --nat-iface-text: #0369a1;
+      --nat-info-bg: #f0f9ff;
+      --nat-info-stroke: #bae6fd;
+      --nat-code-bg: #0f172a;
+      --nat-code-text: #e2e8f0;
+      --nat-code-muted: #94a3b8;
+      --nat-code-accent: #7dd3fc;
+      --nat-ct-bg: #f1f5f9;
+      --nat-ct-stroke: #cbd5e1;
+      --nat-ct-bar: #64748b;
+      --nat-srv-body: #cbd5e1;
+      --nat-srv-bay: #94a3b8;
+      --nat-srv-base: #94a3b8;
+      --nat-srv-slot: #f8fafc;
+      --nat-srv-stroke: #1e293b;
     }
 
     /* Theme-aware scrollbars */
@@ -909,13 +973,14 @@
     }
 
     .interface-reference-overlay,
-    .diagram-preview-overlay {
+    .diagram-preview-overlay,
+    .nat-preview-overlay {
       position: fixed;
       right: 16px;
-      bottom: 88px;
+      bottom: 124px;
       z-index: 1099;
       width: min(570px, calc(100vw - 24px));
-      max-height: min(80vh, 840px);
+      max-height: min(82vh, 860px);
       overflow: auto;
       padding: 10px;
       border: 1px solid var(--border);
@@ -928,8 +993,67 @@
       width: min(760px, calc(100vw - 24px));
     }
 
+    .nat-preview-overlay {
+      width: min(1160px, calc(100vw - 24px));
+    }
+
+    .nat-preview-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nat-preview-select-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .nat-preview-select-group select {
+      padding: 3px 6px;
+      font-size: 11.5px;
+      max-width: 240px;
+    }
+
+    .nat-preview-svg-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--nat-bg);
+    }
+
+    .nat-preview-svg-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .part0-topo-svg text {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 16px;
+      fill: currentColor;
+    }
+
+    .part0-topo-svg .wire {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linejoin: round;
+    }
+
+    .part0-topo-svg .cloud {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
     .interface-reference-overlay[hidden],
-    .diagram-preview-overlay[hidden] {
+    .diagram-preview-overlay[hidden],
+    .nat-preview-overlay[hidden] {
       display: none;
     }
 
@@ -1515,6 +1639,26 @@
     </main>
   </div>
 
+  <section id="nat-preview-overlay" class="nat-preview-overlay" role="dialog"
+    aria-labelledby="nat-preview-title" hidden>
+    <div class="interface-reference-head">
+      <strong id="nat-preview-title">NAT Diagram (SNAT / DNAT)</strong>
+      <div class="nat-preview-controls">
+        <label class="nat-preview-select-group" for="nat-preview-snat-select">
+          <span>SNAT:</span>
+          <select id="nat-preview-snat-select" onchange="renderNatDiagramPreview()"></select>
+        </label>
+        <label class="nat-preview-select-group" for="nat-preview-dnat-select">
+          <span>DNAT:</span>
+          <select id="nat-preview-dnat-select" onchange="renderNatDiagramPreview()"></select>
+        </label>
+        <button class="small" type="button" aria-label="Close NAT diagram preview"
+          onclick="toggleNatPreview(false)">×</button>
+      </div>
+    </div>
+    <div id="nat-preview-svg-box" class="nat-preview-svg-box"></div>
+  </section>
+
   <section id="diagram-preview-overlay" class="diagram-preview-overlay" role="dialog"
     aria-labelledby="diagram-preview-title" hidden>
     <div class="interface-reference-head">
@@ -1549,6 +1693,17 @@
   </section>
 
   <div class="quick-floating-actions">
+    <button id="nat-preview-toggle" class="small quick-floating-btn" type="button" aria-expanded="false"
+      aria-controls="nat-preview-overlay" onclick="toggleNatPreview()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M17 3l4 4-4 4"></path>
+        <path d="M3 11V9a2 2 0 0 1 2-2h16"></path>
+        <path d="M7 21l-4-4 4-4"></path>
+        <path d="M21 13v2a2 2 0 0 1-2 2H3"></path>
+      </svg>
+      <span>NAT diagram</span>
+    </button>
     <button id="diagram-preview-toggle" class="small quick-floating-btn" type="button" aria-expanded="false"
       aria-controls="diagram-preview-overlay" onclick="toggleDiagramPreview()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -2019,9 +2174,8 @@
       const diagram = body
         .split('#server').join(`#${serverId}`)
         .split('#switch').join(`#${switchId}`);
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Physical topology for ${id.toUpperCase()}">
+      return `<svg class="part0-topo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Physical topology for ${id.toUpperCase()}">
     ${defs}
-    <style>text { font-family: Arial, Helvetica, sans-serif; font-size: 16px; fill: currentColor; } .wire { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } .cloud { fill: none; stroke: currentColor; stroke-width: 2; }</style>
     ${diagram}
   </svg>`;
     }
@@ -2789,6 +2943,8 @@
       renderNftables(sol);
       renderVerification(sol);
       populateTracerSelects(sol);
+      populateNatPreviewSelects(sol);
+      renderNatDiagramPreview();
     }
 
     const COLORS = ["#38bdf8", "#10b981", "#a78bfa", "#f59e0b", "#ec4899", "#06b6d4"];
@@ -3156,7 +3312,10 @@
       const panel = document.getElementById('interface-reference-overlay');
       const button = document.getElementById('cli-cheat-sheet-toggle');
       const open = typeof forceOpen === 'boolean' ? forceOpen : panel.hidden;
-      if (open) toggleDiagramPreview(false);
+      if (open) {
+        toggleDiagramPreview(false);
+        toggleNatPreview(false);
+      }
       panel.hidden = !open;
       button.setAttribute('aria-expanded', String(open));
     }
@@ -3186,7 +3345,21 @@
       const open = typeof forceOpen === 'boolean' ? forceOpen : panel.hidden;
       if (open) {
         toggleCliCheatSheet(false);
+        toggleNatPreview(false);
         setDiagramPreviewMode(activeDiagramPreviewMode);
+      }
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    }
+
+    function toggleNatPreview(forceOpen) {
+      const panel = document.getElementById('nat-preview-overlay');
+      const button = document.getElementById('nat-preview-toggle');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : panel.hidden;
+      if (open) {
+        toggleCliCheatSheet(false);
+        toggleDiagramPreview(false);
+        renderNatDiagramPreview();
       }
       panel.hidden = !open;
       button.setAttribute('aria-expanded', String(open));
@@ -3196,8 +3369,463 @@
       if (event.key === 'Escape') {
         toggleCliCheatSheet(false);
         toggleDiagramPreview(false);
+        toggleNatPreview(false);
       }
     });
+
+    // ==================== DYNAMIC NAT (SNAT / DNAT) SVG GENERATOR ====================
+    function getNatRouterName(rule) {
+      if (!rule) return 'GW';
+      if (rule.comment && /\bon\s+R1\b/i.test(rule.comment)) return 'R1';
+      if (rule.dst === 'R1_LAN3' || rule.toTarget === 'R1_LAN3') return 'R1';
+      if (rule.comment && /\bon\s+R2\b/i.test(rule.comment)) return 'R2';
+      return 'GW';
+    }
+
+    function getRouterInterfaceForLan(routerName, lanId, sol) {
+      const nd = sol.nodeMap[routerName];
+      if (!nd) return state.gwPubIface || 'eth0';
+      const found = nd.ifaces.find(i => i.lanId === lanId);
+      return found ? found.name : (nd.ifaces[0]?.name || state.gwPubIface || 'eth0');
+    }
+
+    function getNatInterfaceName(rule, direction, sol) {
+      const routerName = getNatRouterName(rule);
+      if (routerName === 'R1') {
+        return getRouterInterfaceForLan('R1', 'LAN3', sol);
+      }
+      if (direction === 'out') {
+        if (rule.dst === 'internet') return state.gwPubIface || 'eth2';
+        if (sol.allSubnets[rule.dst]) return getRouterInterfaceForLan('GW', rule.dst, sol);
+        if (rule.dst === 'CORP_ALL' && sol.allSubnets['LAN4']) return getRouterInterfaceForLan('GW', 'LAN4', sol);
+        return getRouterInterfaceForLan('GW', 'LAN3', sol);
+      }
+      if (rule.src === 'CORP_ALL' || rule.dst === 'GW_LAN4') {
+        return getRouterInterfaceForLan('GW', 'LAN4', sol);
+      }
+      return state.gwPubIface || 'eth2';
+    }
+
+    function pickRepresentativeHost(token, sol, fallbackIp = '192.168.1.2') {
+      if (!token || token === 'any') return { label: 'INTERNAL', ip: fallbackIp };
+      if (token === 'internet') {
+        return { label: 'INTERNET', ip: sol.extP ? IPUtils.intToIp(sol.extP.ip) : fallbackIp };
+      }
+      if (token === 'CORP_ALL') {
+        const lan1Members = sol.lanMembers['LAN1'] || [];
+        const h = lan1Members.find(m => m.node.startsWith('H')) || lan1Members[0];
+        return h ? { label: h.node, ip: h.ip } : { label: 'LAN1', ip: fallbackIp };
+      }
+      if (sol.nodeMap[token]) {
+        return { label: token, ip: sol.nodeMap[token].ifaces[0]?.ip || fallbackIp };
+      }
+      if (sol.lanMembers[token] && sol.lanMembers[token].length) {
+        const host = sol.lanMembers[token].find(m => !m.node.startsWith('R') && m.node !== 'GW') || sol.lanMembers[token][0];
+        return { label: host.node, ip: host.ip };
+      }
+      if (token === 'M1_NET' && sol.nodeMap['M1']) {
+        return { label: 'M1', ip: sol.nodeMap['M1'].ifaces[0]?.ip || fallbackIp };
+      }
+      const expr = resolveAddrExpr(token, sol);
+      return { label: token, ip: expr && !expr.includes('/') && !expr.includes('{') ? expr : fallbackIp };
+    }
+
+    function populateNatPreviewSelects(sol) {
+      const snatSelect = document.getElementById('nat-preview-snat-select');
+      const dnatSelect = document.getElementById('nat-preview-dnat-select');
+      if (!snatSelect || !dnatSelect) return;
+
+      const prevSnat = snatSelect.value;
+      const prevDnat = dnatSelect.value;
+
+      const snatRules = state.natRules.map((r, idx) => ({ r, idx })).filter(x => x.r.type === 'snat');
+      const dnatRules = state.natRules.map((r, idx) => ({ r, idx })).filter(x => x.r.type === 'dnat');
+
+      if (!snatRules.length) {
+        snatSelect.innerHTML = `<option value="-1">No SNAT rules</option>`;
+      } else {
+        snatSelect.innerHTML = snatRules.map(({ r, idx }) => {
+          const toIp = resolveAddrExpr(r.toTarget, sol) || r.toTarget;
+          return `<option value="${idx}">${escapeHtml(`${r.src} -> ${r.dst} (${toIp})`)}</option>`;
+        }).join('');
+        if (snatRules.some(x => String(x.idx) === prevSnat)) {
+          snatSelect.value = prevSnat;
+        } else {
+          const preferred = snatRules.find(x => x.r.dst === 'internet' && x.r.src.startsWith('LAN')) || snatRules[0];
+          snatSelect.value = String(preferred.idx);
+        }
+      }
+
+      if (!dnatRules.length) {
+        dnatSelect.innerHTML = `<option value="-1">No DNAT rules</option>`;
+      } else {
+        dnatSelect.innerHTML = dnatRules.map(({ r, idx }) => {
+          const portPart = r.dport ? `:${r.dport}` : '';
+          return `<option value="${idx}">${escapeHtml(`${r.dst}${portPart} -> ${r.toTarget}`)}</option>`;
+        }).join('');
+        if (dnatRules.some(x => String(x.idx) === prevDnat)) {
+          dnatSelect.value = prevDnat;
+        } else {
+          const preferred = dnatRules.find(x => x.r.dport) || dnatRules[0];
+          dnatSelect.value = String(preferred.idx);
+        }
+      }
+    }
+
+    function buildSnatNftLines(rule, sol) {
+      if (!rule) {
+        const pubIf = state.gwPubIface || 'eth2';
+        const gwPub = sol.gwPub ? IPUtils.intToIp(sol.gwPub.ip) : '1.1.1.1';
+        return {
+          oif: pubIf,
+          routerName: 'GW',
+          saddrExpr: '192.168.1.0/24',
+          snatIp: gwPub,
+          lines: [
+            `table ip nat {`,
+            `  chain postrouting {`,
+            `    type nat hook postrouting priority srcnat; policy accept;`,
+            `    oifname "${pubIf}" ip saddr 192.168.1.0/24 snat to ${gwPub}`,
+            `  }`,
+            `}`
+          ]
+        };
+      }
+      const routerName = getNatRouterName(rule);
+      const oif = getNatInterfaceName(rule, 'out', sol);
+      const parts = [`oifname "${oif}"`];
+      if (rule.dst && rule.dst !== 'any' && rule.dst !== 'internet') {
+        const dExpr = resolveAddrExpr(rule.dst, sol);
+        if (dExpr) parts.push(`ip daddr ${dExpr}`);
+      }
+      const sExpr = resolveAddrExpr(rule.src, sol) || '192.168.1.0/24';
+      parts.push(`ip saddr ${sExpr}`);
+      if (rule.proto && rule.proto !== 'any' && rule.dport) {
+        parts.push(`${rule.proto} dport ${rule.dport}`);
+      }
+      const snatIp = resolveAddrExpr(rule.toTarget, sol) || rule.toTarget;
+      const ruleLine = `    ${parts.join(' ')} snat to ${snatIp}`;
+      return {
+        oif,
+        routerName,
+        saddrExpr: sExpr,
+        snatIp,
+        lines: [
+          `table ip nat {`,
+          `  chain postrouting {`,
+          `    type nat hook postrouting priority srcnat; policy accept;`,
+          ruleLine,
+          `  }`,
+          `}`
+        ]
+      };
+    }
+
+    function buildDnatNftLines(rule, sol) {
+      if (!rule) {
+        const pubIf = state.gwPubIface || 'eth2';
+        const gwPub = sol.gwPub ? IPUtils.intToIp(sol.gwPub.ip) : '1.1.1.1';
+        return {
+          iif: pubIf,
+          routerName: 'GW',
+          daddrIp: gwPub,
+          extPort: '80',
+          intIp: '192.168.0.2',
+          intPort: '80',
+          proto: 'tcp',
+          targetLabel: 'Server',
+          lines: [
+            `table ip nat {`,
+            `  chain prerouting {`,
+            `    type nat hook prerouting priority dstnat; policy accept;`,
+            `    iifname "${pubIf}" ip daddr ${gwPub} tcp dport 80 dnat to 192.168.0.2:80`,
+            `  }`,
+            `}`
+          ]
+        };
+      }
+      const routerName = getNatRouterName(rule);
+      const iif = getNatInterfaceName(rule, 'in', sol);
+      const parts = [`iifname "${iif}"`];
+      if (rule.src && rule.src !== 'any' && rule.src !== 'internet') {
+        const sExpr = resolveAddrExpr(rule.src, sol);
+        if (sExpr) parts.push(`ip saddr ${sExpr}`);
+      }
+      const daddrIp = resolveAddrExpr(rule.dst, sol) || rule.dst;
+      parts.push(`ip daddr ${daddrIp}`);
+      const hasPort = rule.proto && rule.proto !== 'any' && rule.dport;
+      if (hasPort) {
+        parts.push(`${rule.proto} dport ${rule.dport}`);
+      }
+      const [tNode, tPort] = rule.toTarget.split(':');
+      const intIp = resolveAddrExpr(tNode, sol) || tNode;
+      const toStr = tPort ? `${intIp}:${tPort}` : intIp;
+      const ruleLine = `    ${parts.join(' ')} dnat to ${toStr}`;
+      return {
+        iif,
+        routerName,
+        daddrIp,
+        extPort: rule.dport || '80',
+        intIp,
+        intPort: tPort || rule.dport || '80',
+        proto: rule.proto && rule.proto !== 'any' ? rule.proto : 'tcp',
+        targetLabel: tNode,
+        lines: [
+          `table ip nat {`,
+          `  chain prerouting {`,
+          `    type nat hook prerouting priority dstnat; policy accept;`,
+          ruleLine,
+          `  }`,
+          `}`
+        ]
+      };
+    }
+
+    function fitSvgTextSize(text, maxWidth, baseSize, minSize = 11.5) {
+      const approxCharWidth = 0.6;
+      const estimated = text.length * baseSize * approxCharWidth;
+      if (estimated <= maxWidth) return baseSize;
+      return Math.max(minSize, (maxWidth / (text.length * approxCharWidth)));
+    }
+
+    function renderNatDiagramPreview() {
+      const box = document.getElementById('nat-preview-svg-box');
+      if (!box || !lastSolution) return;
+      const sol = lastSolution;
+
+      const snatSelect = document.getElementById('nat-preview-snat-select');
+      const dnatSelect = document.getElementById('nat-preview-dnat-select');
+      const snatIdx = snatSelect ? Number(snatSelect.value) : -1;
+      const dnatIdx = dnatSelect ? Number(dnatSelect.value) : -1;
+      const snatRule = snatIdx >= 0 ? state.natRules[snatIdx] : null;
+      const dnatRule = dnatIdx >= 0 ? state.natRules[dnatIdx] : null;
+
+      const snatInfo = buildSnatNftLines(snatRule, sol);
+      const dnatInfo = buildDnatNftLines(dnatRule, sol);
+
+      const snatLeft = pickRepresentativeHost(snatRule ? snatRule.src : 'LAN1', sol, '192.168.1.2');
+      const snatRight = pickRepresentativeHost(snatRule ? snatRule.dst : 'internet', sol, sol.extP ? IPUtils.intToIp(sol.extP.ip) : '9.9.9.9');
+      const snatSrcPort = '5732';
+      const snatNatPort = '8537';
+      const snatDstPort = (snatRule && snatRule.dport) ? snatRule.dport : '80';
+      const snatSubtitle = snatRule
+        ? `${snatLeft.label} (${snatRule.src}) contacting ${snatRight.label} (${snatRule.dst})`
+        : 'Private internal host contacting an Internet server';
+      const snatRightZone = (snatRule && snatRule.dst !== 'internet') ? 'TARGET NET' : 'INTERNET';
+      const snatLeftZone = (snatRule && snatRule.src === 'M1_NET') ? 'PRIVATE M1' : 'PRIVATE LAN';
+
+      const dnatRight = pickRepresentativeHost(dnatRule ? (dnatRule.src === 'any' ? 'internet' : dnatRule.src) : 'internet', sol, sol.extP ? IPUtils.intToIp(sol.extP.ip) : '9.9.9.9');
+      const dnatLeft = { label: dnatInfo.targetLabel, ip: dnatInfo.intIp };
+      const dnatClientPort = '50000';
+      const dnatExtPort = dnatInfo.extPort;
+      const dnatIntPort = dnatInfo.intPort;
+      const dnatPortChanged = dnatExtPort !== dnatIntPort;
+      const dnatRightZone = (dnatRule && dnatRule.src === 'CORP_ALL') ? 'CORP LAN' : 'INTERNET';
+      const dnatSubtitle = dnatRule
+        ? `${dnatRight.label} reaching ${dnatLeft.label}:${dnatIntPort} via ${dnatInfo.daddrIp}:${dnatExtPort}`
+        : 'External client reaching an internal service (port forwarding)';
+
+      const snatRuleText = snatInfo.lines[3];
+      const dnatRuleText = dnatInfo.lines[3];
+      const snatRuleFont = fitSvgTextSize(snatRuleText, 780, 17, 11.5);
+      const dnatRuleFont = fitSvgTextSize(dnatRuleText, 780, 17, 11.5);
+
+      const renderCodeLines = (lines, highlightIdx, highlightSize) => {
+        return lines.map((line, i) => {
+          const y = 816 + i * 28;
+          const color = i === highlightIdx ? 'var(--nat-code-accent)' : (i === 2 ? 'var(--nat-code-muted)' : 'var(--nat-code-text)');
+          const size = i === highlightIdx ? highlightSize : 17;
+          const escaped = escapeHtml(line).replace(/ /g, '&#160;');
+          return `<text x="60" y="${y}" font-family="Consolas, Menlo, monospace" font-size="${size.toFixed(1)}" fill="${color}">${escaped}</text>`;
+        }).join('\n    ');
+      };
+
+      const renderPacketBox = (x, y, srcIp, srcPort, dstIp, dstPort, srcHighlight = false, srcPortHighlight = false, dstHighlight = false, dstPortHighlight = false) => {
+        const sFont = fitSvgTextSize(srcIp, 138, 19.5, 13);
+        const dFont = fitSvgTextSize(dstIp, 138, 19.5, 13);
+        const spFont = fitSvgTextSize(srcPort, 60, 19.5, 13);
+        const dpFont = fitSvgTextSize(dstPort, 60, 19.5, 13);
+        return `
+    <g transform="translate(${x},${y})" filter="url(#nat-shadow)">
+      <rect width="280" height="88" rx="6" fill="var(--nat-panel)" stroke="var(--nat-stroke)" stroke-width="2"/>
+      <line x1="0" y1="44" x2="280" y2="44" stroke="var(--nat-stroke)" stroke-width="2"/>
+      <line x1="60" y1="0" x2="60" y2="88" stroke="var(--nat-stroke)" stroke-width="2"/>
+      <line x1="210" y1="0" x2="210" y2="88" stroke="var(--nat-stroke)" stroke-width="2"/>
+      <text x="30" y="29" text-anchor="middle" font-size="20" font-weight="600" fill="var(--nat-label)">Src:</text>
+      <text x="30" y="73" text-anchor="middle" font-size="20" font-weight="600" fill="var(--nat-label)">Dst:</text>
+      <text x="135" y="29" text-anchor="middle" font-size="${sFont.toFixed(1)}" font-weight="${srcHighlight ? 700 : 500}" fill="${srcHighlight ? 'var(--nat-accent)' : 'var(--nat-text)'}">${escapeHtml(srcIp)}</text>
+      <text x="245" y="29" text-anchor="middle" font-size="${spFont.toFixed(1)}" font-weight="${srcPortHighlight ? 700 : 500}" fill="${srcPortHighlight ? 'var(--nat-accent)' : 'var(--nat-text)'}">${escapeHtml(srcPort)}</text>
+      <text x="135" y="73" text-anchor="middle" font-size="${dFont.toFixed(1)}" font-weight="${dstHighlight ? 700 : 500}" fill="${dstHighlight ? 'var(--nat-accent)' : 'var(--nat-text)'}">${escapeHtml(dstIp)}</text>
+      <text x="245" y="73" text-anchor="middle" font-size="${dpFont.toFixed(1)}" font-weight="${dstPortHighlight ? 700 : 500}" fill="${dstPortHighlight ? 'var(--nat-accent)' : 'var(--nat-text)'}">${escapeHtml(dstPort)}</text>
+    </g>`;
+      };
+
+      const snatLeftIpFont = fitSvgTextSize(snatLeft.ip, 195, 23, 15);
+      const snatRightIpFont = fitSvgTextSize(snatRight.ip, 195, 23, 15);
+      const snatRouterIpFont = fitSvgTextSize(snatInfo.snatIp, 195, 22, 15);
+      const snatBadgeW = Math.max(128, (`oifname: ${snatInfo.oif}`).length * 8.2 + 20);
+
+      const dnatLeftIpFont = fitSvgTextSize(dnatLeft.ip, 195, 23, 15);
+      const dnatRightIpFont = fitSvgTextSize(dnatRight.ip, 195, 23, 15);
+      const dnatRouterIpFont = fitSvgTextSize(dnatInfo.daddrIp, 195, 22, 15);
+      const dnatBadgeW = Math.max(128, (`iifname: ${dnatInfo.iif}`).length * 8.2 + 20);
+
+      const svg = `<svg class="nat-diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1216" width="100%" height="100%" style="background-color:var(--nat-bg);font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;" role="img" aria-label="SNAT and DNAT diagram adapted to current exercise">
+  <defs>
+    <marker id="nat-arrow-black" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--nat-line)"/>
+    </marker>
+    <filter id="nat-shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+    <g id="nat-server-icon">
+      <polygon points="8,118 72,118 80,130 0,130" fill="var(--nat-srv-base)" stroke="var(--nat-srv-stroke)" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="10" y="6" width="60" height="112" rx="4" fill="var(--nat-srv-body)" stroke="var(--nat-srv-stroke)" stroke-width="2.2"/>
+      <rect x="17" y="15" width="46" height="14" rx="2" fill="var(--nat-srv-bay)" stroke="var(--nat-srv-stroke)" stroke-width="1.5"/>
+      <rect x="17" y="35" width="46" height="14" rx="2" fill="var(--nat-srv-bay)" stroke="var(--nat-srv-stroke)" stroke-width="1.5"/>
+      <rect x="17" y="55" width="46" height="14" rx="2" fill="var(--nat-srv-bay)" stroke="var(--nat-srv-stroke)" stroke-width="1.5"/>
+      <rect x="17" y="78" width="28" height="10" rx="1.5" fill="var(--nat-srv-bay)" stroke="var(--nat-srv-stroke)" stroke-width="1.5"/>
+      <rect x="49" y="78" width="14" height="10" rx="1.5" fill="var(--nat-srv-slot)" stroke="var(--nat-srv-stroke)" stroke-width="1.5"/>
+      <circle cx="57" cy="72" r="2.5" fill="#22c55e" stroke="var(--nat-srv-stroke)"/>
+      <circle cx="57" cy="93" r="2.5" fill="#eab308" stroke="var(--nat-srv-stroke)"/>
+      <g stroke="var(--nat-srv-stroke)" stroke-width="1.8" stroke-linecap="round">
+        <line x1="22" y1="96" x2="22" y2="111"/>
+        <line x1="30" y1="96" x2="30" y2="111"/>
+        <line x1="38" y1="96" x2="38" y2="111"/>
+        <line x1="46" y1="96" x2="46" y2="111"/>
+        <line x1="54" y1="96" x2="54" y2="111"/>
+      </g>
+    </g>
+    <g id="nat-router-icon">
+      <path d="M 0 18 L 0 42 A 48 18 0 0 0 96 42 L 96 18 Z" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+      <ellipse cx="48" cy="18" rx="48" ry="18" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2"/>
+      <g fill="#fff" stroke="#0369a1" stroke-width="0.8" stroke-linejoin="round">
+        <polygon points="54,14 68,9 65,7 76,8 73,14 70,12 56,17"/>
+        <polygon points="42,22 28,27 31,29 20,28 23,22 26,24 40,19"/>
+        <polygon points="40,15 25,11 28,9 17,10 21,15 23,13 38,17"/>
+        <polygon points="56,21 71,25 68,27 79,26 75,21 73,23 58,19"/>
+      </g>
+    </g>
+  </defs>
+
+  <g transform="translate(0,0)">
+    <text x="450" y="52" text-anchor="middle" font-size="40" font-weight="700" fill="var(--nat-text)">Source NAT (SNAT)</text>
+    <text x="450" y="80" text-anchor="middle" font-size="${fitSvgTextSize(snatSubtitle, 800, 18.5, 13.5).toFixed(1)}" font-weight="500" fill="var(--nat-muted)">${escapeHtml(snatSubtitle)}</text>
+    <line x1="40" y1="96" x2="860" y2="96" stroke="var(--nat-divider)" stroke-width="2"/>
+
+    ${renderPacketBox(140, 118, snatLeft.ip, snatSrcPort, snatRight.ip, snatDstPort)}
+    ${renderPacketBox(480, 118, snatInfo.snatIp, snatNatPort, snatRight.ip, snatDstPort, true, true)}
+
+    <line x1="450" y1="226" x2="450" y2="558" stroke="var(--nat-red)" stroke-width="3.5"/>
+    <path d="M 163 350 Q 450 202 737 350" fill="none" stroke="var(--nat-line)" stroke-width="2.5" marker-end="url(#nat-arrow-black)"/>
+    <text x="226" y="346" text-anchor="middle" font-size="28" font-weight="800" fill="var(--nat-red)">1</text>
+    <path d="M 737 434 Q 450 582 163 434" fill="none" stroke="var(--nat-line)" stroke-width="2.5" marker-end="url(#nat-arrow-black)"/>
+    <text x="674" y="458" text-anchor="middle" font-size="28" font-weight="800" fill="var(--nat-red)">2</text>
+
+    <rect x="316" y="256" width="268" height="34" rx="17" fill="var(--nat-pill-bg)" stroke="var(--nat-red)" stroke-width="2"/>
+    <text x="450" y="279" text-anchor="middle" font-size="18" font-weight="700" fill="var(--nat-red)">POSTROUTING · snat</text>
+    <rect x="316" y="491" width="268" height="34" rx="17" fill="var(--nat-pill-bg)" stroke="var(--nat-muted)" stroke-width="2"/>
+    <text x="450" y="514" text-anchor="middle" font-size="17.5" font-weight="700" fill="var(--nat-muted)">PREROUTING · conntrack</text>
+
+    <rect x="55" y="264" width="120" height="22" rx="4" fill="var(--nat-zone-bg)" stroke="var(--nat-zone-stroke)" stroke-width="1"/>
+    <text x="115" y="280" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.6" fill="var(--nat-zone-text)">${escapeHtml(snatLeftZone)}</text>
+    <text x="115" y="314" text-anchor="middle" font-size="${snatLeftIpFont.toFixed(1)}" font-weight="600" fill="var(--nat-text)">${escapeHtml(snatLeft.ip)}</text>
+    <use href="#nat-server-icon" x="75" y="324"/>
+    <text x="115" y="476" text-anchor="middle" font-size="14" font-weight="700" fill="var(--nat-zone-text)">${escapeHtml(snatLeft.label)}</text>
+
+    <use href="#nat-router-icon" x="402" y="359"/>
+    <text x="506" y="352" font-size="${snatRouterIpFont.toFixed(1)}" font-weight="600" fill="var(--nat-text)">${escapeHtml(snatInfo.snatIp)}</text>
+    <rect x="504" y="362" width="${snatBadgeW.toFixed(0)}" height="24" rx="4" fill="var(--nat-iface-bg)" stroke="var(--nat-iface-stroke)" stroke-width="1.2"/>
+    <text x="${(504 + snatBadgeW / 2).toFixed(1)}" y="379" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="12.5" font-weight="700" fill="var(--nat-iface-text)">oifname: ${escapeHtml(snatInfo.oif)}</text>
+    <rect x="424" y="421" width="52" height="22" rx="4" fill="var(--nat-bg)"/>
+    <text x="450" y="437" text-anchor="middle" font-size="14" font-weight="700" fill="var(--nat-accent-text)">${escapeHtml(snatInfo.routerName)}</text>
+
+    <rect x="728" y="264" width="114" height="22" rx="4" fill="var(--nat-zone-bg)" stroke="var(--nat-zone-stroke)" stroke-width="1"/>
+    <text x="785" y="280" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.6" fill="var(--nat-zone-text)">${escapeHtml(snatRightZone)}</text>
+    <text x="785" y="314" text-anchor="middle" font-size="${snatRightIpFont.toFixed(1)}" font-weight="600" fill="var(--nat-text)">${escapeHtml(snatRight.ip)}</text>
+    <use href="#nat-server-icon" x="745" y="324"/>
+    <text x="785" y="476" text-anchor="middle" font-size="14" font-weight="700" fill="var(--nat-zone-text)">${escapeHtml(snatRight.label)}</text>
+
+    ${renderPacketBox(140, 580, snatRight.ip, snatDstPort, snatLeft.ip, snatSrcPort)}
+    ${renderPacketBox(480, 580, snatRight.ip, snatDstPort, snatInfo.snatIp, snatNatPort, false, false, true, true)}
+
+    <line x1="40" y1="694" x2="860" y2="694" stroke="var(--nat-divider)" stroke-width="2"/>
+    <text x="40" y="732" font-size="28" font-weight="700" fill="var(--nat-text)">nftables commands on ${escapeHtml(snatInfo.routerName)}</text>
+    <text x="40" y="762" font-size="19.5" font-weight="600" fill="var(--nat-red)">POSTROUTING: runs after routing, right before leaving oifname</text>
+
+    <rect x="40" y="780" width="820" height="204" rx="8" fill="var(--nat-code-bg)" stroke="var(--nat-divider)" stroke-width="1.2"/>
+    ${renderCodeLines(snatInfo.lines, 3, snatRuleFont)}
+
+    <rect x="40" y="1002" width="820" height="114" rx="6" fill="var(--nat-info-bg)" stroke="var(--nat-info-stroke)" stroke-width="1.5"/>
+    <rect x="40" y="1002" width="6" height="114" rx="3" fill="var(--nat-accent)"/>
+    <text x="64" y="1034" font-size="19" fill="var(--nat-label)"><tspan font-weight="700" fill="var(--nat-accent-text)">SNAT</tspan> rewrites the source IP (<tspan font-family="Consolas, Menlo, monospace" font-size="17.5" font-weight="600" fill="var(--nat-text)">saddr</tspan>) of outgoing packets in <tspan font-family="Consolas, Menlo, monospace" font-size="17.5" font-weight="600" fill="var(--nat-text)">POSTROUTING</tspan>,</text>
+    <text x="64" y="1064" font-size="19" fill="var(--nat-label)"><tspan font-weight="700" fill="var(--nat-text)">after</tspan> the routing decision picks the exit interface (<tspan font-family="Consolas, Menlo, monospace" font-size="17.5" font-weight="600" fill="var(--nat-text)">oifname "${escapeHtml(snatInfo.oif)}"</tspan>).</text>
+    <text x="64" y="1094" font-size="19" fill="var(--nat-label)">Use <tspan font-family="Consolas, Menlo, monospace" font-size="17.5" font-weight="600" fill="var(--nat-text)">masquerade</tspan> when the exit interface IP is assigned dynamically.</text>
+  </g>
+
+  <line x1="900" y1="26" x2="900" y2="1116" stroke="var(--nat-divider)" stroke-width="3" stroke-dasharray="10,8"/>
+
+  <g transform="translate(900,0)">
+    <text x="450" y="52" text-anchor="middle" font-size="40" font-weight="700" fill="var(--nat-text)">Destination NAT (DNAT)</text>
+    <text x="450" y="80" text-anchor="middle" font-size="${fitSvgTextSize(dnatSubtitle, 800, 18.5, 13.5).toFixed(1)}" font-weight="500" fill="var(--nat-muted)">${escapeHtml(dnatSubtitle)}</text>
+    <line x1="40" y1="96" x2="860" y2="96" stroke="var(--nat-divider)" stroke-width="2"/>
+
+    ${renderPacketBox(140, 118, dnatRight.ip, dnatClientPort, dnatLeft.ip, dnatIntPort, false, false, true, dnatPortChanged)}
+    ${renderPacketBox(480, 118, dnatRight.ip, dnatClientPort, dnatInfo.daddrIp, dnatExtPort)}
+
+    <line x1="450" y1="226" x2="450" y2="558" stroke="var(--nat-red)" stroke-width="3.5"/>
+    <path d="M 737 350 Q 450 202 163 350" fill="none" stroke="var(--nat-line)" stroke-width="2.5" marker-end="url(#nat-arrow-black)"/>
+    <text x="674" y="346" text-anchor="middle" font-size="28" font-weight="800" fill="var(--nat-red)">1</text>
+    <path d="M 163 434 Q 450 582 737 434" fill="none" stroke="var(--nat-line)" stroke-width="2.5" marker-end="url(#nat-arrow-black)"/>
+    <text x="226" y="458" text-anchor="middle" font-size="28" font-weight="800" fill="var(--nat-red)">2</text>
+
+    <rect x="316" y="256" width="268" height="34" rx="17" fill="var(--nat-pill-bg)" stroke="var(--nat-red)" stroke-width="2"/>
+    <text x="450" y="279" text-anchor="middle" font-size="18" font-weight="700" fill="var(--nat-red)">PREROUTING · dnat</text>
+    <rect x="316" y="491" width="268" height="34" rx="17" fill="var(--nat-pill-bg)" stroke="var(--nat-muted)" stroke-width="2"/>
+    <text x="450" y="514" text-anchor="middle" font-size="17.5" font-weight="700" fill="var(--nat-muted)">POSTROUTING · conntrack</text>
+
+    <rect x="55" y="264" width="120" height="22" rx="4" fill="var(--nat-zone-bg)" stroke="var(--nat-zone-stroke)" stroke-width="1"/>
+    <text x="115" y="280" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.6" fill="var(--nat-zone-text)">INTERNAL</text>
+    <text x="115" y="314" text-anchor="middle" font-size="${dnatLeftIpFont.toFixed(1)}" font-weight="600" fill="var(--nat-text)">${escapeHtml(dnatLeft.ip)}</text>
+    <use href="#nat-server-icon" x="75" y="324"/>
+    <text x="115" y="476" text-anchor="middle" font-size="14" font-weight="700" fill="var(--nat-zone-text)">${escapeHtml(dnatLeft.label)}</text>
+
+    <use href="#nat-router-icon" x="402" y="359"/>
+    <text x="506" y="352" font-size="${dnatRouterIpFont.toFixed(1)}" font-weight="600" fill="var(--nat-text)">${escapeHtml(dnatInfo.daddrIp)}</text>
+    <rect x="504" y="362" width="${dnatBadgeW.toFixed(0)}" height="24" rx="4" fill="var(--nat-iface-bg)" stroke="var(--nat-iface-stroke)" stroke-width="1.2"/>
+    <text x="${(504 + dnatBadgeW / 2).toFixed(1)}" y="379" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="12.5" font-weight="700" fill="var(--nat-iface-text)">iifname: ${escapeHtml(dnatInfo.iif)}</text>
+    <rect x="424" y="421" width="52" height="22" rx="4" fill="var(--nat-bg)"/>
+    <text x="450" y="437" text-anchor="middle" font-size="14" font-weight="700" fill="var(--nat-accent-text)">${escapeHtml(dnatInfo.routerName)}</text>
+
+    <rect x="728" y="264" width="114" height="22" rx="4" fill="var(--nat-zone-bg)" stroke="var(--nat-zone-stroke)" stroke-width="1"/>
+    <text x="785" y="280" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="0.6" fill="var(--nat-zone-text)">${escapeHtml(dnatRightZone)}</text>
+    <text x="785" y="314" text-anchor="middle" font-size="${dnatRightIpFont.toFixed(1)}" font-weight="600" fill="var(--nat-text)">${escapeHtml(dnatRight.ip)}</text>
+    <use href="#nat-server-icon" x="745" y="324"/>
+    <text x="785" y="476" text-anchor="middle" font-size="14" font-weight="700" fill="var(--nat-zone-text)">${escapeHtml(dnatRight.label)}</text>
+
+    ${renderPacketBox(140, 580, dnatLeft.ip, dnatIntPort, dnatRight.ip, dnatClientPort)}
+    ${renderPacketBox(480, 580, dnatInfo.daddrIp, dnatExtPort, dnatRight.ip, dnatClientPort, true, dnatPortChanged)}
+
+    <line x1="40" y1="694" x2="860" y2="694" stroke="var(--nat-divider)" stroke-width="2"/>
+    <text x="40" y="732" font-size="28" font-weight="700" fill="var(--nat-text)">nftables commands on ${escapeHtml(dnatInfo.routerName)}</text>
+    <text x="40" y="762" font-size="19.5" font-weight="600" fill="var(--nat-red)">PREROUTING: runs on entry via iifname, before routing</text>
+
+    <rect x="40" y="780" width="820" height="204" rx="8" fill="var(--nat-code-bg)" stroke="var(--nat-divider)" stroke-width="1.2"/>
+    ${renderCodeLines(dnatInfo.lines, 3, dnatRuleFont)}
+
+    <rect x="40" y="1002" width="820" height="114" rx="6" fill="var(--nat-info-bg)" stroke="var(--nat-info-stroke)" stroke-width="1.5"/>
+    <rect x="40" y="1002" width="6" height="114" rx="3" fill="var(--nat-accent)"/>
+    <text x="64" y="1034" font-size="19" fill="var(--nat-label)"><tspan font-weight="700" fill="var(--nat-accent-text)">DNAT</tspan> rewrites the destination IP (<tspan font-family="Consolas, Menlo, monospace" font-size="17.5" font-weight="600" fill="var(--nat-text)">daddr</tspan>) in <tspan font-family="Consolas, Menlo, monospace" font-size="17.5" font-weight="600" fill="var(--nat-text)">PREROUTING</tspan> on entry (<tspan font-family="Consolas, Menlo, monospace" font-size="17.5" font-weight="600" fill="var(--nat-text)">iifname "${escapeHtml(dnatInfo.iif)}"</tspan>),</text>
+    <text x="64" y="1064" font-size="19" fill="var(--nat-label)"><tspan font-weight="700" fill="var(--nat-text)">before</tspan> routing: otherwise ${escapeHtml(dnatInfo.routerName)} would see its own IP (<tspan font-family="Consolas, Menlo, monospace" font-size="17.5" font-weight="600" fill="var(--nat-text)">${escapeHtml(dnatInfo.daddrIp)}</tspan>)</text>
+    <text x="64" y="1094" font-size="19" fill="var(--nat-label)">and treat the packet as local traffic instead of forwarding it to ${escapeHtml(dnatLeft.label)}.</text>
+  </g>
+
+  <rect x="40" y="1136" width="1720" height="58" rx="6" fill="var(--nat-ct-bg)" stroke="var(--nat-ct-stroke)" stroke-width="1.5"/>
+  <rect x="40" y="1136" width="6" height="58" rx="3" fill="var(--nat-ct-bar)"/>
+  <text x="900" y="1172" text-anchor="middle" font-size="20" fill="var(--nat-label)"><tspan font-weight="700" fill="var(--nat-text)">Stateful Netfilter (Conntrack):</tspan> automatically tracks each flow and performs the reverse translation on reply packets, so no mirrored rule is needed.</text>
+</svg>`;
+      box.innerHTML = svg;
+    }
 
     function describeVlanInterface(inf, sol) {
       if (inf.isBridge) {
