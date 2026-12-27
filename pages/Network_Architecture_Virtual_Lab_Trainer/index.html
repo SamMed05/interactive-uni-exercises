@@ -1,0 +1,4378 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Network Architecture Lab Trainer</title>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --bg-card: #111827;
+      --bg-panel: #1e293b;
+      --bg-input: #0f172a;
+      --bg-code: #090e1a;
+      --bg-code-head: rgba(30, 41, 59, 0.7);
+      --header-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --border: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.15);
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.15);
+      --purple: #a78bfa;
+      --purple-dim: rgba(167, 139, 250, 0.15);
+      --free-segment: #475569;
+      --free-segment-text: #e2e8f0;
+      --alert-info-text: #bae6fd;
+      --alert-warn-text: #fde68a;
+      --alert-err-text: #fecdd3;
+      --alert-ok-text: #a7f3d0;
+      --svg-bg: #070b14;
+      --svg-node-bg: #111827;
+      --svg-sw-bg: #1e293b;
+      --svg-cloud-bg: #0f172a;
+      --svg-text: #ffffff;
+      --svg-subtext: #cbd5e1;
+      --scrollbar-track: #0b1120;
+      --scrollbar-thumb: #334155;
+      --scrollbar-thumb-hover: #475569;
+      --syntax-comment: #64748b;
+      --syntax-string: #a5b4fc;
+      --syntax-command: #7dd3fc;
+      --syntax-keyword: #c4b5fd;
+      --syntax-number: #fcd34d;
+      --syntax-option: #94a3b8;
+      --vlan-u-bg: rgba(20, 184, 166, 0.18);
+      --vlan-u-text: #2dd4bf;
+      --vlan-u-border: rgba(20, 184, 166, 0.5);
+      --vlan-t-bg: rgba(249, 115, 22, 0.18);
+      --vlan-t-text: #fb923c;
+      --vlan-t-border: rgba(249, 115, 22, 0.5);
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-panel: #f8fafc;
+      --bg-input: #ffffff;
+      --bg-code: #f8fafc;
+      --bg-code-head: #e2e8f0;
+      --header-bg: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-dim: rgba(2, 132, 199, 0.12);
+      --green: #059669;
+      --green-dim: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-dim: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-dim: rgba(225, 29, 72, 0.12);
+      --purple: #7c3aed;
+      --purple-dim: rgba(124, 58, 237, 0.12);
+      --free-segment: #cbd5e1;
+      --free-segment-text: #334155;
+      --alert-info-text: #0c4a6e;
+      --alert-warn-text: #78350f;
+      --alert-err-text: #881337;
+      --alert-ok-text: #064e3b;
+      --svg-bg: #f8fafc;
+      --svg-node-bg: #ffffff;
+      --svg-sw-bg: #e2e8f0;
+      --svg-cloud-bg: #ffffff;
+      --svg-text: #0f172a;
+      --svg-subtext: #334155;
+      --scrollbar-track: #f1f5f9;
+      --scrollbar-thumb: #cbd5e1;
+      --scrollbar-thumb-hover: #94a3b8;
+      --syntax-comment: #94a3b8;
+      --syntax-string: #6366f1;
+      --syntax-command: #0369a1;
+      --syntax-keyword: #7c3aed;
+      --syntax-number: #b45309;
+      --syntax-option: #64748b;
+      --vlan-u-bg: rgba(13, 148, 136, 0.14);
+      --vlan-u-text: #0f766e;
+      --vlan-u-border: rgba(13, 148, 136, 0.45);
+      --vlan-t-bg: rgba(234, 88, 12, 0.14);
+      --vlan-t-text: #c2410c;
+      --vlan-t-border: rgba(234, 88, 12, 0.45);
+    }
+
+    /* Theme-aware scrollbars */
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    @media (min-width: 1121px) {
+
+      html,
+      body {
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .layout {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      aside,
+      main {
+        height: 100%;
+        overflow-y: auto;
+      }
+    }
+
+    header {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .exercise-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-panel);
+    }
+
+    .exercise-label {
+      color: var(--purple);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin: 0 2px;
+    }
+
+    .exercise-group select {
+      max-width: 220px;
+      padding: 4px 7px;
+      font-size: 12px;
+    }
+
+    button.exercise-nav {
+      padding: 3px 8px;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    button,
+    select,
+    input,
+    textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--bg-panel);
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    [data-theme="dark"] button.primary {
+      color: #0b1120;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    button.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.danger {
+      color: var(--rose);
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+
+    button.danger:hover {
+      background: var(--rose-dim);
+      border-color: var(--rose);
+    }
+
+    button.small {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      transition: grid-template-columns 180ms ease;
+    }
+
+    .layout.sidebar-collapsed {
+      grid-template-columns: 48px 1fr;
+    }
+
+    @media (max-width: 1000px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .layout.sidebar-collapsed {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    aside {
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+    }
+
+    .sidebar-toggle-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-toggle {
+      min-width: 32px;
+      font-family: var(--font-mono);
+    }
+
+    .layout.sidebar-collapsed aside {
+      padding: 8px;
+    }
+
+    .layout.sidebar-collapsed .sidebar-toggle-row {
+      justify-content: center;
+      margin-bottom: 0;
+    }
+
+    .layout.sidebar-collapsed .sidebar-content {
+      display: none;
+    }
+
+    .sidebar-panel[hidden] {
+      display: none;
+    }
+
+    .sidebar-checklist>.section-title {
+      margin-bottom: 10px;
+    }
+
+    .sidebar-progress-section {
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-panel);
+    }
+
+    .sidebar-progress-section h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .sidebar-progress-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .sidebar-progress-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .sidebar-progress-item input[type="checkbox"] {
+      flex: 0 0 auto;
+      width: 15px;
+      height: 15px;
+      margin: 2px 0 0;
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    .sidebar-progress-count {
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    main {
+      padding: 18px 22px;
+      min-width: 0;
+    }
+
+    .section-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+    }
+
+    .item-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      margin-bottom: 8px;
+      min-width: 0;
+    }
+
+    .item-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 450px), 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .details-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 8px;
+      align-items: start;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      background: var(--bg-card);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .tab-btn.active {
+      color: #0b1120;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .part0-intro {
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    .part0-topology {
+      overflow: auto;
+      margin-bottom: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .part0-topology svg {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 720px;
+      margin: 0 auto;
+    }
+
+    .part0-sections {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .part0-section {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-panel);
+    }
+
+    .part0-section h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    .part0-section ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .part0-section ul.labeled-points {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .part0-section li {
+      margin: 0 0 5px;
+    }
+
+    .part0-section li:last-child {
+      margin-bottom: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--bg-panel);
+    }
+
+    tr:hover td {
+      background: var(--accent-dim);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      line-height: 1.25;
+      vertical-align: middle;
+    }
+
+    .node-card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-blue {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .pill-green {
+      background: var(--green-dim);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .pill-amber {
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .pill-rose {
+      background: var(--rose-dim);
+      color: var(--rose);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .pill-purple {
+      background: var(--purple-dim);
+      color: var(--purple);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+    }
+
+    .alert {
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      border: 1px solid;
+    }
+
+    .alert-info {
+      background: var(--accent-dim);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--alert-info-text);
+    }
+
+    .alert-warn {
+      background: var(--amber-dim);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--alert-warn-text);
+    }
+
+    .alert-err {
+      background: var(--rose-dim);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: var(--alert-err-text);
+    }
+
+    .alert-ok {
+      background: var(--green-dim);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--alert-ok-text);
+    }
+
+    .block-bar {
+      display: flex;
+      width: 100%;
+      height: 44px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      margin: 10px 0;
+    }
+
+    .block-seg {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      border-right: 1px solid var(--bg);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 4px;
+      cursor: default;
+      transition: filter 0.15s;
+    }
+
+    .block-seg:hover {
+      filter: brightness(1.12);
+    }
+
+    .code-wrap {
+      position: relative;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 0 0 10px 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-code-head);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .code-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .code-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 7px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .code-copy-btn svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .route-rule {
+      text-decoration: underline dotted rgba(148, 163, 184, 0.42);
+      text-underline-offset: 3px;
+      cursor: help;
+    }
+
+    .route-rule:focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .route-note-cell {
+      background: var(--accent-dim);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    th.route-note-cell {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .ip-route-output {
+      margin: 8px 0 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-code);
+      white-space: pre;
+    }
+
+    .route-tooltip {
+      position: fixed;
+      z-index: 1000;
+      display: none;
+      max-width: min(420px, calc(100vw - 16px));
+      max-height: calc(100vh - 16px);
+      overflow: auto;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg-panel);
+      color: var(--text);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+      font: 12px/1.45 var(--font-sans);
+      pointer-events: none;
+    }
+
+    .route-tooltip.visible {
+      display: block;
+    }
+
+    .route-tooltip-note {
+      display: block;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .quick-floating-actions {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .quick-floating-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .quick-floating-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .interface-reference-overlay,
+    .diagram-preview-overlay {
+      position: fixed;
+      right: 16px;
+      bottom: 88px;
+      z-index: 1099;
+      width: min(570px, calc(100vw - 24px));
+      max-height: min(80vh, 840px);
+      overflow: auto;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-card);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    .diagram-preview-overlay {
+      width: min(760px, calc(100vw - 24px));
+    }
+
+    .interface-reference-overlay[hidden],
+    .diagram-preview-overlay[hidden] {
+      display: none;
+    }
+
+    .interface-reference-head {
+      position: sticky;
+      top: -10px;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: -10px -10px 10px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .interface-reference-overlay .code-wrap {
+      margin: 0;
+    }
+
+    .interface-reference-overlay pre {
+      max-height: 60vh;
+      overflow: auto;
+    }
+
+    .vlan-link-note {
+      margin: 0 0 10px;
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .vde-switch-block {
+      margin-bottom: 14px;
+    }
+
+    .vde-switch-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .vde-switch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .vlan-matrix-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .vlan-matrix-head {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-code-head);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .vlan-matrix-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+
+    .vlan-matrix-legend {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
+    .vlan-matrix-scroll {
+      overflow-x: auto;
+    }
+
+    .vlan-matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .vlan-matrix-table th,
+    .vlan-matrix-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .vlan-matrix-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .vlan-matrix-table th.center,
+    .vlan-matrix-table td.center {
+      text-align: center;
+    }
+
+    .vlan-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid;
+    }
+
+    .vlan-matrix-legend .vlan-badge {
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      font-size: 11.5px;
+    }
+
+    .vlan-badge-u {
+      background: var(--vlan-u-bg);
+      color: var(--vlan-u-text);
+      border-color: var(--vlan-u-border);
+    }
+
+    .vlan-badge-t {
+      background: var(--vlan-t-bg);
+      color: var(--vlan-t-text);
+      border-color: var(--vlan-t-border);
+    }
+
+    .vlan-vid-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid;
+    }
+
+    .vlan-vid-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .vlan-config-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .vlan-config-note ul {
+      margin: 5px 0 0 18px;
+      padding: 0;
+    }
+
+    .vlan-config-note li {
+      margin-bottom: 3px;
+    }
+
+    .vlan-config-note li:last-child {
+      margin-bottom: 0;
+    }
+
+    pre {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-x: auto;
+      max-width: 100%;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .syntax-comment {
+      color: var(--syntax-comment);
+    }
+
+    .syntax-string {
+      color: var(--syntax-string);
+    }
+
+    .syntax-command {
+      color: var(--syntax-command);
+    }
+
+    .syntax-keyword {
+      color: var(--syntax-keyword);
+    }
+
+    .syntax-number {
+      color: var(--syntax-number);
+    }
+
+    .syntax-option {
+      color: var(--syntax-option);
+    }
+
+    .node-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .svg-stage {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      background: var(--svg-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .trace-step {
+      padding: 8px 12px;
+      border-left: 3px solid var(--accent);
+      background: var(--bg-input);
+      margin-bottom: 6px;
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+    }
+
+    .trace-step.drop {
+      border-left-color: var(--rose);
+    }
+
+    .trace-step.ok {
+      border-left-color: var(--green);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--accent);
+    }
+
+    .kpi-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <!-- <span class="brand-badge">NETLAB SOLVER</span> -->
+      <div>
+        <h1>Network Architecture Virtual Lab Trainer</h1>
+        <div class="subtitle">VLSM Subnetting • Static Routing • vde_switch VLANs • Linux Bridge • nftables NAT &amp;
+          Firewall</div>
+      </div>
+    </div>
+    <div class="preset-bar">
+      <div class="exercise-group">
+        <span class="exercise-label">Exercises</span>
+        <button class="small exercise-nav" onclick="changeExercise(-1)" title="Previous exercise"
+          aria-label="Previous exercise">‹</button>
+        <select id="exercise-select" aria-label="Select built-in exercise" onchange="loadPreset(this.value)">
+          <option value="ex1">Ex. 1 · 10.108.54.0/23</option>
+          <option value="ex2">Ex. 2 · 192.168.254.0/23</option>
+          <option value="ex3">Ex. 3 · 89.55.4.0/23</option>
+          <option value="ex4">Ex. 4 · 15.30.128.0/23</option>
+          <option value="ex5">Ex. 5 · 172.16.0.0/23</option>
+        </select>
+        <button class="small exercise-nav" onclick="changeExercise(1)" title="Next exercise"
+          aria-label="Next exercise">›</button>
+      </div>
+      <span class="header-divider"></span>
+      <button class="small" id="btn-iproute2" onclick="toggleIproute2()"
+        title="Switch between net-tools (route/ifconfig) and modern iproute2 (ip route/ip addr)">iproute2: ON</button>
+      <button class="small" id="btn-cidr-notation" onclick="toggleCidrNotation()"
+        title="Use CIDR notation instead of separate address and netmask lines">CIDR: ON</button>
+      <button class="small" id="btn-loopback" onclick="toggleLoopback()"
+        title="Show or hide loopback interface lines in Part 2 configurations">Loopback: ON</button>
+      <button class="small" id="btn-theme" onclick="cycleTheme()" title="Theme: Auto (System) / Dark / Light">Theme:
+        Auto</button>
+      <button class="small primary" onclick="exportAllTxt()">⬇ Export (.txt)</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT CUSTOMIZER PANEL -->
+    <aside aria-label="Exercise checklist and settings sidebar">
+      <div class="sidebar-toggle-row">
+        <button class="small sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" aria-expanded="true"
+          aria-controls="sidebar-content" aria-label="Collapse sidebar" title="Collapse sidebar">&lt;</button>
+      </div>
+      <div class="sidebar-content" id="sidebar-content">
+        <div id="sidebar-progress" class="section-box sidebar-panel sidebar-checklist" hidden>
+          <div class="section-title">
+            <span>Exercise checklist</span>
+            <span id="sidebar-progress-count" class="sidebar-progress-count"></span>
+          </div>
+          <div id="sidebar-checklist-items"></div>
+        </div>
+        <div id="sidebar-config" class="sidebar-panel">
+          <div class="section-box">
+            <div class="section-title">
+              <span>1. Global IP Addressing</span>
+              <button class="small" onclick="solveAll()">↻ Recalculate</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Supernet Range (CIDR)</label>
+                <input id="cfg-baseCidr" value="172.16.0.0/23" oninput="syncGlobal()" />
+              </div>
+              <div class="field">
+                <label>Reserved Block(s) (comma CIDRs)</label>
+                <input id="cfg-reserved" value="172.16.0.0/27" oninput="syncGlobal()" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Public Range / Pool</label>
+                <input id="cfg-publicPool" value="2.3.4.0/29" oninput="syncGlobal()" />
+              </div>
+              <div class="field">
+                <label>GW Public IP (/32)</label>
+                <input id="cfg-gwPubIp" value="2.3.4.1/32" oninput="syncGlobal()" />
+              </div>
+              <div class="field">
+                <label>External Host IP (/32)</label>
+                <input id="cfg-extIp" value="9.9.9.9/32" oninput="syncGlobal()" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Special Routing / Topology Constraints</label>
+              <input id="cfg-notes" value="M1->LAN1 only; sw2 carries LAN4 + M1-GW" oninput="syncGlobal()" />
+            </div>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">
+              <span>2. Subnets (Part 1 VLSM + VLANs)</span>
+              <button class="small" onclick="addLan()">+ Add LAN</button>
+            </div>
+            <div id="lan-editor"></div>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">
+              <span>3. Extra Private Links (M1 / P2P)</span>
+              <button class="small" onclick="addExtraLink()">+ Add Link</button>
+            </div>
+            <div id="extralink-editor"></div>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">
+              <span>4. NAT Rules (Part 3 — SNAT / DNAT)</span>
+              <button class="small" onclick="addNatRule()">+ Add NAT</button>
+            </div>
+            <div id="nat-editor"></div>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">
+              <span>5. Firewall Policy on GW (Part 4)</span>
+              <button class="small" onclick="addFwRule()">+ Add Rule</button>
+            </div>
+            <div class="grid-3" style="margin-bottom:8px;">
+              <div class="field">
+                <label>INPUT Policy</label>
+                <select id="cfg-fwIn" onchange="syncGlobal()">
+                  <option value="drop">drop</option>
+                  <option value="accept">accept</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>FORWARD Policy</label>
+                <select id="cfg-fwFwd" onchange="syncGlobal()">
+                  <option value="drop">drop</option>
+                  <option value="accept">accept</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>OUTPUT Policy</label>
+                <select id="cfg-fwOut" onchange="syncGlobal()">
+                  <option value="drop">drop</option>
+                  <option value="accept">accept</option>
+                </select>
+              </div>
+            </div>
+            <div id="fw-editor"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN RESULTS WORKSPACE -->
+    <main>
+      <div class="tabs">
+        <button class="tab-btn" id="part0-tab-btn" data-tab="tab-part0" onclick="switchTab('tab-part0', this)">Part 0:
+          Network Brief</button>
+        <button class="tab-btn" data-tab="tab-vlsm" onclick="switchTab('tab-vlsm', this)">Part 1: VLSM &amp; Address
+          Map</button>
+        <button class="tab-btn" data-tab="tab-topo" onclick="switchTab('tab-topo', this)">Topology &amp; Packet
+          Tracer</button>
+        <button class="tab-btn" data-tab="tab-nodes" onclick="switchTab('tab-nodes', this)">Part 2: Nodes, Routing, VLAN
+          &amp; Bridge</button>
+        <button class="tab-btn" data-tab="tab-nft" onclick="switchTab('tab-nft', this)">Part 3 &amp; 4: NAT &amp;
+          nftables Firewall</button>
+        <button class="tab-btn" data-tab="tab-verify" onclick="switchTab('tab-verify', this)">Verification &amp; Lab
+          Commands</button>
+      </div>
+
+      <div id="tab-part0" class="tab-panel">
+        <div class="card">
+          <h2><span id="part0-title">Network Overview &amp; Tasks</span></h2>
+          <p class="part0-intro" id="part0-intro"></p>
+          <div class="part0-topology" id="part0-topology"></div>
+          <div class="part0-sections" id="part0-sections"></div>
+        </div>
+      </div>
+
+      <!-- TAB 1: VLSM -->
+      <div id="tab-vlsm" class="tab-panel">
+        <div id="vlsm-alerts"></div>
+        <div class="kpi-grid" id="vlsm-kpis"></div>
+
+        <div class="card">
+          <h2>Visual Binary Supernet Allocation Map <span class="subtitle" id="map-title"></span></h2>
+          <div class="block-bar" id="block-bar"></div>
+          <div id="block-legend" style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:6px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Worksheet Table 1 — Allocated Subnets (Minimal Subnet / Maximal Netmask)</h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>LAN</th>
+                  <th>Req Hosts</th>
+                  <th>NetId</th>
+                  <th>NetMask (CIDR / Extended)</th>
+                  <th>HostMin – HostMax</th>
+                  <th>Broadcast</th>
+                  <th>Assigned Node IPs</th>
+                </tr>
+              </thead>
+              <tbody id="vlsm-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Worksheet Table 2 — Unallocated &amp; Reserved Address Spaces</h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>NetId</th>
+                  <th>NetMask (CIDR)</th>
+                  <th>NetMask (Extended)</th>
+                  <th>Range</th>
+                  <th>Address Count</th>
+                </tr>
+              </thead>
+              <tbody id="unalloc-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TOPOLOGY & PACKET TRACER -->
+      <div id="tab-topo" class="tab-panel">
+        <div class="card">
+          <h2>
+            <span>Interactive Network Topology Visualizer</span>
+            <span style="display:flex;gap:6px;">
+              <button class="small active" id="view-logical" onclick="setTopoView('logical', this)">Logical Subnets
+                &amp; IPs</button>
+              <button class="small" id="view-physical" onclick="setTopoView('physical', this)">Physical &amp;
+                Cables</button>
+              <button class="small" id="view-vlan" onclick="setTopoView('vlan', this)">VLANs &amp; Bridges</button>
+            </span>
+          </h2>
+          <div class="svg-stage">
+            <svg id="topo-svg" viewBox="0 0 980 500" width="100%"></svg>
+          </div>
+          <div id="cable-guide" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Live Hop-by-Hop Packet &amp; Policy Tracer</h2>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="field">
+              <label>Source Node</label>
+              <select id="tr-src"></select>
+            </div>
+            <div class="field">
+              <label>Destination Node / IP</label>
+              <select id="tr-dst"></select>
+            </div>
+            <div class="field">
+              <label>Protocol &amp; Port</label>
+              <select id="tr-proto">
+                <option value="icmp:0">ICMP Echo Request (ping)</option>
+                <option value="tcp:443">TCP 443 (HTTPS)</option>
+                <option value="tcp:80">TCP 80 (HTTP)</option>
+                <option value="tcp:22">TCP 22 (SSH)</option>
+                <option value="tcp:2222">TCP 2222 (Mapped SSH)</option>
+                <option value="udp:53">UDP 53 (DNS)</option>
+                <option value="tcp:25">TCP 25 (SMTP)</option>
+              </select>
+            </div>
+          </div>
+          <button class="primary" onclick="runPacketTrace()">▶ Trace Packet Flow (L2 / Routing / NAT /
+            Firewall)</button>
+          <div id="trace-output" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: NODES, ROUTING, VLANS, BRIDGES -->
+      <div id="tab-nodes" class="tab-panel">
+        <div id="vlan-analysis-banner"></div>
+        <div class="card">
+          <h2>Select Device / Switch Configuration</h2>
+          <div class="node-pills" id="node-selector"></div>
+          <div id="node-config-output"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: NAT & FIREWALL -->
+      <div id="tab-nft" class="tab-panel">
+        <div class="card">
+          <h2><span>Complete <span class="mono">/etc/nftables.conf</span> &amp; Rule Priority Explanation</span></h2>
+          <div id="nft-alerts"></div>
+          <div id="nft-output"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: VERIFICATION -->
+      <div id="tab-verify" class="tab-panel">
+        <div class="card">
+          <h2>Verification &amp; Lab Command Reference</h2>
+          <div id="verify-output"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <section id="diagram-preview-overlay" class="diagram-preview-overlay" role="dialog"
+    aria-labelledby="diagram-preview-title" hidden>
+    <div class="interface-reference-head">
+      <strong id="diagram-preview-title">Network Diagram Quick Preview</strong>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button class="small active" id="preview-mode-overview" type="button"
+          onclick="setDiagramPreviewMode('overview')">Overview SVG</button>
+        <button class="small" id="preview-mode-logical" type="button"
+          onclick="setDiagramPreviewMode('logical')">Logical</button>
+        <button class="small" id="preview-mode-physical" type="button"
+          onclick="setDiagramPreviewMode('physical')">Physical</button>
+        <button class="small" id="preview-mode-vlan" type="button"
+          onclick="setDiagramPreviewMode('vlan')">VLANs</button>
+        <button class="small" type="button" aria-label="Close network diagram preview"
+          onclick="toggleDiagramPreview(false)">×</button>
+      </div>
+    </div>
+    <div id="diagram-preview-overview-box" class="part0-topology" style="margin-bottom:0;"></div>
+    <div id="diagram-preview-stage" class="svg-stage" hidden>
+      <svg id="diagram-preview-svg" viewBox="0 0 980 500" width="100%"></svg>
+    </div>
+  </section>
+
+  <section id="interface-reference-overlay" class="interface-reference-overlay" role="dialog"
+    aria-labelledby="cli-cheat-sheet-title" hidden>
+    <div class="interface-reference-head">
+      <strong id="cli-cheat-sheet-title">Linux Network &amp; Routing Cheat Sheet</strong>
+      <button class="small" type="button" aria-label="Close Linux CLI cheat sheet"
+        onclick="toggleCliCheatSheet(false)">×</button>
+    </div>
+    <div id="interface-reference-overlay-content"></div>
+  </section>
+
+  <div class="quick-floating-actions">
+    <button id="diagram-preview-toggle" class="small quick-floating-btn" type="button" aria-expanded="false"
+      aria-controls="diagram-preview-overlay" onclick="toggleDiagramPreview()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <rect x="9" y="2" width="6" height="5" rx="1"></rect>
+        <rect x="2" y="17" width="6" height="5" rx="1"></rect>
+        <rect x="16" y="17" width="6" height="5" rx="1"></rect>
+        <path d="M12 7v5m0 0H5v5m7-5h7v5"></path>
+      </svg>
+      <span>Network diagram</span>
+    </button>
+    <button id="cli-cheat-sheet-toggle" class="small primary quick-floating-btn" type="button" aria-expanded="false"
+      aria-controls="interface-reference-overlay" onclick="toggleCliCheatSheet()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <polyline points="4 17 10 11 4 5"></polyline>
+        <line x1="12" y1="19" x2="20" y2="19"></line>
+      </svg>
+      <span>Linux CLI Cheat Sheet</span>
+    </button>
+  </div>
+
+  <script>
+    // ==================== THEME & PREFERENCES ====================
+    const STORAGE_KEYS = {
+      preset: 'netlab_preset',
+      tab: 'netlab_tab',
+      iproute2: 'netlab_iproute2',
+      cidrNotation: 'netlab_cidr_notation',
+      loopback: 'netlab_loopback',
+      theme: 'netlab_theme',
+      sidebarCollapsed: 'netlab_sidebar_collapsed',
+      progress: 'netlab_progress'
+    };
+
+    const savedIproute2 = localStorage.getItem(STORAGE_KEYS.iproute2);
+    const savedCidrNotation = localStorage.getItem(STORAGE_KEYS.cidrNotation);
+    let useIproute2 = savedIproute2 === null ? true : savedIproute2 === 'true';
+    let useCidrNotation = savedCidrNotation === null ? true : savedCidrNotation === 'true';
+    let showLoopback = localStorage.getItem(STORAGE_KEYS.loopback) !== 'false';
+    let themeMode = localStorage.getItem(STORAGE_KEYS.theme) || 'auto';
+    let sidebarCollapsed = localStorage.getItem(STORAGE_KEYS.sidebarCollapsed) === 'true';
+
+    function updateSidebarToggle() {
+      const layout = document.querySelector('.layout');
+      const button = document.getElementById('sidebar-toggle');
+      layout.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+      button.textContent = sidebarCollapsed ? '>' : '<';
+      button.setAttribute('aria-expanded', String(!sidebarCollapsed));
+      button.setAttribute('aria-label', sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      button.title = sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+    }
+
+    function toggleSidebar() {
+      sidebarCollapsed = !sidebarCollapsed;
+      localStorage.setItem(STORAGE_KEYS.sidebarCollapsed, String(sidebarCollapsed));
+      updateSidebarToggle();
+    }
+
+    function resolveTheme(mode) {
+      if (mode === 'light' || mode === 'dark') return mode;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+
+    function applyTheme() {
+      const effective = resolveTheme(themeMode);
+      document.documentElement.setAttribute('data-theme', effective);
+      const btn = document.getElementById('btn-theme');
+      if (btn) {
+        const label = themeMode === 'auto' ? `Auto (${effective})` : (themeMode === 'dark' ? 'Dark' : 'Light');
+        btn.textContent = `Theme: ${label}`;
+      }
+    }
+
+    function cycleTheme() {
+      const order = ['auto', 'dark', 'light'];
+      themeMode = order[(order.indexOf(themeMode) + 1) % order.length];
+      localStorage.setItem(STORAGE_KEYS.theme, themeMode);
+      applyTheme();
+    }
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+        if (themeMode === 'auto') applyTheme();
+      });
+    }
+
+    function updateIproute2Btn() {
+      const btn = document.getElementById('btn-iproute2');
+      if (!btn) return;
+      btn.textContent = `iproute2: ${useIproute2 ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('active', useIproute2);
+    }
+
+    function toggleIproute2() {
+      useIproute2 = !useIproute2;
+      localStorage.setItem(STORAGE_KEYS.iproute2, String(useIproute2));
+      updateIproute2Btn();
+      if (lastSolution) {
+        const detailsOpenStates = Array.from(
+          document.querySelectorAll('#node-config-output details'),
+          details => details.open
+        );
+        renderNodes(lastSolution);
+        document.querySelectorAll('#node-config-output details').forEach((details, index) => {
+          details.open = detailsOpenStates[index] === true;
+        });
+        renderVerification(lastSolution);
+      }
+    }
+
+    function updateCidrNotationBtn() {
+      const btn = document.getElementById('btn-cidr-notation');
+      if (!btn) return;
+      btn.textContent = `CIDR: ${useCidrNotation ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('active', useCidrNotation);
+    }
+
+    function toggleCidrNotation() {
+      useCidrNotation = !useCidrNotation;
+      localStorage.setItem(STORAGE_KEYS.cidrNotation, String(useCidrNotation));
+      updateCidrNotationBtn();
+      if (lastSolution) renderNodes(lastSolution);
+    }
+
+    function updateLoopbackBtn() {
+      const btn = document.getElementById('btn-loopback');
+      if (!btn) return;
+      btn.textContent = `Loopback: ${showLoopback ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('active', showLoopback);
+    }
+
+    function toggleLoopback() {
+      showLoopback = !showLoopback;
+      localStorage.setItem(STORAGE_KEYS.loopback, String(showLoopback));
+      updateLoopbackBtn();
+      if (lastSolution) renderNodes(lastSolution);
+    }
+
+    // ==================== IPv4 MATH & VLSM ENGINE ====================
+    const IPUtils = {
+      ipToInt(ip) {
+        const p = ip.trim().split('.').map(Number);
+        if (p.length !== 4 || p.some(x => isNaN(x) || x < 0 || x > 255)) return null;
+        return (((p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3]) >>> 0);
+      },
+      intToIp(n) {
+        return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+      },
+      cidrToMaskInt(c) {
+        return c === 0 ? 0 : (0xFFFFFFFF << (32 - c)) >>> 0;
+      },
+      cidrToMaskStr(c) {
+        return this.intToIp(this.cidrToMaskInt(c));
+      },
+      blockSize(c) {
+        return Math.pow(2, 32 - c);
+      },
+      parseCidr(str) {
+        if (!str || !str.includes('/')) return null;
+        const [ipStr, cStr] = str.trim().split('/');
+        const cidr = parseInt(cStr, 10);
+        const ip = this.ipToInt(ipStr);
+        if (ip === null || isNaN(cidr) || cidr < 0 || cidr > 32) return null;
+        const mask = this.cidrToMaskInt(cidr);
+        const net = (ip & mask) >>> 0;
+        const bcast = (net | (~mask >>> 0)) >>> 0;
+        return { net, cidr, mask, bcast, size: this.blockSize(cidr), ip };
+      },
+      requiredCidrForHosts(hosts) {
+        const needed = hosts + 2;
+        let bits = 1;
+        while (Math.pow(2, bits) < needed) bits++;
+        return 32 - bits;
+      },
+      blocksOverlap(a, b) {
+        return a.net <= b.bcast && b.net <= a.bcast;
+      },
+      subtractBlock(freeList, rem) {
+        const out = [];
+        for (const b of freeList) {
+          if (!this.blocksOverlap(b, rem)) {
+            out.push(b);
+            continue;
+          }
+          if (rem.net <= b.net && rem.bcast >= b.bcast) {
+            continue;
+          }
+          const halfCidr = b.cidr + 1;
+          const halfSize = this.blockSize(halfCidr);
+          const left = { net: b.net, cidr: halfCidr, bcast: (b.net + halfSize - 1) >>> 0, size: halfSize };
+          const rightNet = (b.net + halfSize) >>> 0;
+          const right = { net: rightNet, cidr: halfCidr, bcast: (rightNet + halfSize - 1) >>> 0, size: halfSize };
+          out.push(...this.subtractBlock([left, right], rem));
+        }
+        return out;
+      },
+      mergeFreeBlocks(list) {
+        let blocks = [...list].sort((a, b) => a.net - b.net);
+        let changed = true;
+        while (changed) {
+          changed = false;
+          const next = [];
+          for (let i = 0; i < blocks.length; i++) {
+            const a = blocks[i];
+            const b = blocks[i + 1];
+            if (b && a.cidr === b.cidr && a.cidr > 0) {
+              const parentMask = this.cidrToMaskInt(a.cidr - 1);
+              if (((a.net & parentMask) >>> 0) === a.net && ((a.net + a.size) >>> 0) === b.net) {
+                next.push({
+                  net: a.net,
+                  cidr: a.cidr - 1,
+                  size: a.size * 2,
+                  bcast: b.bcast
+                });
+                i++;
+                changed = true;
+                continue;
+              }
+            }
+            next.push(a);
+          }
+          blocks = next;
+        }
+        return blocks;
+      }
+    };
+
+    // ==================== EXERCISE PRESETS ====================
+    const PRESETS = {
+      ex5: {
+        name: "Exercise 5 (172.16.0.0/23)",
+        baseCidr: "172.16.0.0/23",
+        reserved: "172.16.0.0/27",
+        publicPool: "2.3.4.0/29",
+        gwPubIp: "2.3.4.1/32",
+        gwPubIface: "eth2",
+        extIp: "9.9.9.9/32",
+        notes: "M1->LAN1 only; sw2 carries LAN4 + M1-GW (needs VLANs on sw2 too)",
+        switches: [
+          { id: "sw1", ports: ["H1", "H2", "R1", "R2", "GW:eth1"] },
+          { id: "sw2", ports: ["Server", "M1", "GW:eth0"] }
+        ],
+        lans: [
+          { id: "LAN1", maxHosts: 40, fixedNet: "", switchId: "sw1", vlanId: 10, members: "H1:first, R1:last" },
+          { id: "LAN2", maxHosts: 110, fixedNet: "", switchId: "sw1", vlanId: 20, members: "H2:first, R2:last" },
+          { id: "LAN3", maxHosts: 100, fixedNet: "", switchId: "sw1", vlanId: 30, members: "R1:last-2, R2:last-1, GW:last" },
+          { id: "LAN4", maxHosts: 18, fixedNet: "", switchId: "sw2", vlanId: 40, members: "Server:first, GW:last" }
+        ],
+        extraLinks: [
+          { id: "M1_NET", cidr: "10.10.3.0/24", switchId: "sw2", vlanId: 50, aNode: "M1", aPos: "first", bNode: "GW", bIface: "eth0", bPos: "last", note: "M1 private net -> contact ONLY LAN1 via SNAT 2.3.4.5" }
+        ],
+        bridges: [],
+        noViaRules: [],
+        natRules: [
+          { type: "dnat", src: "any", dst: "2.3.4.4", proto: "tcp", dport: "2222", toTarget: "H1:22", comment: "Part 3d: SSH on H1 via 2.3.4.4:2222" },
+          { type: "dnat", src: "any", dst: "2.3.4.4", proto: "any", dport: "", toTarget: "Server", comment: "Part 3c: Dedicate 2.3.4.4 inbound to Server" },
+          { type: "snat", src: "M1_NET", dst: "LAN1", proto: "any", dport: "", toTarget: "2.3.4.5", comment: "Part 3a: M1 contacts LAN1 with SNAT 2.3.4.5" },
+          { type: "snat", src: "Server", dst: "internet", proto: "any", dport: "", toTarget: "2.3.4.4", comment: "Part 3c: Server outbound to Internet via 2.3.4.4" },
+          { type: "snat", src: "LAN1", dst: "internet", proto: "any", dport: "", toTarget: "2.3.4.2", comment: "Part 3b: LAN1 outbound to Internet via 2.3.4.2" },
+          { type: "snat", src: "LAN2", dst: "internet", proto: "any", dport: "", toTarget: "2.3.4.3", comment: "Part 3b: LAN2 outbound to Internet via 2.3.4.3" }
+        ],
+        fwPolicy: { input: "drop", forward: "drop", output: "drop" },
+        fwRules: [
+          { chain: "forward", src: "any", dst: "Server", proto: "tcp", dport: "443", state: "new,established", action: "accept", comment: "Part 4b: HTTPS to Server from anyone" },
+          { chain: "forward", src: "LAN3", dst: "Server", proto: "tcp", dport: "22", state: "new,established", action: "accept", comment: "Part 4c: SSH to Server only from LAN3" },
+          { chain: "input", src: "CORP_ALL", dst: "GW", proto: "udp", dport: "53", state: "new,established", action: "accept", comment: "Part 4d: DNS on GW from corporate nets" },
+          { chain: "output", src: "GW", dst: "CORP_ALL", proto: "udp", sport: "53", state: "established", action: "accept", comment: "Part 4d: DNS reply from GW" },
+          { chain: "input", src: "internet", dst: "GW_PUB", proto: "icmp", icmpType: "echo-request", state: "new,established", action: "accept", comment: "Part 4e: Ping GW from Internet" },
+          { chain: "output", src: "GW_PUB", dst: "internet", proto: "icmp", icmpType: "echo-reply", state: "established", action: "accept", comment: "Part 4e: Ping reply from GW" }
+        ]
+      },
+
+      ex4: {
+        name: "Exercise 4 (15.30.128.0/23 + Bridge on R2)",
+        baseCidr: "15.30.128.0/23",
+        reserved: "15.30.128.128/25",
+        publicPool: "15.30.128.0/23",
+        gwPubIp: "15.30.128.254/32",
+        gwPubIface: "eth2",
+        extIp: "1.1.1.1/32",
+        notes: "R2 bridges eth1 (S1) and LAN4 VLAN into br0; M1 private 192.168.30.0/24",
+        switches: [
+          { id: "sw1", ports: ["M1", "H1", "H2", "R1", "R2:eth0", "GW:eth0"] },
+          { id: "sw2", ports: ["R2:eth1", "S1"] }
+        ],
+        lans: [
+          { id: "LAN1", maxHosts: 100, fixedNet: "", switchId: "sw1", vlanId: 10, members: "H1:first, R1:last" },
+          { id: "LAN2", maxHosts: 100, fixedNet: "", switchId: "sw1", vlanId: 20, members: "H2:first, R2:last" },
+          { id: "LAN3", maxHosts: 50, fixedNet: "", switchId: "sw1", vlanId: 30, members: "R1:last-1, R2:last" },
+          { id: "LAN4", maxHosts: 20, fixedNet: "", switchId: "sw1+sw2", vlanId: 40, members: "S1:first, R2:last-1, GW:last" }
+        ],
+        extraLinks: [
+          { id: "M1_NET", cidr: "192.168.30.0/24", switchId: "sw1", vlanId: 50, aNode: "M1", aPos: "first", bNode: "GW", bIface: "eth0", bPos: "last", note: "M1 private net" }
+        ],
+        bridges: [
+          { node: "R2", brName: "br0", ports: ["eth0.40", "eth1"], lan: "LAN4" }
+        ],
+        noViaRules: [],
+        natRules: [
+          { type: "dnat", src: "any", dst: "15.30.128.129", proto: "tcp", dport: "443", toTarget: "M1:443", comment: "Part 3e: HTTPS on M1 via dedicated IP" },
+          { type: "dnat", src: "CORP_ALL", dst: "GW_LAN4", proto: "tcp", dport: "2222", toTarget: "M1:22", comment: "Part 3c: SSH to M1 via GW LAN4 IP:2222" },
+          { type: "snat", src: "M1_NET", dst: "CORP_ALL", proto: "any", dport: "", toTarget: "GW_LAN4", comment: "Part 3b: M1 -> Corp via GW LAN4 IP" },
+          { type: "snat", src: "M1_NET", dst: "internet", proto: "any", dport: "", toTarget: "15.30.128.129", comment: "Part 3d: M1 -> Internet via dedicated IP" }
+        ],
+        fwPolicy: { input: "drop", forward: "drop", output: "drop" },
+        fwRules: [
+          { chain: "forward", src: "LAN1", dst: "GW_ANY_OR_EXT", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4b: LAN1 -> GW & Internet" },
+          { chain: "forward", src: "LAN2", dst: "GW_ANY_OR_EXT", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4b: LAN2 -> GW & Internet" },
+          { chain: "input", src: "LAN1", dst: "GW", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4b: LAN1 -> GW input" },
+          { chain: "input", src: "LAN2", dst: "GW", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4b: LAN2 -> GW input" },
+          { chain: "forward", src: "internet", dst: "M1", proto: "tcp", dport: "443", state: "new,established", action: "accept", comment: "Part 4c: Internet -> M1 HTTPS" },
+          { chain: "forward", src: "M1_NET", dst: "internet", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4c: M1 -> Internet" }
+        ]
+      },
+
+      ex3: {
+        name: "Exercise 3 (89.55.4.0/23 + NAT on R1)",
+        baseCidr: "89.55.4.0/23",
+        reserved: "89.55.4.192/26",
+        publicPool: "89.55.4.0/23",
+        gwPubIp: "89.55.4.255/32",
+        gwPubIface: "eth1",
+        extIp: "1.1.1.1/32",
+        notes: "2 switches connected with crossover; NAT performed by R1 for M1 (10.10.0.0/24)",
+        switches: [
+          { id: "sw1", ports: ["R1", "R2", "M1", "trunk->sw2"] },
+          { id: "sw2", ports: ["H1", "H2", "GW:eth0", "trunk->sw1"] }
+        ],
+        lans: [
+          { id: "LAN1", maxHosts: 250, fixedNet: "", switchId: "sw1+sw2", vlanId: 10, members: "H1:first, R1:last" },
+          { id: "LAN2", maxHosts: 120, fixedNet: "", switchId: "sw1+sw2", vlanId: 20, members: "H2:first, R2:last" },
+          { id: "LAN3", maxHosts: 20, fixedNet: "", switchId: "sw1+sw2", vlanId: 30, members: "R1:first, R2:second, GW:last" }
+        ],
+        extraLinks: [
+          { id: "M1_NET", cidr: "10.10.0.0/24", switchId: "sw1", vlanId: 40, aNode: "M1", aPos: "first", bNode: "R1", bIface: "eth0", bPos: "last", note: "M1->R1 SNAT (Part 3 on R1)" }
+        ],
+        bridges: [],
+        noViaRules: [],
+        natRules: [
+          { type: "dnat", src: "internet", dst: "R1_LAN3", proto: "tcp", dport: "80", toTarget: "M1:8080", comment: "Part 3b (on R1): HTTP 80->M1:8080" },
+          { type: "dnat", src: "internet", dst: "R1_LAN3", proto: "tcp", dport: "443", toTarget: "M1:4433", comment: "Part 3b (on R1): HTTPS 443->M1:4433" },
+          { type: "snat", src: "M1_NET", dst: "CORP_ALL", proto: "any", dport: "", toTarget: "LAN3_EXTRA", comment: "Part 3c (on R1): M1 <-> Corp dedicated LAN3 IP" },
+          { type: "snat", src: "M1_NET", dst: "internet", proto: "any", dport: "", toTarget: "R1_LAN3", comment: "Part 3a (on R1): M1 -> Internet via R1 LAN3 IP" }
+        ],
+        fwPolicy: { input: "accept", forward: "drop", output: "accept" },
+        fwRules: [
+          { chain: "forward", src: "internet", dst: "R1_LAN3", proto: "tcp", dport: "80", state: "new,established", action: "accept", comment: "Part 4b: Allow HTTP to M1 (via R1)" },
+          { chain: "forward", src: "internet", dst: "R1_LAN3", proto: "tcp", dport: "443", state: "new,established", action: "accept", comment: "Part 4b: Allow HTTPS to M1 (via R1)" },
+          { chain: "forward", src: "CORP_ALL", dst: "internet", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Allow outbound from corporate" }
+        ]
+      },
+
+      ex2: {
+        name: "Exercise 2 (192.168.254.0/23)",
+        baseCidr: "192.168.254.0/23",
+        reserved: "",
+        publicPool: "1.1.1.1/32, 2.2.2.2/32",
+        gwPubIp: "1.1.1.1/32",
+        gwPubIface: "eth0",
+        extIp: "3.3.3.3/32",
+        notes: "sw4 carries only LAN4 -> NO VLAN on sw4! sw1 is External L2; sw2+sw3 crossover",
+        switches: [
+          { id: "sw2", ports: ["H2", "R1", "GW:eth1", "trunk->sw3"] },
+          { id: "sw3", ports: ["R2", "H1", "trunk->sw2"] },
+          { id: "sw4", ports: ["GW:eth2", "Server"] }
+        ],
+        lans: [
+          { id: "LAN1", maxHosts: 40, fixedNet: "", switchId: "sw2+sw3", vlanId: 10, members: "H1:first, R1:last" },
+          { id: "LAN2", maxHosts: 200, fixedNet: "192.168.255.0", switchId: "sw2+sw3", vlanId: 20, members: "H2:first, R2:last" },
+          { id: "LAN3", maxHosts: 10, fixedNet: "", switchId: "sw2+sw3", vlanId: 30, members: "R1:first, R2:second, GW:last" },
+          { id: "LAN4", maxHosts: 20, fixedNet: "", switchId: "sw4", vlanId: 0, members: "Server:first, GW:last" }
+        ],
+        extraLinks: [],
+        bridges: [],
+        noViaRules: [],
+        natRules: [
+          { type: "dnat", src: "internet", dst: "2.2.2.2", proto: "tcp", dport: "443", toTarget: "Server:443", comment: "Part 3c: Server HTTPS via 2.2.2.2" },
+          { type: "dnat", src: "internet", dst: "2.2.2.2", proto: "tcp", dport: "22", toTarget: "H1:22", comment: "Part 3d: H1 SSH via 2.2.2.2" },
+          { type: "dnat", src: "internet", dst: "1.1.1.1", proto: "any", dport: "", toTarget: "H2", comment: "Part 3b: H2 dedicated 1.1.1.1 inbound" },
+          { type: "snat", src: "H2", dst: "internet", proto: "any", dport: "", toTarget: "1.1.1.1", comment: "Part 3b: H2 dedicated 1.1.1.1 outbound" },
+          { type: "snat", src: "LAN1", dst: "internet", proto: "any", dport: "", toTarget: "2.2.2.2", comment: "Part 3a: LAN1 -> Internet via 2.2.2.2" },
+          { type: "snat", src: "LAN2", dst: "internet", proto: "any", dport: "", toTarget: "2.2.2.2", comment: "Part 3a: LAN2 -> Internet via 2.2.2.2" }
+        ],
+        fwPolicy: { input: "accept", forward: "accept", output: "accept" },
+        fwRules: [
+          { chain: "forward", src: "LAN3", dst: "internet", proto: "any", dport: "", state: "new,established", action: "drop", comment: "Part 4a: Block LAN3 -> Internet" },
+          { chain: "forward", src: "LAN4", dst: "internet", proto: "any", dport: "", state: "new,established", action: "drop", comment: "Part 4a: Block LAN4 -> Internet" },
+          { chain: "forward", src: "internet", dst: "Server", proto: "tcp", dport: "443", state: "new,established", action: "accept", comment: "Part 4b: Allow HTTPS to Server" },
+          { chain: "forward", src: "LAN1,LAN2", dst: "LAN3,LAN4", proto: "any", dport: "", state: "new,established", action: "drop", comment: "Part 4c: Block LAN1/2 <-> LAN3/4" },
+          { chain: "forward", src: "LAN3,LAN4", dst: "LAN1,LAN2", proto: "any", dport: "", state: "new,established", action: "drop", comment: "Part 4c: Block LAN3/4 <-> LAN1/2" }
+        ]
+      },
+
+      ex1: {
+        name: "Exercise 1 (10.108.54.0/23 — 5 LANs)",
+        baseCidr: "10.108.54.0/23",
+        reserved: "",
+        publicPool: "4.3.2.1/32, 1.2.3.4/32",
+        gwPubIp: "4.3.2.1/32",
+        gwPubIface: "eth0",
+        extIp: "3.3.3.3/32",
+        notes: "LAN1 <-> LAN2 must traverse R1<->R2 (LAN3), NOT via GW!",
+        switches: [
+          { id: "sw1", ports: ["R1", "R2", "H1", "H2", "S1", "S2", "GW:eth1"] }
+        ],
+        lans: [
+          { id: "LAN1", maxHosts: 120, fixedNet: "", switchId: "sw1", vlanId: 10, members: "H1:first, S1:second, R1:last" },
+          { id: "LAN2", maxHosts: 120, fixedNet: "", switchId: "sw1", vlanId: 20, members: "H2:first, S2:second, R2:last" },
+          { id: "LAN3", maxHosts: 5, fixedNet: "", switchId: "sw1", vlanId: 30, members: "R2:last-1, R1:last" },
+          { id: "LAN4", maxHosts: 5, fixedNet: "", switchId: "sw1", vlanId: 40, members: "R1:last-1, GW:last" },
+          { id: "LAN5", maxHosts: 5, fixedNet: "", switchId: "sw1", vlanId: 50, members: "R2:last-1, GW:last" }
+        ],
+        extraLinks: [],
+        bridges: [],
+        noViaRules: [{ from: "LAN1", to: "LAN2", avoid: "GW" }, { from: "LAN2", to: "LAN1", avoid: "GW" }],
+        natRules: [
+          { type: "dnat", src: "internet", dst: "4.3.2.1", proto: "tcp", dport: "80", toTarget: "S1:80", comment: "Part 3c: Web on S1 via 4.3.2.1:80" },
+          { type: "dnat", src: "internet", dst: "1.2.3.4", proto: "tcp", dport: "25", toTarget: "S2:25", comment: "Part 3d: SMTP on S2 via 1.2.3.4:25" },
+          { type: "snat", src: "LAN1", dst: "internet", proto: "any", dport: "", toTarget: "4.3.2.1", comment: "Part 3a: LAN1 -> Internet via 4.3.2.1" },
+          { type: "snat", src: "LAN2", dst: "internet", proto: "any", dport: "", toTarget: "1.2.3.4", comment: "Part 3b: LAN2 -> Internet via 1.2.3.4" }
+        ],
+        fwPolicy: { input: "accept", forward: "drop", output: "accept" },
+        fwRules: [
+          { chain: "forward", src: "internet", dst: "S1", proto: "tcp", dport: "80", state: "new,established", action: "accept", comment: "Part 4a: Allow Internet -> Web S1" },
+          { chain: "forward", src: "internet", dst: "S2", proto: "tcp", dport: "25", state: "new,established", action: "accept", comment: "Part 4a: Allow Internet -> SMTP S2" },
+          { chain: "forward", src: "LAN1,LAN2", dst: "internet", proto: "tcp", dport: "80,443", state: "new,established", action: "accept", comment: "Part 4b: Allow LAN1/2 -> Internet HTTP/HTTPS" },
+          { chain: "forward", src: "LAN3,LAN4,LAN5", dst: "internet", proto: "any", dport: "", state: "new,established", action: "drop", comment: "Part 4c: Block non-LAN1/2 outbound" }
+        ]
+      }
+    };
+
+    function makePart0Topology(id, width, height, body) {
+      const serverId = `part0-server-${id}`;
+      const switchId = `part0-switch-${id}`;
+      const defs = `
+    <defs>
+      <g id="${serverId}">
+        <polygon points="0,108 10,98 50,98 60,108" fill="var(--bg-card)" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+        <rect x="10" y="0" width="40" height="98" fill="var(--bg-panel)" stroke="currentColor" stroke-width="2" />
+        <rect x="15" y="6" width="30" height="12" fill="var(--bg-card)" stroke="currentColor" stroke-width="1.5" />
+        <rect x="15" y="22" width="30" height="12" fill="var(--bg-card)" stroke="currentColor" stroke-width="1.5" />
+        <rect x="15" y="38" width="30" height="12" fill="var(--bg-card)" stroke="currentColor" stroke-width="1.5" />
+        <rect x="15" y="54" width="18" height="6" fill="var(--bg-input)" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="38" cy="56" r="2" fill="#7cfc00" stroke="currentColor" stroke-width="0.8" />
+        <circle cx="43" cy="56" r="2" fill="#ffd700" stroke="currentColor" stroke-width="0.8" />
+        <circle cx="38" cy="61" r="2" fill="var(--bg-panel)" stroke="currentColor" stroke-width="0.8" />
+        <circle cx="43" cy="61" r="2" fill="var(--bg-panel)" stroke="currentColor" stroke-width="0.8" />
+        <line x1="17" y1="70" x2="17" y2="90" stroke="currentColor" stroke-width="1.8" />
+        <line x1="22" y1="70" x2="22" y2="90" stroke="currentColor" stroke-width="1.8" />
+        <line x1="27" y1="70" x2="27" y2="90" stroke="currentColor" stroke-width="1.8" />
+        <line x1="32" y1="70" x2="32" y2="90" stroke="currentColor" stroke-width="1.8" />
+        <line x1="37" y1="70" x2="37" y2="90" stroke="currentColor" stroke-width="1.8" />
+        <line x1="42" y1="70" x2="42" y2="90" stroke="currentColor" stroke-width="1.8" />
+      </g>
+      <g id="${switchId}">
+        <rect x="0" y="0" width="84" height="30" fill="var(--bg-panel)" stroke="currentColor" stroke-width="2" />
+        <rect x="10" y="13" width="4" height="4" fill="currentColor" />
+        <rect x="18" y="13" width="4" height="4" fill="currentColor" />
+        <rect x="26" y="13" width="4" height="4" fill="currentColor" />
+        <rect x="34" y="13" width="4" height="4" fill="currentColor" />
+        <rect x="42" y="13" width="4" height="4" fill="currentColor" />
+        <rect x="50" y="13" width="4" height="4" fill="currentColor" />
+        <rect x="58" y="13" width="4" height="4" fill="currentColor" />
+        <rect x="66" y="13" width="4" height="4" fill="currentColor" />
+      </g>
+    </defs>`;
+      const diagram = body
+        .split('#server').join(`#${serverId}`)
+        .split('#switch').join(`#${switchId}`);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Physical topology for ${id.toUpperCase()}">
+    ${defs}
+    <style>text { font-family: Arial, Helvetica, sans-serif; font-size: 16px; fill: currentColor; } .wire { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } .cloud { fill: none; stroke: currentColor; stroke-width: 2; }</style>
+    ${diagram}
+  </svg>`;
+    }
+
+    const PART0_BRIEFS = {
+      ex1: {
+        title: "Exercise 1 — Five-LAN Enterprise Network",
+        intro: "Plan the addressing, routing, translation, and filtering for the physical network shown. The private LANs share one switch; GW also connects to External.",
+        topology: makePart0Topology('ex1', 600, 525, `
+      <text x="65" y="15" text-anchor="middle">External</text><use href="#server" x="35" y="25" />
+      <use href="#switch" x="155" y="65" />
+      <line x1="85" y1="80" x2="167" y2="80" class="wire" />
+      <text x="100" y="112">eth0=3.3.3.3/32</text>
+      <text x="290" y="15" text-anchor="middle">GW</text>
+      <use href="#server" x="260" y="25" />
+      <line x1="223" y1="80" x2="270" y2="80" class="wire" />
+      <text x="320" y="58">eth0=4.3.2.1/32 , 1.2.3.4/32</text>
+      <text x="252" y="158">eth1</text>
+      <use href="#switch" x="215" y="195" />
+      <polyline points="290,133 290,180 283,180 283,210" class="wire" />
+      <use href="#server" x="15" y="365" /><text x="45" y="498" text-anchor="middle">R1</text>
+      <polyline points="45,365 45,305 227,305 227,212" class="wire" />
+      <use href="#server" x="115" y="365" /><text x="145" y="498" text-anchor="middle">R2</text>
+      <polyline points="145,365 145,325 235,325 235,212" class="wire" />
+      <use href="#server" x="215" y="365" /><text x="245" y="498" text-anchor="middle">H1</text>
+      <line x1="243" y1="365" x2="243" y2="212" class="wire" />
+      <use href="#server" x="315" y="365" /><text x="345" y="498" text-anchor="middle">H2</text>
+      <polyline points="345,365 345,325 251,325 251,212" class="wire" />
+      <use href="#server" x="415" y="365" /><text x="445" y="498" text-anchor="middle">S1</text>
+      <polyline points="445,365 445,305 259,305 259,212" class="wire" />
+      <use href="#server" x="515" y="365" /><text x="545" y="498" text-anchor="middle">S2</text>
+      <polyline points="545,365 545,285 267,285 267,212" class="wire" />`),
+        sections: [
+          {
+            title: "Part 1. Address plan", items: [
+              "Allocate LAN1 (R1, H1, S1) and LAN2 (R2, H2, S2) for up to 120 hosts each; use the last usable address for R1 and R2 respectively.",
+              "Provide LAN3 between R1 and R2 for up to 5 hosts, with R1 using the last address; LAN4 (R1, GW) and LAN5 (R2, GW) each need up to 5 hosts, with GW last.",
+              "Use the smallest suitable subnets from 10.108.54.0/23. Public addresses: 4.3.2.1/32 and 1.2.3.4/32 on GW; External uses 3.3.3.3/32."
+            ]
+          },
+          {
+            title: "Part 2. Routing and VLANs", items: [
+              "a) Separate the LAN broadcast domains with VLANs.",
+              "b) Configure interfaces and routes so the corporate hosts can communicate.",
+              "c) Route LAN1-to-LAN2 traffic through R1 and R2 over LAN3, not through GW."
+            ]
+          },
+          {
+            title: "Part 3. NAT services", items: [
+              "a) Source-NAT packets originating from LAN1 using 4.3.2.1.",
+              "b) Source-NAT packets originating from LAN2 using 1.2.3.4.",
+              "c) Make S1's TCP/80 Web service available from the Internet via 4.3.2.1.",
+              "d) Make S2's TCP/25 SMTP service available from the Internet via 1.2.3.4."
+            ]
+          },
+          {
+            title: "Part 4. Firewall policy", items: [
+              "a) Block Internet access to services other than the published Web and SMTP services.",
+              "b) Allow LAN1 and LAN2 hosts to access Internet HTTP and HTTPS services.",
+              "c) Prevent hosts outside LAN1 and LAN2 from accessing Internet services as clients."
+            ]
+          }
+        ]
+      },
+      ex2: {
+        title: "Exercise 2 — Four-LAN Network with Two Public Addresses",
+        intro: "Build the four logical LANs across the shown switches, including the switch-to-switch link. GW connects the corporate network to External and to the Server network.",
+        topology: makePart0Topology('ex2', 820, 430, `
+      <text x="45" y="210" text-anchor="middle">External</text><use href="#server" x="15" y="220" />
+      <text x="72" y="265">eth0</text><text x="15" y="352">eth0=3.3.3.3/32</text>
+      <use href="#switch" x="145" y="255" /><text x="187" y="305" text-anchor="middle">Sw1</text>
+      <line x1="65" y1="270" x2="157" y2="270" class="wire" />
+      <use href="#server" x="305" y="220" /><text x="335" y="348" text-anchor="middle">GW</text>
+      <text x="335" y="372" text-anchor="middle">eth0=1.1.1.1/32 , 2.2.2.2/32</text>
+      <line x1="213" y1="270" x2="315" y2="270" class="wire" /><text x="275" y="288">eth0</text>
+      <use href="#server" x="405" y="15" /><text x="435" y="142" text-anchor="middle">H2</text>
+      <use href="#server" x="505" y="15" /><text x="535" y="142" text-anchor="middle">R1</text>
+      <use href="#server" x="625" y="15" /><text x="655" y="142" text-anchor="middle">R2</text>
+      <use href="#server" x="725" y="15" /><text x="755" y="142" text-anchor="middle">H1</text>
+      <use href="#switch" x="465" y="175" /><text x="507" y="225" text-anchor="middle">Sw2</text>
+      <use href="#switch" x="675" y="175" /><text x="717" y="225" text-anchor="middle">Sw3</text>
+      <polyline points="435,123 435,155 485,155 485,188" class="wire" />
+      <polyline points="535,123 535,155 501,155 501,188" class="wire" />
+      <polyline points="655,123 655,155 695,155 695,188" class="wire" />
+      <polyline points="755,123 755,155 727,155 727,188" class="wire" />
+      <line x1="533" y1="190" x2="687" y2="190" class="wire" />
+      <polyline points="355,245 517,245 517,192" class="wire" /><text x="365" y="238">eth1</text>
+      <use href="#switch" x="505" y="345" /><text x="547" y="395" text-anchor="middle">Sw4</text>
+      <polyline points="355,295 517,295 517,358" class="wire" /><text x="365" y="288">eth2</text>
+      <use href="#server" x="635" y="275" /><text x="665" y="402" text-anchor="middle">Server</text>
+      <polyline points="573,360 610,360 610,315 645,315" class="wire" />`),
+        sections: [
+          {
+            title: "Part 1. Address plan", items: [
+              "Use 192.168.254.0/23. LAN1 (H1, R1) needs up to 40 hosts; LAN2 (H2, R2) needs up to 200 and must use network ID 192.168.255.0. Put R1 and R2 at the last usable address of their LANs.",
+              "LAN3 (R1, R2, GW) needs up to 10 hosts with GW last; LAN4 (GW, Server) needs up to 20 hosts with GW last. Choose the smallest compatible subnet sizes.",
+              "GW uses public addresses 1.1.1.1 and 2.2.2.2; External is 3.3.3.3/32."
+            ]
+          },
+          {
+            title: "Part 2. Routing and VLANs", items: [
+              "a) Isolate the broadcast domains of the different subnets using VLANs.",
+              "b) Configure interfaces and routes to allow communication among the corporate hosts."
+            ]
+          },
+          {
+            title: "Part 3. NAT services", items: [
+              "a) Source-NAT packets from LAN1 and LAN2 destined for the Internet using 2.2.2.2.",
+              "b) Dedicate 1.1.1.1 to all inbound and outbound traffic for H2.",
+              "c) Make Server's TCP/443 HTTPS service available from the Internet via 2.2.2.2.",
+              "d) Make H1's TCP/22 SSH service available from the Internet via 2.2.2.2."
+            ]
+          },
+          {
+            title: "Part 4. Firewall policy", items: [
+              "a) Block LAN3 and LAN4 from initiating traffic to the Internet.",
+              "b) Allow Server to respond to incoming HTTPS requests on TCP/443.",
+              "c) Block communication between LAN1/LAN2 and LAN3/LAN4 in either direction, while keeping router forwarding functional."
+            ]
+          }
+        ]
+      },
+      ex3: {
+        title: "Exercise 3 — Routed LANs with NAT on R1",
+        intro: "Configure the private corporate LANs, an isolated M1 link, and Internet access through GW. R1 performs the NAT functions for M1.",
+        topology: makePart0Topology('ex3', 820, 350, `
+      <use href="#server" x="20" y="20" /><text x="50" y="148" text-anchor="middle">R1</text>
+      <use href="#server" x="115" y="20" /><text x="145" y="148" text-anchor="middle">R2</text>
+      <use href="#server" x="210" y="20" /><text x="240" y="148" text-anchor="middle">M1</text>
+      <use href="#server" x="325" y="20" /><text x="355" y="148" text-anchor="middle">H1</text>
+      <use href="#server" x="425" y="20" /><text x="455" y="148" text-anchor="middle">H2</text>
+      <use href="#switch" x="165" y="215" /><use href="#switch" x="415" y="215" />
+      <polyline points="50,128 50,230 177,230" class="wire" />
+      <polyline points="145,128 145,195 193,195 193,228" class="wire" />
+      <polyline points="240,128 240,195 209,195 209,228" class="wire" />
+      <line x1="233" y1="230" x2="427" y2="230" class="wire" />
+      <polyline points="355,128 355,195 443,195 443,228" class="wire" />
+      <polyline points="455,128 455,228" class="wire" />
+      <use href="#server" x="580" y="160" /><text x="610" y="290" text-anchor="middle">GW</text>
+      <polyline points="475,228 475,205 590,205" class="wire" />
+      <use href="#switch" x="585" y="25" /><line x1="613" y1="42" x2="613" y2="160" class="wire" />
+      <text x="622" y="135">eth0</text><use href="#server" x="725" y="160" />
+      <text x="755" y="290" text-anchor="middle">External</text>
+      <polyline points="653,40 755,40 755,160" class="wire" /><text x="762" y="135">eth0</text>`),
+        sections: [
+          {
+            title: "Part 1. Address plan", items: [
+              "Allocate LAN1 (H1, R1) for up to 250 hosts, LAN2 (H2, R2) for up to 120, and LAN3 (R1, R2, GW) for up to 20. Use the last usable address for R1 on LAN1 and R2 on LAN2; GW is last on LAN3.",
+              "Use 89.55.4.0/23 and leave 89.55.4.192/26 reserved. GW's external address is 89.55.4.255/32; External is 1.1.1.1/32."
+            ]
+          },
+          {
+            title: "Part 2. Routing and VLANs", items: [
+              "a) Isolate the broadcast domains of the different subnets using VLANs.",
+              "b) Configure interfaces and routes to allow communication among LAN1, LAN2, and LAN3.",
+              "c) Configure interfaces and routes to allow communication between LAN1/LAN2/LAN3 and External."
+            ]
+          },
+          {
+            title: "Part 3. NAT", items: [
+              "a) Connect M1 and R1 on a separate 10.10.0.0/24 network; source-NAT M1 traffic using R1's LAN3 address.",
+              "b) Publish M1's TCP/8080 and TCP/4433 services from the Internet on R1's LAN3 address at TCP ports 80 and 443 respectively.",
+              "c) Dedicate a different address within LAN3 to traffic from M1 to the corporate network and the corresponding traffic from the corporate network to M1."
+            ]
+          },
+          {
+            title: "Part 4. Firewall policy", items: [
+              "a) Block all incoming Internet traffic to the corporate network.",
+              "b) Allow the M1 services published through NAT in Part 3 to function."
+            ]
+          }
+        ]
+      },
+      ex4: {
+        title: "Exercise 4 — Bridged LAN with Public Address Reservation",
+        intro: "Configure the four-LAN corporate topology, including R2's bridge that connects S1 to LAN4. GW provides the external connection and NAT/firewall services.",
+        topology: makePart0Topology('ex4', 820, 460, `
+      <use href="#server" x="205" y="25" /><text x="235" y="152" text-anchor="middle">GW</text>
+      <text x="165" y="88">eth0</text><text x="262" y="88">eth1</text><text x="262" y="55">eth2</text>
+      <path class="cloud" d="M 415,48 C 402,22 440,8 465,24 C 488,8 532,20 525,46 C 548,54 542,88 515,86 C 498,104 452,102 442,84 C 412,92 396,64 415,48 Z" />
+      <text x="472" y="50" text-anchor="middle" font-size="14">Internet</text>
+      <text x="472" y="68" text-anchor="middle" font-size="14">(simulated L2)</text>
+      <line x1="255" y1="62" x2="408" y2="62" class="wire" /><line x1="535" y1="62" x2="735" y2="62" class="wire" />
+      <text x="585" y="55">eth0=1.1.1.1/32</text><use href="#server" x="725" y="40" />
+      <text x="755" y="168" text-anchor="middle">External</text>
+      <use href="#switch" x="45" y="135" /><polyline points="215,95 105,95 105,148" class="wire" />
+      <use href="#switch" x="345" y="135" /><polyline points="255,95 357,95 357,148" class="wire" />
+      <use href="#server" x="15" y="295" /><text x="45" y="425" text-anchor="middle">M1</text>
+      <polyline points="45,295 45,195 57,195 57,152" class="wire" />
+      <use href="#server" x="125" y="295" /><text x="155" y="425" text-anchor="middle">H1</text>
+      <polyline points="155,295 155,215 365,215 365,152" class="wire" />
+      <use href="#server" x="235" y="295" /><text x="265" y="425" text-anchor="middle">H2</text>
+      <polyline points="265,295 265,235 373,235 373,152" class="wire" />
+      <use href="#server" x="351" y="295" /><text x="381" y="425" text-anchor="middle">R1</text>
+      <line x1="381" y1="295" x2="381" y2="152" class="wire" />
+      <use href="#server" x="460" y="295" /><text x="490" y="425" text-anchor="middle">R2</text>
+      <polyline points="490,295 490,215 389,215 389,152" class="wire" />
+      <text x="498" y="285">eth0</text><text x="530" y="348">eth1</text>
+      <use href="#switch" x="580" y="340" /><line x1="510" y1="355" x2="592" y2="355" class="wire" />
+      <use href="#server" x="725" y="295" /><text x="755" y="425" text-anchor="middle">S1</text>
+      <line x1="648" y1="355" x2="735" y2="355" class="wire" />`),
+        sections: [
+          {
+            title: "Part 1. Address plan", items: [
+              "Allocate LAN1 (H1, R1) and LAN2 (H2, R2) for up to 100 hosts each; R1 and R2 use their LANs' last usable addresses.",
+              "LAN3 (R1, R2) needs up to 50 hosts, with R1 and R2 using the penultimate and last addresses. LAN4 (S1, R2, GW) needs up to 20 hosts; R2 is penultimate and GW is last.",
+              "Use 15.30.128.0/23, reserving 15.30.128.128/25. GW's external address is 15.30.128.254/32; External is 1.1.1.1/32."
+            ]
+          },
+          {
+            title: "Part 2. Routing, bridge, and VLANs", items: [
+              "a) Configure interfaces and routes for communication among LAN1, LAN2, LAN3, and LAN4, initially without relying on S1 in LAN4.",
+              "b) Configure a bridge on R2 so S1 can communicate over H2N within LAN4.",
+              "c) Isolate the broadcast domains of different subnets using VLANs where needed.",
+              "d) Configure interfaces and routes for communication between External, GW, and the enterprise's public addresses."
+            ]
+          },
+          {
+            title: "Part 3. NAT", items: [
+              "a) Create a 192.168.30.0/24 private link between M1 and GW, assigning the first address to M1 and the last to GW.",
+              "b) Allow M1 to reach enterprise addresses using the address of GW's interface forwarding the traffic into the enterprise.",
+              "c) Make M1's TCP/22 SSH service reachable from the enterprise through GW's LAN4 address on a different port, preserving GW's own TCP/22 service at that address.",
+              "d) Choose an address from the reserved /25 for M1's Internet source NAT.",
+              "e) Make M1's TCP/443 HTTPS service reachable from both the Internet and the enterprise using the dedicated address chosen in (d)."
+            ]
+          },
+          {
+            title: "Part 4. Firewall policy", items: [
+              "a) Set GW's input, output, and forwarding policies to drop.",
+              "b) Allow LAN1 and LAN2 traffic to GW and the Internet, including the corresponding replies.",
+              "c) Allow Internet traffic associated with the NAT policies in Part 3."
+            ]
+          }
+        ]
+      },
+      ex5: {
+        title: "Exercise 5 — VLANs, NAT, and Firewalling",
+        intro: "Configure the four-LAN network with a private M1 link, an external connection, and GW-managed traffic policies.",
+        topology: makePart0Topology('ex5', 820, 430, `
+      <use href="#server" x="235" y="15" /><text x="265" y="142" text-anchor="middle">GW</text>
+      <text x="195" y="75">eth0</text><text x="292" y="45">eth2</text><text x="292" y="88">eth1</text>
+      <path class="cloud" d="M 465,42 C 452,16 490,2 515,18 C 538,2 582,14 575,40 C 598,48 592,82 565,80 C 548,98 502,96 492,78 C 462,86 446,58 465,42 Z" />
+      <text x="522" y="44" text-anchor="middle" font-size="14">Internet</text>
+      <text x="522" y="62" text-anchor="middle" font-size="14">(simulated H2N)</text>
+      <line x1="285" y1="52" x2="458" y2="52" class="wire" /><line x1="585" y1="52" x2="725" y2="52" class="wire" />
+      <use href="#server" x="715" y="25" /><text x="745" y="152" text-anchor="middle">External</text>
+      <text x="115" y="112" text-anchor="middle">sw2</text><use href="#switch" x="75" y="122" />
+      <polyline points="245,82 143,82 143,135" class="wire" />
+      <text x="415" y="112" text-anchor="middle">sw1</text><use href="#switch" x="375" y="122" />
+      <polyline points="285,95 387,95 387,135" class="wire" />
+      <use href="#server" x="15" y="275" /><text x="45" y="402" text-anchor="middle">Server</text>
+      <polyline points="45,275 45,195 127,195 127,139" class="wire" />
+      <use href="#server" x="135" y="275" /><text x="165" y="402" text-anchor="middle">M1</text>
+      <polyline points="165,275 165,215 135,215 135,139" class="wire" />
+      <use href="#server" x="265" y="275" /><text x="295" y="402" text-anchor="middle">H1</text>
+      <polyline points="295,275 295,205 395,205 395,139" class="wire" />
+      <use href="#server" x="385" y="275" /><text x="415" y="402" text-anchor="middle">H2</text>
+      <polyline points="415,275 415,225 403,225 403,139" class="wire" />
+      <use href="#server" x="505" y="275" /><text x="535" y="402" text-anchor="middle">R1</text>
+      <polyline points="535,275 535,205 411,205 411,139" class="wire" />
+      <use href="#server" x="625" y="275" /><text x="655" y="402" text-anchor="middle">R2</text>
+      <polyline points="655,275 655,185 419,185 419,139" class="wire" />`),
+        sections: [
+          {
+            title: "Part 1. Address plan", items: [
+              "Use 172.16.0.0/23 for LAN1 (up to 40 hosts), LAN2 (up to 110), LAN3 (up to 100), and LAN4 (up to 18). Put R1 last on LAN1, R2 last on LAN2, the last three addresses on LAN3 on R1/R2/GW, and GW last on LAN4.",
+              "Keep 172.16.0.0/27 reserved. GW uses public 2.3.4.1/32 from 2.3.4.0/29; External is 9.9.9.9/32."
+            ]
+          },
+          {
+            title: "Part 2. Routing and VLANs", items: [
+              "a) Configure interfaces and routes so hosts in LAN1, LAN2, LAN3, and LAN4 can communicate.",
+              "b) Isolate the broadcast domains of different subnets using VLANs where required.",
+              "c) Configure interfaces and routes for communication among External, GW, and the enterprise's other public addresses."
+            ]
+          },
+          {
+            title: "Part 3. NAT", items: [
+              "a) Create a 10.10.3.0/24 private network between M1 and GW, with M1 using the first address and GW the last; allow M1 to contact LAN1 only, using 2.3.4.5 as its source-NAT address.",
+              "b) Allow LAN1 and LAN2 to access the Internet using source-NAT addresses 2.3.4.2 and 2.3.4.3 respectively.",
+              "c) Dedicate 2.3.4.4 to Server's inbound and outbound Internet traffic.",
+              "d) Make H1's TCP/22 SSH service reachable from the Internet through 2.3.4.4 on public TCP port 2222."
+            ]
+          },
+          {
+            title: "Part 4. Firewall policy", items: [
+              "a) Drop all forwarded, input, and output traffic by default.",
+              "b) Allow anyone to reach Server's TCP/443 HTTPS service.",
+              "c) Allow only LAN3 to reach Server's TCP/22 SSH service.",
+              "d) Allow DNS traffic to GW on UDP/53 only from the enterprise networks.",
+              "e) Allow Internet hosts to ping GW."
+            ]
+          }
+        ]
+      }
+    };
+
+    let initialPresetKey = localStorage.getItem(STORAGE_KEYS.preset);
+    if (!PRESETS[initialPresetKey]) initialPresetKey = 'ex5';
+    let currentPresetKey = initialPresetKey;
+    let state = structuredClone(PRESETS[initialPresetKey]);
+    let activeTopoView = "logical";
+    let activeNodeTab = "ALL";
+    let lastSolution = null;
+
+    function isPresetConfiguration() {
+      return JSON.stringify(state) === JSON.stringify(PRESETS[currentPresetKey]);
+    }
+
+    function updatePart0Availability() {
+      const button = document.getElementById('part0-tab-btn');
+      if (!button) return;
+      const available = isPresetConfiguration();
+      button.disabled = !available;
+      button.title = available
+        ? 'Show the overview and requirements for this built-in exercise'
+        : 'The overview is disabled while using a custom configuration';
+      if (!available && document.getElementById('tab-part0').classList.contains('active')) {
+        switchTab('tab-vlsm');
+      }
+    }
+
+    function renderPart0() {
+      const brief = PART0_BRIEFS[currentPresetKey];
+      document.getElementById('part0-title').textContent = brief.title;
+      document.getElementById('part0-intro').textContent = brief.intro;
+      document.getElementById('part0-topology').innerHTML = brief.topology;
+      const previewOverview = document.getElementById('diagram-preview-overview-box');
+      if (previewOverview) previewOverview.innerHTML = brief.topology;
+      document.getElementById('part0-sections').innerHTML = brief.sections.map(section => `
+    <section class="part0-section">
+      <h3>${escapeHtml(section.title)}</h3>
+      <ul class="${/^Part [2-4]\./.test(section.title) ? 'labeled-points' : ''}">${section.items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+    </section>
+  `).join('');
+      renderSidebarChecklist();
+    }
+
+    function renderSidebarChecklist() {
+      const brief = PART0_BRIEFS[currentPresetKey];
+      document.getElementById('sidebar-checklist-items').innerHTML = brief.sections.map((section, sectionIndex) => `
+    <section class="sidebar-progress-section">
+      <h3>${escapeHtml(section.title)}</h3>
+      <div class="sidebar-progress-list">${section.items.map((item, itemIndex) => {
+        const progressKey = `${STORAGE_KEYS.progress}_${currentPresetKey}_${sectionIndex}_${itemIndex}`;
+        const checked = localStorage.getItem(progressKey) === 'true';
+        return `
+          <label class="sidebar-progress-item">
+            <input type="checkbox" data-progress-key="${progressKey}" onchange="saveChecklistProgress(this)" ${checked ? 'checked' : ''} />
+            <span>${escapeHtml(item)}</span>
+          </label>
+        `;
+      }).join('')}</div>
+    </section>
+  `).join('');
+      updateChecklistProgressCount();
+    }
+
+    function saveChecklistProgress(checkbox) {
+      localStorage.setItem(checkbox.dataset.progressKey, String(checkbox.checked));
+      updateChecklistProgressCount();
+    }
+
+    function updateChecklistProgressCount() {
+      const checkboxes = document.querySelectorAll('#sidebar-checklist-items input[type="checkbox"]');
+      const checkedCount = document.querySelectorAll('#sidebar-checklist-items input[type="checkbox"]:checked').length;
+      document.getElementById('sidebar-progress-count').textContent = `${checkedCount}/${checkboxes.length}`;
+    }
+
+    function updateSidebarView(tabId) {
+      const showChecklist = tabId !== 'tab-part0';
+      document.getElementById('sidebar-progress').hidden = !showChecklist;
+      document.getElementById('sidebar-config').hidden = showChecklist;
+    }
+
+    // ==================== CORE SOLVER ====================
+    function solveVLSM(cfg) {
+      const base = IPUtils.parseCidr(cfg.baseCidr);
+      if (!base) return { error: `Invalid base CIDR: ${cfg.baseCidr}` };
+
+      let freeBlocks = [{ net: base.net, cidr: base.cidr, bcast: base.bcast, size: base.size }];
+      const reservedList = [];
+      const errors = [];
+
+      if (cfg.reserved.trim()) {
+        for (const rStr of cfg.reserved.split(',').map(s => s.trim()).filter(Boolean)) {
+          const r = IPUtils.parseCidr(rStr);
+          if (!r) { errors.push(`Invalid reserved CIDR: ${rStr}`); continue; }
+          if (!IPUtils.blocksOverlap(base, r)) { errors.push(`Reserved block ${rStr} is outside ${cfg.baseCidr}`); continue; }
+          reservedList.push({ label: "Reserved", ...r });
+          freeBlocks = IPUtils.subtractBlock(freeBlocks, r);
+        }
+      }
+
+      const allocated = [];
+      const unplaced = [];
+      for (const lan of cfg.lans) {
+        const reqCidr = IPUtils.requiredCidrForHosts(Number(lan.maxHosts) || 2);
+        if (lan.fixedNet && lan.fixedNet.trim()) {
+          const fNetStr = lan.fixedNet.includes('/') ? lan.fixedNet : `${lan.fixedNet}/${reqCidr}`;
+          const f = IPUtils.parseCidr(fNetStr);
+          if (!f) { errors.push(`Invalid fixed NetID on ${lan.id}: ${lan.fixedNet}`); continue; }
+          allocated.push({ ...lan, ...f, reqCidr });
+          freeBlocks = IPUtils.subtractBlock(freeBlocks, f);
+        } else {
+          unplaced.push({ ...lan, reqCidr });
+        }
+      }
+
+      unplaced.sort((a, b) => a.reqCidr - b.reqCidr || a.id.localeCompare(b.id));
+
+      for (const lan of unplaced) {
+        const candidates = freeBlocks.filter(b => b.cidr <= lan.reqCidr).sort((a, b) => b.cidr - a.cidr || a.net - b.net);
+        if (!candidates.length) {
+          errors.push(`Not enough address space in ${cfg.baseCidr} for ${lan.id} (needs /${lan.reqCidr}, ${IPUtils.blockSize(lan.reqCidr)} IPs)!`);
+          continue;
+        }
+        let chosen = candidates[0];
+        freeBlocks = freeBlocks.filter(b => !(b.net === chosen.net && b.cidr === chosen.cidr));
+        while (chosen.cidr < lan.reqCidr) {
+          const nextCidr = chosen.cidr + 1;
+          const half = IPUtils.blockSize(nextCidr);
+          const left = { net: chosen.net, cidr: nextCidr, bcast: (chosen.net + half - 1) >>> 0, size: half };
+          const rightNet = (chosen.net + half) >>> 0;
+          const right = { net: rightNet, cidr: nextCidr, bcast: (rightNet + half - 1) >>> 0, size: half };
+          freeBlocks.push(right);
+          chosen = left;
+        }
+        allocated.push({ ...lan, ...chosen });
+      }
+
+      allocated.sort((a, b) => cfg.lans.findIndex(x => x.id === a.id) - cfg.lans.findIndex(x => x.id === b.id));
+      freeBlocks = IPUtils.mergeFreeBlocks(freeBlocks);
+
+      return { base, allocated, reservedList, unallocated: freeBlocks, errors };
+    }
+
+    function parseMembers(membersStr, net, bcast) {
+      const hostMin = (net + 1) >>> 0;
+      const hostMax = (bcast - 1) >>> 0;
+      const list = [];
+      let firstOffset = 0;
+      const parts = membersStr.split(',').map(s => s.trim()).filter(Boolean);
+      for (const part of parts) {
+        const [node, posRaw] = part.split(':').map(s => s.trim());
+        const pos = (posRaw || 'first').toLowerCase();
+        let ipInt = hostMin;
+        if (pos === 'first') { ipInt = hostMin; firstOffset = 1; }
+        else if (pos === 'second') { ipInt = (hostMin + 1) >>> 0; }
+        else if (pos === 'third') { ipInt = (hostMin + 2) >>> 0; }
+        else if (pos === 'last') { ipInt = hostMax; }
+        else if (pos === 'last-1' || pos === 'penultimate') { ipInt = (hostMax - 1) >>> 0; }
+        else if (pos === 'last-2') { ipInt = (hostMax - 2) >>> 0; }
+        else if (pos === 'last-3') { ipInt = (hostMax - 3) >>> 0; }
+        else { ipInt = (hostMin + firstOffset++) >>> 0; }
+        list.push({ node, pos, ipInt, ip: IPUtils.intToIp(ipInt) });
+      }
+      return list;
+    }
+
+    function solveAll() {
+      updatePart0Availability();
+      const vlsm = solveVLSM(state);
+      if (vlsm.error) {
+        document.getElementById('vlsm-alerts').innerHTML = `<div class="alert alert-err">${vlsm.error}</div>`;
+        return;
+      }
+
+      const nodeMap = {};
+      const ensureNode = (name) => {
+        if (!nodeMap[name]) {
+          const role = name === 'GW' ? 'gateway' : (name.startsWith('R') ? 'router' : (name === 'External' ? 'external' : 'host'));
+          nodeMap[name] = { name, role, ifaces: [], routes: [], bridges: [] };
+        }
+        return nodeMap[name];
+      };
+
+      const switchLans = {};
+      for (const sw of state.switches) switchLans[sw.id] = new Set();
+      for (const lan of vlsm.allocated) {
+        for (const swId of lan.switchId.split('+')) {
+          if (!switchLans[swId]) switchLans[swId] = new Set();
+          switchLans[swId].add(lan.id);
+        }
+      }
+      for (const el of state.extraLinks) {
+        if (el.switchId) {
+          for (const swId of el.switchId.split('+')) {
+            if (!switchLans[swId]) switchLans[swId] = new Set();
+            switchLans[swId].add(el.id);
+          }
+        }
+      }
+
+      const switchNeedsVlan = {};
+      for (const [swId, set] of Object.entries(switchLans)) {
+        switchNeedsVlan[swId] = set.size > 1;
+      }
+
+      const nodeSwitchPorts = {};
+      for (const sw of state.switches) {
+        for (const p of sw.ports) {
+          if (p.startsWith('trunk->')) continue;
+          const [n, pIf] = p.includes(':') ? p.split(':') : [p, 'eth0'];
+          if (!nodeSwitchPorts[n]) nodeSwitchPorts[n] = [];
+          nodeSwitchPorts[n].push({ swId: sw.id, physIf: pIf });
+        }
+      }
+
+      const lanMembers = {};
+      for (const lan of vlsm.allocated) {
+        const members = parseMembers(lan.members, lan.net, lan.bcast);
+        lanMembers[lan.id] = members;
+        for (const m of members) {
+          const nd = ensureNode(m.node);
+          const ports = nodeSwitchPorts[m.node] || [{ swId: lan.switchId.split('+')[0], physIf: 'eth0' }];
+          const lanSwitches = lan.switchId.split('+');
+          let matchPort = ports.find(p => lanSwitches.includes(p.swId)) || ports[0];
+          const br = (state.bridges || []).find(b => b.node === m.node && b.lan === lan.id);
+          const swNeedsVlan = switchNeedsVlan[matchPort.swId];
+          let ifaceName = matchPort.physIf;
+          if (br) {
+            ifaceName = br.brName;
+          } else if (swNeedsVlan && lan.vlanId > 0) {
+            const subsOnSamePhys = vlsm.allocated.filter(l2 => {
+              const l2Members = parseMembers(l2.members, l2.net, l2.bcast);
+              const hasNode = l2Members.some(x => x.node === m.node);
+              if (!hasNode) return false;
+              const l2Sws = l2.switchId.split('+');
+              return l2Sws.includes(matchPort.swId);
+            }).length + state.extraLinks.filter(el => (el.aNode === m.node || el.bNode === m.node) && el.switchId === matchPort.swId).length;
+            if (subsOnSamePhys > 1) {
+              ifaceName = `${matchPort.physIf}.${lan.vlanId}`;
+            }
+          }
+          nd.ifaces.push({
+            name: ifaceName,
+            physIf: matchPort.physIf,
+            switchId: matchPort.swId,
+            vlanId: swNeedsVlan ? lan.vlanId : 0,
+            isTrunk: ifaceName.includes('.'),
+            lanId: lan.id,
+            ip: m.ip,
+            cidr: lan.cidr,
+            mask: IPUtils.cidrToMaskStr(lan.cidr),
+            netIp: IPUtils.intToIp(lan.net),
+            isBridge: !!br
+          });
+        }
+      }
+
+      for (const el of state.extraLinks) {
+        const p = IPUtils.parseCidr(el.cidr);
+        if (!p) continue;
+        const hostMin = IPUtils.intToIp((p.net + 1) >>> 0);
+        const hostMax = IPUtils.intToIp((p.bcast - 1) >>> 0);
+        const aIp = el.aPos === 'last' ? hostMax : hostMin;
+        const bIp = el.bPos === 'first' ? hostMin : hostMax;
+
+        const aNode = ensureNode(el.aNode);
+        const swNeeds = el.switchId ? switchNeedsVlan[el.switchId] : false;
+        aNode.ifaces.push({
+          name: 'eth0', physIf: 'eth0', switchId: el.switchId || 'direct',
+          vlanId: swNeeds ? el.vlanId : 0, isTrunk: false,
+          lanId: el.id, ip: aIp, cidr: p.cidr, mask: IPUtils.cidrToMaskStr(p.cidr), netIp: IPUtils.intToIp(p.net)
+        });
+
+        const bNode = ensureNode(el.bNode);
+        const bPhys = el.bIface || 'eth0';
+        const bNeedTrunk = swNeeds && bNode.ifaces.some(i => i.physIf === bPhys);
+        if (bNeedTrunk) {
+          for (const prev of bNode.ifaces) {
+            if (prev.physIf === bPhys && !prev.isTrunk && prev.vlanId > 0) {
+              prev.name = `${prev.physIf}.${prev.vlanId}`;
+              prev.isTrunk = true;
+            }
+          }
+        }
+        bNode.ifaces.push({
+          name: bNeedTrunk ? `${bPhys}.${el.vlanId}` : bPhys,
+          physIf: bPhys, switchId: el.switchId || 'direct',
+          vlanId: swNeeds ? el.vlanId : 0, isTrunk: bNeedTrunk,
+          lanId: el.id, ip: bIp, cidr: p.cidr, mask: IPUtils.cidrToMaskStr(p.cidr), netIp: IPUtils.intToIp(p.net)
+        });
+      }
+
+      const gw = ensureNode('GW');
+      const gwPub = IPUtils.parseCidr(state.gwPubIp);
+      if (gwPub) {
+        const allPubs = state.publicPool.split(',').map(s => s.trim()).filter(Boolean);
+        const extraPubIps = [];
+        for (const pStr of allPubs) {
+          if (pStr.endsWith('/32') && pStr !== state.gwPubIp) extraPubIps.push(pStr);
+        }
+        gw.ifaces.push({
+          name: state.gwPubIface || 'eth2',
+          physIf: state.gwPubIface || 'eth2',
+          switchId: 'InternetL2',
+          vlanId: 0,
+          isTrunk: false,
+          lanId: 'INTERNET_L2',
+          ip: IPUtils.intToIp(gwPub.ip),
+          cidr: 32,
+          mask: '255.255.255.255',
+          netIp: IPUtils.intToIp(gwPub.ip),
+          aliases: extraPubIps
+        });
+      }
+
+      const extNode = ensureNode('External');
+      const extP = IPUtils.parseCidr(state.extIp);
+      if (extP) {
+        extNode.ifaces.push({
+          name: 'eth0', physIf: 'eth0', switchId: 'InternetL2', vlanId: 0, isTrunk: false,
+          lanId: 'INTERNET_L2', ip: IPUtils.intToIp(extP.ip), cidr: 32, mask: '255.255.255.255',
+          netIp: IPUtils.intToIp(extP.ip)
+        });
+      }
+
+      const subnetNodes = {};
+      const allSubnets = {};
+      for (const lan of vlsm.allocated) {
+        allSubnets[lan.id] = { netIp: IPUtils.intToIp(lan.net), cidr: lan.cidr, mask: IPUtils.cidrToMaskStr(lan.cidr) };
+      }
+      for (const el of state.extraLinks) {
+        const p = IPUtils.parseCidr(el.cidr);
+        if (p) allSubnets[el.id] = { netIp: IPUtils.intToIp(p.net), cidr: p.cidr, mask: IPUtils.cidrToMaskStr(p.cidr) };
+      }
+      for (const [nName, nd] of Object.entries(nodeMap)) {
+        for (const inf of nd.ifaces) {
+          if (!subnetNodes[inf.lanId]) subnetNodes[inf.lanId] = [];
+          subnetNodes[inf.lanId].push({ node: nName, ip: inf.ip, iface: inf.name });
+        }
+      }
+
+      for (const [nName, nd] of Object.entries(nodeMap)) {
+        if (nName === 'External') {
+          const gwPubIpOnly = gwPub ? IPUtils.intToIp(gwPub.ip) : '';
+          if (gwPubIpOnly) {
+            nd.routes.push({ type: 'host', target: gwPubIpOnly, mask: '255.255.255.255', dev: 'eth0', gw: null, comment: 'L2 /32 reachability to GW public IP' });
+            for (const pStr of state.publicPool.split(',').map(s => s.trim()).filter(Boolean)) {
+              const pp = IPUtils.parseCidr(pStr);
+              if (!pp) continue;
+              if (pp.cidr === 32 && IPUtils.intToIp(pp.ip) === gwPubIpOnly) continue;
+              if (pp.cidr === 32) {
+                nd.routes.push({ type: 'host', target: IPUtils.intToIp(pp.ip), mask: '255.255.255.255', gw: null, dev: 'eth0', comment: 'Direct L2 reachability to corporate public IP on GW' });
+              } else {
+                nd.routes.push({ type: 'net', target: `${IPUtils.intToIp(pp.net)}/${pp.cidr}`, mask: IPUtils.cidrToMaskStr(pp.cidr), gw: gwPubIpOnly, dev: 'eth0', comment: 'Reach corporate public range via GW' });
+              }
+            }
+          }
+          continue;
+        }
+
+        const directLans = new Set(nd.ifaces.map(i => i.lanId));
+        if (nName === 'GW' && extP && gwPub) {
+          const externalIp = IPUtils.intToIp(extP.ip);
+          const externalIface = state.gwPubIface || 'eth2';
+          nd.routes.push({
+            type: 'host', target: externalIp, mask: '255.255.255.255',
+            dev: externalIface, gw: null, comment: 'L2 /32 reachability to External host'
+          });
+          nd.routes.push({
+            type: 'default', target: '0.0.0.0/0', mask: '0.0.0.0',
+            gw: externalIp, dev: externalIface, onlink: false,
+            comment: 'Default route towards External / Internet'
+          });
+        }
+
+        const isLeafHost = nd.role === 'host';
+        const localPeers = [];
+        for (const inf of nd.ifaces) {
+          for (const peer of (subnetNodes[inf.lanId] || [])) {
+            if (peer.node !== nName && (nodeMap[peer.node].role === 'router' || nodeMap[peer.node].role === 'gateway')) {
+              localPeers.push({ router: peer.node, gwIp: peer.ip, viaIface: inf.name, lanId: inf.lanId });
+            }
+          }
+        }
+
+        if (isLeafHost && localPeers.length === 1) {
+          if (nName === 'M1' && state.notes.includes('M1->LAN1 only')) {
+            const lan1 = allSubnets['LAN1'];
+            if (lan1) {
+              nd.routes.push({ type: 'net', target: `${lan1.netIp}/${lan1.cidr}`, mask: lan1.mask, gw: localPeers[0].gwIp, dev: localPeers[0].viaIface, comment: 'M1 allowed to reach ONLY LAN1' });
+            }
+          } else {
+            nd.routes.push({ type: 'default', target: '0.0.0.0/0', mask: '0.0.0.0', gw: localPeers[0].gwIp, dev: localPeers[0].viaIface, onlink: true, comment: 'Default gateway for leaf host' });
+          }
+          continue;
+        }
+
+        for (const [targetLan, info] of Object.entries(allSubnets)) {
+          if (directLans.has(targetLan)) continue;
+          const avoidRouters = new Set();
+          for (const nv of (state.noViaRules || [])) {
+            if (directLans.has(nv.from) && nv.to === targetLan) avoidRouters.add(nv.avoid);
+          }
+
+          const queue = [];
+          const visited = new Set([nName]);
+          for (const lp of localPeers) {
+            if (avoidRouters.has(lp.router)) continue;
+            queue.push({ cur: lp.router, firstHopIp: lp.gwIp, dev: lp.viaIface });
+            visited.add(lp.router);
+          }
+          let found = null;
+          while (queue.length > 0) {
+            const item = queue.shift();
+            const curNd = nodeMap[item.cur];
+            if (curNd.ifaces.some(i => i.lanId === targetLan)) {
+              found = item;
+              break;
+            }
+            for (const inf of curNd.ifaces) {
+              for (const peer of (subnetNodes[inf.lanId] || [])) {
+                if (!visited.has(peer.node) && !avoidRouters.has(peer.node) && (nodeMap[peer.node].role === 'router' || nodeMap[peer.node].role === 'gateway')) {
+                  visited.add(peer.node);
+                  queue.push({ cur: peer.node, firstHopIp: item.firstHopIp, dev: item.dev });
+                }
+              }
+            }
+          }
+          if (found) {
+            nd.routes.push({
+              type: 'net', target: `${info.netIp}/${info.cidr}`, mask: info.mask,
+              gw: found.firstHopIp, dev: found.dev, comment: `Reach ${targetLan} via ${found.firstHopIp}`
+            });
+          }
+        }
+
+        if (nd.role === 'router') {
+          const queue = [];
+          const visited = new Set([nName]);
+          for (const lp of localPeers) {
+            queue.push({ cur: lp.router, firstHopIp: lp.gwIp, dev: lp.viaIface });
+            visited.add(lp.router);
+          }
+          while (queue.length > 0) {
+            const item = queue.shift();
+            if (item.cur === 'GW') {
+              nd.routes.push({ type: 'default', target: '0.0.0.0/0', mask: '0.0.0.0', gw: item.firstHopIp, dev: item.dev, comment: 'Default route towards GW / Internet' });
+              break;
+            }
+            for (const inf of nodeMap[item.cur].ifaces) {
+              for (const peer of (subnetNodes[inf.lanId] || [])) {
+                if (!visited.has(peer.node) && (nodeMap[peer.node].role === 'router' || nodeMap[peer.node].role === 'gateway')) {
+                  visited.add(peer.node);
+                  queue.push({ cur: peer.node, firstHopIp: item.firstHopIp, dev: item.dev });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      lastSolution = { vlsm, nodeMap, lanMembers, allSubnets, switchLans, switchNeedsVlan, gwPub, extP };
+      renderAll(lastSolution);
+    }
+
+    // ==================== RENDERERS ====================
+    function renderAll(sol) {
+      renderVLSM(sol);
+      renderTopology(sol);
+      renderNodes(sol);
+      renderNftables(sol);
+      renderVerification(sol);
+      populateTracerSelects(sol);
+    }
+
+    const COLORS = ["#38bdf8", "#10b981", "#a78bfa", "#f59e0b", "#ec4899", "#06b6d4"];
+    const RESERVED_COLOR = "#ef4444";
+
+    function renderVLSM(sol) {
+      const { base, allocated, reservedList, unallocated, errors } = sol.vlsm;
+      const alertsEl = document.getElementById('vlsm-alerts');
+      let htmlAlerts = errors.map(e => `<div class="alert alert-err">⚠ ${e}</div>`).join('');
+      const usedIps = allocated.reduce((s, a) => s + a.size, 0);
+      const resIps = reservedList.reduce((s, a) => s + a.size, 0);
+      const freeIps = unallocated.reduce((s, a) => s + a.size, 0);
+      if (!errors.length) {
+        htmlAlerts += `<div class="alert alert-ok">✓ Zero overlaps! Optimal Best-Fit Buddy VLSM allocation completed with <strong>${unallocated.length}</strong> unallocated CIDR block(s) — minimal fragmentation achieved.</div>`;
+      }
+      alertsEl.innerHTML = htmlAlerts;
+
+      document.getElementById('vlsm-kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-val">${base.size}</div><div class="kpi-lbl">Total Supernet IPs (/${base.cidr})</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:var(--green)">${usedIps}</div><div class="kpi-lbl">Allocated to ${allocated.length} LANs</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:var(--amber)">${resIps}</div><div class="kpi-lbl">Reserved IPs</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:var(--purple)">${freeIps}</div><div class="kpi-lbl">Unallocated (${unallocated.length} blocks)</div></div>
+  `;
+
+      document.getElementById('map-title').textContent = `${state.baseCidr} (${IPUtils.intToIp(base.net)} – ${IPUtils.intToIp(base.bcast)})`;
+      const allSegs = [
+        ...allocated.map((a, idx) => ({ ...a, label: a.id, kind: 'alloc', color: COLORS[idx % COLORS.length] })),
+        ...reservedList.map(r => ({ ...r, label: 'RESERVED', kind: 'res', color: RESERVED_COLOR })),
+        ...unallocated.map(u => ({ ...u, label: 'FREE', kind: 'free', color: 'var(--free-segment)' }))
+      ].sort((a, b) => a.net - b.net);
+
+      document.getElementById('block-bar').innerHTML = allSegs.map(s => {
+        const pct = (s.size / base.size) * 100;
+        const textCol = s.kind === 'free' ? 'var(--free-segment-text)' : '#0b1120';
+        return `<div class="block-seg" style="width:${pct}%;background:${s.color};color:${textCol}" title="${s.label}: ${IPUtils.intToIp(s.net)}/${s.cidr} (${s.size} IPs)">
+      <span>${pct > 7 ? s.label : ''}</span>
+      <span style="font-size:10px;opacity:0.85;">${pct > 11 ? '/' + s.cidr : ''}</span>
+    </div>`;
+      }).join('');
+
+      document.getElementById('block-legend').innerHTML = allSegs.map(s =>
+        `<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${s.color};margin-right:4px;"></span><strong class="mono">${s.label}</strong>: <span class="mono">${IPUtils.intToIp(s.net)}/${s.cidr}</span> (${s.size})</span>`
+      ).join('');
+
+      document.getElementById('vlsm-table-body').innerHTML = allocated.map((a, idx) => {
+        const hMin = IPUtils.intToIp((a.net + 1) >>> 0);
+        const hMax = IPUtils.intToIp((a.bcast - 1) >>> 0);
+        const bcast = IPUtils.intToIp(a.bcast);
+        const members = sol.lanMembers[a.id] || [];
+        const memberHtml = members.map(m => `<span class="pill pill-blue">${m.node}: ${m.ip}</span>`).join(' ');
+        return `<tr>
+      <td><strong style="color:${COLORS[idx % COLORS.length]}">${a.id}</strong></td>
+      <td class="mono">${a.maxHosts} <span class="subtitle">(cap ${a.size - 2})</span></td>
+      <td class="mono"><strong>${IPUtils.intToIp(a.net)}</strong></td>
+      <td class="mono">/${a.cidr} <span class="subtitle">(${IPUtils.cidrToMaskStr(a.cidr)})</span></td>
+      <td class="mono">${hMin} – ${hMax}</td>
+      <td class="mono">${bcast}</td>
+      <td>${memberHtml}</td>
+    </tr>`;
+      }).join('');
+
+      const rows = [
+        ...reservedList.map(r => `<tr>
+      <td><span class="pill pill-amber">RESERVED</span></td>
+      <td class="mono"><strong>${IPUtils.intToIp(r.net)}</strong></td>
+      <td class="mono">/${r.cidr}</td>
+      <td class="mono">${IPUtils.cidrToMaskStr(r.cidr)}</td>
+      <td class="mono">${IPUtils.intToIp(r.net)} – ${IPUtils.intToIp(r.bcast)}</td>
+      <td class="mono">${r.size}</td>
+    </tr>`),
+        ...unallocated.map(u => `<tr>
+      <td><span class="pill pill-purple">UNALLOCATED</span></td>
+      <td class="mono"><strong>${IPUtils.intToIp(u.net)}</strong></td>
+      <td class="mono">/${u.cidr}</td>
+      <td class="mono">${IPUtils.cidrToMaskStr(u.cidr)}</td>
+      <td class="mono">${IPUtils.intToIp(u.net)} – ${IPUtils.intToIp(u.bcast)}</td>
+      <td class="mono">${u.size}</td>
+    </tr>`)
+      ];
+      document.getElementById('unalloc-table-body').innerHTML = rows.join('') || `<tr><td colspan="6" class="subtitle">100% of address space allocated.</td></tr>`;
+    }
+
+    // ==================== TOPOLOGY SVG RENDERER ====================
+    function setTopoView(mode, btn) {
+      activeTopoView = mode;
+      document.querySelectorAll('#tab-topo h2 button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (lastSolution) renderTopology(lastSolution);
+    }
+
+    function renderTopology(sol) {
+      const svg = document.getElementById('topo-svg');
+      const nodes = Object.keys(sol.nodeMap);
+      const sws = state.switches;
+      const isLogicalView = activeTopoView === 'logical';
+
+      const pos = {};
+      const extX = 830, extY = 95;
+      const gwX = 490, gwY = 115;
+      if (sol.nodeMap['External']) pos['External'] = { x: extX, y: extY };
+      if (sol.nodeMap['GW']) pos['GW'] = { x: gwX, y: gwY };
+
+      sws.forEach((sw, i) => {
+        const sx = sws.length === 1 ? 490 : (230 + i * (520 / (sws.length - 1)));
+        pos[sw.id] = { x: sx, y: 245 };
+      });
+
+      pos['InternetL2'] = { x: 665, y: 95 };
+
+      const others = nodes.filter(n => n !== 'GW' && n !== 'External');
+      others.forEach((n, i) => {
+        const x = others.length === 1 ? 490 : (95 + i * (790 / (others.length - 1)));
+        pos[n] = { x, y: 405 };
+      });
+
+      let svgContent = `
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L7,3 z" fill="#38bdf8" />
+      </marker>
+    </defs>
+  `;
+
+      if (activeTopoView === 'logical') {
+        const placedSubnetLabels = [];
+        sol.vlsm.allocated.forEach((lan, idx) => {
+          const mems = (sol.lanMembers[lan.id] || []).map(m => pos[m.node]).filter(Boolean);
+          if (!mems.length) return;
+          const minX = Math.min(...mems.map(p => p.x)) - 48;
+          const maxX = Math.max(...mems.map(p => p.x)) + 48;
+          const topY = Math.min(...mems.map(p => p.y)) - 64;
+          const maxY = Math.max(...mems.map(p => p.y)) + 90;
+          const col = COLORS[idx % COLORS.length];
+          const label = `${lan.id}: ${IPUtils.intToIp(lan.net)}/${lan.cidr}`;
+          const labelWidth = label.length * 6.6;
+          const labelX = Math.min(Math.max(minX + 10, 8), 980 - labelWidth - 8);
+          let labelY = topY + 15;
+          while (placedSubnetLabels.some(labelPos =>
+            labelX < labelPos.right && labelX + labelWidth > labelPos.left && Math.abs(labelY - labelPos.y) < 14
+          )) {
+            labelY -= 14;
+          }
+          placedSubnetLabels.push({ left: labelX, right: labelX + labelWidth, y: labelY });
+          const rectY = Math.min(topY, labelY - 12);
+          svgContent += `<rect x="${minX}" y="${rectY}" width="${maxX - minX}" height="${maxY - rectY}" rx="14"
+        fill="${col}" fill-opacity="0.07" stroke="${col}" stroke-opacity="0.55" stroke-dasharray="6,4" />`;
+          svgContent += `<text x="${labelX}" y="${labelY}" fill="${col}" font-size="10" font-weight="700" font-family="monospace">${label}</text>`;
+        });
+      }
+
+      const cables = [];
+      for (const sw of sws) {
+        const sp = pos[sw.id];
+        sw.ports.forEach((pStr, portIdx) => {
+          const portNum = portIdx + 1;
+          if (pStr.startsWith('trunk->')) {
+            const targetSw = pStr.split('->')[1];
+            if (sw.id < targetSw && pos[targetSw]) {
+              const tp = pos[targetSw];
+              svgContent += `<line x1="${sp.x}" y1="${sp.y}" x2="${tp.x}" y2="${tp.y}" stroke="#f43f5e" stroke-width="3" stroke-dasharray="5,3" />`;
+              svgContent += `<text x="${(sp.x + tp.x) / 2}" y="${(sp.y + tp.y) / 2 - 8}" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="700">CROSSOVER (Trunk)</text>`;
+              const p1x = sp.x + (tp.x - sp.x) * 0.22, p1y = sp.y + (tp.y - sp.y) * 0.22;
+              svgContent += `<rect x="${p1x - 11}" y="${p1y - 8}" width="22" height="15" rx="4" fill="var(--svg-sw-bg)" stroke="#f43f5e" stroke-width="1" />`;
+              svgContent += `<text x="${p1x}" y="${p1y + 3}" fill="var(--svg-text)" font-size="9" font-weight="700" text-anchor="middle" font-family="monospace">P${portNum}</text>`;
+              const targetObj = sws.find(s => s.id === targetSw);
+              const targetPortIdx = targetObj ? targetObj.ports.findIndex(p => p === `trunk->${sw.id}`) : -1;
+              if (targetPortIdx >= 0) {
+                const p2x = sp.x + (tp.x - sp.x) * 0.78, p2y = sp.y + (tp.y - sp.y) * 0.78;
+                svgContent += `<rect x="${p2x - 11}" y="${p2y - 8}" width="22" height="15" rx="4" fill="var(--svg-sw-bg)" stroke="#f43f5e" stroke-width="1" />`;
+                svgContent += `<text x="${p2x}" y="${p2y + 3}" fill="var(--svg-text)" font-size="9" font-weight="700" text-anchor="middle" font-family="monospace">P${targetPortIdx + 1}</text>`;
+              }
+              cables.push({ a: sw.id, b: targetSw, type: "Crossover (Switch–Switch)", reason: "Same TCP/IP stack layer (L2–L2)" });
+            }
+            return;
+          }
+          const [nName, pIf] = pStr.includes(':') ? pStr.split(':') : [pStr, 'eth0'];
+          const np = pos[nName];
+          if (!np) return;
+          const nd = sol.nodeMap[nName];
+          const ifsOnSw = nd ? nd.ifaces.filter(i => i.switchId === sw.id && i.physIf === pIf) : [];
+          const isTrunk = ifsOnSw.some(i => i.isTrunk);
+          const strokeCol = activeTopoView === 'vlan' ? (isTrunk ? '#f59e0b' : '#10b981') : '#64748b';
+          svgContent += `<line x1="${sp.x}" y1="${sp.y}" x2="${np.x}" y2="${np.y}" stroke="${strokeCol}" stroke-width="${isTrunk && activeTopoView === 'vlan' ? 3 : 2}" />`;
+
+          // Port number badge near switch
+          const px = sp.x + (np.x - sp.x) * 0.24;
+          const py = sp.y + (np.y - sp.y) * 0.24;
+          svgContent += `<rect x="${px - 11}" y="${py - 7.5}" width="22" height="15" rx="4" fill="var(--svg-sw-bg)" stroke="${strokeCol}" stroke-width="1" />`;
+          svgContent += `<text x="${px}" y="${py + 6}" fill="var(--svg-text)" font-size="9" font-weight="700" text-anchor="middle" font-family="monospace">P${portNum}</text>`;
+
+          // Stagger label positions along bottom cables so adjacent badges do not collide
+          const labelT = np.y > sp.y ? (portIdx % 2 === 0 ? 0.52 : 0.72) : 0.56;
+          const lx = sp.x + (np.x - sp.x) * labelT;
+          const ly = sp.y + (np.y - sp.y) * labelT;
+
+          if (activeTopoView === 'physical') {
+            const physLabel = `Straight (${pIf})`;
+            const boxW = Math.max(66, physLabel.length * 6.1 + 12);
+            svgContent += `<rect x="${lx - boxW / 2}" y="${ly - 8.5}" width="${boxW}" height="17" rx="4" fill="var(--svg-node-bg)" stroke="var(--accent)" stroke-opacity="0.65" />`;
+            svgContent += `<text x="${lx}" y="${ly + 3.5}" fill="var(--accent)" font-size="9.5" font-weight="600" text-anchor="middle" font-family="monospace">${physLabel}</text>`;
+          } else if (activeTopoView === 'vlan') {
+            const vlans = ifsOnSw.map(i => i.vlanId ? `${i.vlanId}` : 'untagged').join(', ');
+            const vlanLabel = `${isTrunk ? 'TRUNK' : 'ACC'} · ${vlans}`;
+            const boxW = Math.max(58, vlanLabel.length * 6.3 + 14);
+            svgContent += `<rect x="${lx - boxW / 2}" y="${ly - 9}" width="${boxW}" height="18" rx="5" fill="var(--svg-node-bg)" stroke="${strokeCol}" stroke-width="1.4" />`;
+            svgContent += `<text x="${lx}" y="${ly + 6}" fill="var(--svg-text)" font-size="9.5" font-weight="700" text-anchor="middle" font-family="monospace">${vlanLabel}</text>`;
+          }
+          cables.push({ a: `${nName} (${pIf}) [P${portNum}]`, b: sw.id, type: "Straight (Host/Router–Switch)", reason: "Different layer (L3 host/router – L2 switch)" });
+        });
+      }
+
+      if (pos['GW'] && pos['External']) {
+        const gp = pos['GW'], cp = pos['InternetL2'], ep = pos['External'];
+        svgContent += `<line x1="${gp.x + 35}" y1="${gp.y}" x2="${cp.x - 42}" y2="${cp.y}" stroke="var(--accent)" stroke-width="2" />`;
+        svgContent += `<line x1="${cp.x + 42}" y1="${cp.y}" x2="${ep.x - 35}" y2="${ep.y}" stroke="var(--accent)" stroke-width="2" />`;
+        svgContent += `<ellipse cx="${cp.x}" cy="${cp.y}" rx="48" ry="24" fill="var(--svg-cloud-bg)" stroke="var(--accent)" stroke-dasharray="4,3" />`;
+        svgContent += `<text x="${cp.x}" y="${cp.y + 4}" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">L2 Cloud</text>`;
+        cables.push({ a: `GW (${state.gwPubIface})`, b: "Internet L2 Cloud", type: "Straight (if Unknown L2) / Crossover (if direct)", reason: "Unknown L2 sub-network acts as a 2-port switch" });
+        cables.push({ a: "Internet L2 Cloud", b: "External (eth0)", type: "Straight", reason: "Host to L2 switch cloud" });
+      }
+
+      for (const sw of sws) {
+        const p = pos[sw.id];
+        const needsV = sol.switchNeedsVlan[sw.id];
+        const col = needsV ? '#a78bfa' : '#64748b';
+        svgContent += `<rect x="${p.x - 46}" y="${p.y - 16}" width="92" height="32" rx="6" fill="var(--svg-sw-bg)" stroke="${col}" stroke-width="2" />`;
+        svgContent += `<text x="${p.x}" y="${p.y - 1}" text-anchor="middle" fill="var(--svg-text)" font-size="${isLogicalView ? 11 : 12}" font-weight="700">${sw.id}</text>`;
+        svgContent += `<text x="${p.x}" y="${p.y + 11}" text-anchor="middle" fill="${col}" font-size="${isLogicalView ? 9 : 9.5}" font-family="monospace">${needsV ? 'VLAN-aware' : 'No VLAN needed'}</text>`;
+      }
+
+      for (const [nName, nd] of Object.entries(sol.nodeMap)) {
+        const p = pos[nName];
+        if (!p) continue;
+        const col = nd.role === 'gateway' ? '#f43f5e' : (nd.role === 'router' ? '#f59e0b' : (nd.role === 'external' ? '#38bdf8' : '#10b981'));
+        svgContent += `<g style="cursor:pointer" onclick="jumpToNode('${nName}')">`;
+        svgContent += `<rect x="${p.x - 42}" y="${p.y - 22}" width="84" height="44" rx="8" fill="var(--svg-node-bg)" stroke="${col}" stroke-width="2.2" />`;
+        svgContent += `<text x="${p.x}" y="${p.y - 3}" text-anchor="middle" fill="var(--svg-text)" font-size="${isLogicalView ? 12 : 13}" font-weight="800">${nName}</text>`;
+        svgContent += `<text x="${p.x}" y="${p.y + 12}" text-anchor="middle" fill="${col}" font-size="${isLogicalView ? 9 : 9.5}" font-family="monospace">${nd.role.toUpperCase()}</text>`;
+        svgContent += `</g>`;
+
+        const ipSummary = nd.ifaces.map(i => `${i.name}: ${i.ip}`).slice(0, 3);
+        if (nName === 'GW') {
+          ipSummary.forEach((txt, idx) => {
+            svgContent += `<text x="${p.x - 52}" y="${p.y - 8 + idx * 13}" text-anchor="end" fill="var(--svg-subtext)" font-size="${isLogicalView ? 8 : 8.5}" font-family="monospace">${txt}</text>`;
+          });
+        } else {
+          ipSummary.forEach((txt, idx) => {
+            svgContent += `<text x="${p.x}" y="${p.y + 45 + idx * 15}" text-anchor="middle" fill="var(--svg-subtext)" font-size="${isLogicalView ? 8 : 8.5}" font-family="monospace">${txt}</text>`;
+          });
+        }
+      }
+
+      svg.innerHTML = svgContent;
+      const previewSvg = document.getElementById('diagram-preview-svg');
+      if (previewSvg) previewSvg.innerHTML = svgContent;
+
+      document.getElementById('cable-guide').innerHTML = `
+    <div class="alert alert-info" style="margin-bottom:0;">
+      <strong>Cabling Rule (legacy):</strong> Use <strong>Straight</strong> cables for Host/Router ↔ Switch, and <strong>Crossover</strong> cables for Switch ↔ Switch or direct Router ↔ Router links.
+      <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+        ${cables.map(c => `<span class="pill ${c.type.includes('Crossover') ? 'pill-rose' : 'pill-green'}">${c.a} ↔ ${c.b}: ${c.type}</span>`).join('')}
+      </div>
+    </div>
+  `;
+    }
+
+    function jumpToNode(name) {
+      toggleDiagramPreview(false);
+      activeNodeTab = name;
+      const tabBtn = document.querySelector('.tab-btn[data-tab="tab-nodes"]');
+      switchTab('tab-nodes', tabBtn);
+      renderNodes(lastSolution);
+    }
+
+    // ==================== NODE CONFIGS, ROUTING, VLANS, BRIDGES ====================
+    function renderNodes(sol) {
+      const vlanNotes = Object.entries(sol.switchNeedsVlan).map(([sw, needs]) =>
+        needs
+          ? `<span class="pill pill-purple">${sw}: VLAN REQUIRED (carries ${Array.from(sol.switchLans[sw]).join(', ')})</span>`
+          : `<span class="pill pill-green">${sw}: NO VLAN NEEDED (carries only ${Array.from(sol.switchLans[sw]).join(', ')})</span>`
+      ).join(' ');
+      document.getElementById('vlan-analysis-banner').innerHTML = `
+    <div class="alert alert-info">
+      <strong>Automatic VLAN Necessity Analysis (Part 2b):</strong><br/>
+      <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">${vlanNotes}</div>
+    </div>
+  `;
+
+      const keys = ['ALL', ...Object.keys(sol.nodeMap), 'VDE_SWITCHES'];
+      document.getElementById('node-selector').innerHTML = keys.map(k =>
+        `<button class="small ${activeNodeTab === k ? 'active' : ''}" onclick="activeNodeTab='${k}';renderNodes(lastSolution)">${k === 'ALL' ? 'All Devices' : k}</button>`
+      ).join('');
+
+      const out = document.getElementById('node-config-output');
+      let html = '';
+
+      const targets = activeNodeTab === 'ALL' ? Object.keys(sol.nodeMap) : (activeNodeTab === 'VDE_SWITCHES' ? [] : [activeNodeTab]);
+
+      if (targets.length) {
+        html += `<div class="nodes-grid">`;
+        for (const nName of targets) {
+          const nd = sol.nodeMap[nName];
+          if (!nd) continue;
+          html += renderSingleNodeCard(nd, sol);
+        }
+        html += `</div>`;
+      }
+
+      if (activeNodeTab === 'ALL' || activeNodeTab === 'VDE_SWITCHES') {
+        html += renderVdeSwitchCard(sol);
+      }
+
+      out.innerHTML = html;
+      document.getElementById('interface-reference-overlay-content').innerHTML =
+        codeBlock('Essential Linux network & routing commands', getInterfaceRoutingCommands().join('\n'));
+    }
+
+    function getInterfaceRoutingCommands() {
+      return [
+        '# Important configuration files:',
+        '# /etc/network/interfaces, /etc/sysctl.conf, /etc/nftables.conf',
+        '# Persistent configuration & apply with ifupdown',
+        'ifup <iface>                        # Bring up a configured interface',
+        'ifdown <iface> && ifup <iface>      # Restart a single interface',
+        'ifup -a                             # Bring up all auto interfaces',
+        'systemctl restart networking        # Restart the entire networking service',
+        '',
+        '# IP forwarding on routers',
+        'sysctl net.ipv4.ip_forward          # Check current state',
+        '# Persistent: uncomment/add in /etc/sysctl.conf -> net.ipv4.ip_forward = 1',
+        'sysctl -p                           # Reload persistent sysctl settings',
+        'sysctl -w net.ipv4.ip_forward=1     # Temporary runtime toggle',
+        '',
+        '# Inspect interfaces, IP addresses, and routes',
+        'ip -br link                         # Brief interface link status',
+        'ip -br addr                         # Brief interface IP addresses',
+        'ip addr show dev <iface>            # Detailed IP/link info for one interface',
+        'ip route show                       # Show routing table',
+        'ip route get <destination>          # Trace route/next-hop for a target IP',
+        '',
+        '# Ad-hoc / temporary interface, IP, and route edits',
+        'ip link set dev <iface> up',
+        'ip link set dev <iface> down',
+        'ip addr add <address>/<prefix> dev <iface>',
+        'ip addr del <address>/<prefix> dev <iface>',
+        'ip route flush dev <iface>          # Flush routes on interface',
+        '',
+        '# Recovery from syntax error or inconsistent state',
+        'ip addr flush dev <iface>',
+        'ip link set dev <iface> down',
+        '# Fix /etc/network/interfaces',
+        'ifup <iface>',
+        '',
+        '# net-tools fallback (when iproute2 is unavailable)',
+        'ifconfig -a',
+        'ifconfig <iface> up',
+        'ifconfig <iface> down',
+        'route -n'
+      ];
+    }
+
+    let activeDiagramPreviewMode = 'overview';
+
+    function toggleCliCheatSheet(forceOpen) {
+      const panel = document.getElementById('interface-reference-overlay');
+      const button = document.getElementById('cli-cheat-sheet-toggle');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : panel.hidden;
+      if (open) toggleDiagramPreview(false);
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    }
+
+    function setDiagramPreviewMode(mode) {
+      activeDiagramPreviewMode = mode;
+      ['overview', 'logical', 'physical', 'vlan'].forEach(m => {
+        const btn = document.getElementById(`preview-mode-${m}`);
+        if (btn) btn.classList.toggle('active', m === mode);
+      });
+      const overviewBox = document.getElementById('diagram-preview-overview-box');
+      const stageBox = document.getElementById('diagram-preview-stage');
+      if (mode === 'overview') {
+        overviewBox.hidden = false;
+        stageBox.hidden = true;
+      } else {
+        overviewBox.hidden = true;
+        stageBox.hidden = false;
+        const tabBtn = document.getElementById(`view-${mode}`);
+        if (tabBtn) setTopoView(mode, tabBtn);
+      }
+    }
+
+    function toggleDiagramPreview(forceOpen) {
+      const panel = document.getElementById('diagram-preview-overlay');
+      const button = document.getElementById('diagram-preview-toggle');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : panel.hidden;
+      if (open) {
+        toggleCliCheatSheet(false);
+        setDiagramPreviewMode(activeDiagramPreviewMode);
+      }
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        toggleCliCheatSheet(false);
+        toggleDiagramPreview(false);
+      }
+    });
+
+    function describeVlanInterface(inf, sol) {
+      if (inf.isBridge) {
+        return `Bridge interface; VLAN tagging is determined by the bridge ports, not this logical interface.`;
+      }
+      if (inf.isTrunk) {
+        return `Tagged trunk: ${inf.name} carries 802.1Q VLAN ${inf.vlanId} over shared physical interface ${inf.physIf}.`;
+      }
+      if (inf.vlanId > 0) {
+        return `Untagged access VLAN ${inf.vlanId}: the switch assigns this port to the VLAN, so the endpoint sends ordinary untagged Ethernet frames.`;
+      }
+      return sol.switchNeedsVlan[inf.switchId]
+        ? `Untagged link on ${inf.switchId}; no VLAN ID or 802.1Q tag is configured for this interface.`
+        : `Untagged access link; ${inf.switchId} carries one subnet, so VLAN tagging is unnecessary.`;
+    }
+
+    function renderSingleNodeCard(nd, sol) {
+      const lines = showLoopback ? [`auto lo`, `iface lo inet loopback`, ``] : [];
+      const cliLines = [];
+      const routeTooltips = new Map();
+      if (showLoopback) {
+        routeTooltips.set('auto lo', 'Brings up the loopback interface automatically during system startup.');
+        routeTooltips.set('iface lo inet loopback', 'Configures lo for local host communication (for example, 127.0.0.1); it is not connected to a physical network.');
+      }
+      const interfaces = nd.role === 'gateway'
+        ? [...nd.ifaces].sort((a, b) => Number(b.name === (state.gwPubIface || 'eth2')) - Number(a.name === (state.gwPubIface || 'eth2')))
+        : nd.ifaces;
+      const registerRouteTooltip = (route, line, note = '') => {
+        const description = describeRoute(route, nd, sol);
+        routeTooltips.set(line.trim(), note ? { description, note } : description);
+      };
+      const br = (state.bridges || []).find(b => b.node === nd.name);
+
+      if (nd.role === 'router' || nd.role === 'gateway') {
+        cliLines.push(`sysctl -w net.ipv4.ip_forward=1   # Permanent: /etc/sysctl.conf && sysctl -p`);
+      }
+
+      const physUsedForVlan = new Set(interfaces.filter(i => i.isTrunk).map(i => i.physIf));
+      const configuredPhysIfaces = new Set();
+      interfaces.forEach((inf, idx) => {
+        const isFirst = idx === 0;
+        if (
+          physUsedForVlan.has(inf.physIf) &&
+          !interfaces.some(i => i.name === inf.physIf) &&
+          !configuredPhysIfaces.has(inf.physIf)
+        ) {
+          configuredPhysIfaces.add(inf.physIf);
+          lines.push(`auto ${inf.physIf}`, `iface ${inf.physIf} inet manual`, ``);
+          routeTooltips.set(`auto ${inf.physIf}`, `Brings up the physical parent interface that carries the tagged VLAN subinterfaces.`);
+          routeTooltips.set(`iface ${inf.physIf} inet manual`, `Leaves ${inf.physIf} without an IP address; Layer 3 addresses belong on the VLAN subinterfaces, which add the 802.1Q tags.`);
+          cliLines.push(useIproute2 ? `ip link set ${inf.physIf} up` : `ifconfig ${inf.physIf} up`);
+        }
+
+        const vlanInterfaceName = br && inf.isBridge ? br.brName : inf.name;
+        const vlanDescription = describeVlanInterface(inf, sol);
+        lines.push(`# ${vlanDescription}`);
+        routeTooltips.set(`auto ${vlanInterfaceName}`, vlanDescription);
+        routeTooltips.set(`iface ${vlanInterfaceName} inet static`, vlanDescription);
+
+        if (br && inf.isBridge) {
+          lines.push(
+            `auto ${br.brName}`,
+            `iface ${br.brName} inet static`,
+            `    bridge_ports ${br.ports.join(' ')}`,
+            ...(useCidrNotation
+              ? [`    address ${inf.ip}/${inf.cidr}`]
+              : [`    address ${inf.ip}`, `    netmask ${inf.mask}`])
+          );
+          cliLines.push(useIproute2 ? `ip link add ${br.brName} type bridge` : `brctl addbr ${br.brName}`);
+          br.ports.forEach(p => {
+            if (p.includes('.')) {
+              const [ph, vid] = p.split('.');
+              cliLines.push(`ip link add link ${ph} name ${p} type vlan id ${vid}`);
+            }
+            cliLines.push(useIproute2 ? `ip link set ${p} up` : `ifconfig ${p} up`);
+            cliLines.push(useIproute2 ? `ip link set ${p} master ${br.brName}` : `brctl addif ${br.brName} ${p}`);
+          });
+          cliLines.push(useIproute2
+            ? `ip addr add ${inf.ip}/${inf.cidr} dev ${br.brName} && ip link set ${br.brName} up`
+            : `ifconfig ${br.brName} ${inf.ip}/${inf.cidr} up`);
+        } else {
+          lines.push(
+            `auto ${inf.name}`,
+            `iface ${inf.name} inet static`,
+            ...(useCidrNotation
+              ? [`    address ${inf.ip}/${inf.cidr}`]
+              : [`    address ${inf.ip}`, `    netmask ${inf.mask}`])
+          );
+          if (inf.isTrunk) {
+            const [ph, vid] = inf.name.split('.');
+            cliLines.push(`ip link add link ${ph} name ${inf.name} type vlan id ${vid}`);
+          }
+          cliLines.push(useIproute2
+            ? `ip addr add ${inf.ip}/${inf.cidr} dev ${inf.name} && ip link set ${inf.name} up`
+            : `ifconfig ${inf.name} ${inf.ip}/${inf.cidr} up`);
+        }
+
+        if (useIproute2 && inf.aliases && inf.aliases.length) {
+          inf.aliases.forEach(al => {
+            const alIp = al.split('/')[0];
+            const aliasDescription = `Adds ${alIp}/32 as an additional address on ${inf.name}; it does not create another device.`;
+            const line = `    post-up ip addr add ${alIp}/32 dev ${inf.name}`;
+            lines.push(line);
+            routeTooltips.set(line.trim(), aliasDescription);
+            const cliLine = line.trim().replace(/^post-up /, '');
+            cliLines.push(cliLine);
+            routeTooltips.set(cliLine, aliasDescription);
+          });
+        }
+
+        const defRoute = nd.routes.find(r => r.type === 'default' && r.dev === inf.name);
+        const deferGatewayDefault = nd.role === 'gateway';
+        if (defRoute && !deferGatewayDefault) {
+          const line = `    gateway ${defRoute.gw}`;
+          lines.push(line);
+          registerRouteTooltip(defRoute, line);
+        }
+
+        const postUps = nd.routes.filter(r => r.type !== 'default' && (r.dev === inf.name || (!r.dev && isFirst)));
+        for (const r of postUps) {
+          let line;
+          if (useIproute2) {
+            if (r.type === 'host') {
+              line = r.gw
+                ? `    post-up ip route add ${r.target}/32 via ${r.gw}${r.dev ? ` dev ${r.dev}` : ''}${routeNeedsOnlink(r, nd) ? ' onlink' : ''}`
+                : `    post-up ip route add ${r.target}/32 dev ${r.dev}`;
+            } else {
+              line = `    post-up ip route add ${r.target} via ${r.gw}${r.dev ? ` dev ${r.dev}` : ''}${routeNeedsOnlink(r, nd) ? ' onlink' : ''}`;
+            }
+          } else {
+            if (r.type === 'host') {
+              line = r.gw
+                ? `    post-up route add -host ${r.target} gw ${r.gw}`
+                : `    post-up route add -host ${r.target} dev ${r.dev}`;
+            } else {
+              line = `    post-up route add -net ${r.target.split('/')[0]} netmask ${r.mask} gw ${r.gw}`;
+            }
+          }
+          lines.push(line);
+          registerRouteTooltip(r, line);
+        }
+        if (defRoute && deferGatewayDefault) {
+          const line = useIproute2
+            ? `    post-up ip route add default via ${defRoute.gw} dev ${inf.name}`
+            : `    post-up route add default gw ${defRoute.gw}`;
+          lines.push(line);
+          registerRouteTooltip(
+            defRoute,
+            line,
+            useIproute2
+              ? `Why post-up: ${inf.name} is configured with a /${inf.cidr}; the host route above first makes ${defRoute.gw} reachable, then post-up adds the default route after the interface is configured. A plain gateway directive may fail when its next hop is outside the interface's connected prefix.`
+              : ''
+          );
+        }
+        lines.push(``);
+
+        if (!useIproute2 && inf.aliases && inf.aliases.length) {
+          inf.aliases.forEach((al, aIdx) => {
+            const alIp = al.split('/')[0];
+            const aliasDescription = `Adds ${alIp}/32 as an additional address on ${inf.name}; it does not create another device.`;
+            const aliasIface = `${inf.name}:${aIdx}`;
+            const aliasLines = [
+              `auto ${aliasIface}`,
+              `iface ${aliasIface} inet static`,
+              ...(useCidrNotation
+                ? [`    address ${alIp}/32`]
+                : [`    address ${alIp}`, `    netmask 255.255.255.255`]),
+              ``
+            ];
+            lines.push(...aliasLines);
+            aliasLines.filter(line => line.trim()).forEach(line => {
+              routeTooltips.set(line.trim(), aliasDescription);
+            });
+            cliLines.push(`ifconfig ${aliasIface} ${alIp} netmask 255.255.255.255 up`);
+          });
+        }
+      });
+
+      nd.routes.forEach(r => {
+        let line;
+        if (useIproute2) {
+          const onlink = r.gw && routeNeedsOnlink(r, nd) ? ' onlink' : '';
+          if (r.type === 'default') line = `ip route add default via ${r.gw}${r.dev ? ` dev ${r.dev}` : ''}${onlink}`;
+          else if (r.type === 'host') line = r.gw
+            ? `ip route add ${r.target}/32 via ${r.gw}${r.dev ? ` dev ${r.dev}` : ''}${onlink}`
+            : `ip route add ${r.target}/32 dev ${r.dev}`;
+          else line = `ip route add ${r.target} via ${r.gw}${r.dev ? ` dev ${r.dev}` : ''}${onlink}`;
+        } else {
+          if (r.type === 'default') line = `route add default gw ${r.gw}`;
+          else if (r.type === 'host') line = r.gw ? `route add -host ${r.target} gw ${r.gw}` : `route add -host ${r.target} dev ${r.dev}`;
+          else line = `route add -net ${r.target} gw ${r.gw}`;
+        }
+        cliLines.push(line);
+        registerRouteTooltip(r, line);
+      });
+
+      const routeRows = [
+        ...nd.ifaces.map(i => `<tr><td class="mono">${i.netIp}</td><td class="mono">*</td><td class="mono">${i.mask}</td><td class="mono">U</td><td class="mono">${i.name}</td><td class="route-note-cell">${escapeHtml(`Directly connected (${i.lanId})`)}</td></tr>`),
+        ...nd.routes.map(r => `<tr><td class="mono">${r.type === 'default' ? '0.0.0.0' : r.target.split('/')[0]}</td><td class="mono">${r.gw || '*'}</td><td class="mono">${r.mask}</td><td class="mono">${r.gw ? (r.type === 'host' ? 'UGH' : 'UG') : 'UH'}</td><td class="mono">${r.dev || '-'}</td><td class="route-note-cell">${escapeHtml(r.comment)}</td></tr>`)
+      ].join('');
+      const ipRouteOutputLines = [
+        ...[...nd.routes].sort((a, b) => Number(b.type === 'default') - Number(a.type === 'default')).map(r => {
+          const output = formatIpRoute(r, nd);
+          let explanation = describeRoute(r, nd, sol);
+          if (r.gw && routeNeedsOnlink(r, nd)) {
+            explanation += r.type === 'default'
+              ? ` The onlink flag explicitly tells the kernel to treat gateway ${r.gw} as directly reachable on ${r.dev}.`
+              : ` The onlink flag tells the kernel to treat gateway ${r.gw} as directly reachable on ${r.dev}, although it is outside that interface's configured subnet.`;
+          }
+          return routeTooltip(output, explanation);
+        }),
+        ...nd.ifaces.filter(i => i.cidr < 32).map(i => {
+          const destination = `${i.netIp}/${i.cidr}`;
+          const output = `${destination} dev ${i.name} proto kernel scope link src ${i.ip}`;
+          const explanation = `Kernel-created connected route for ${i.ip}/${i.cidr} on ${i.name}. proto kernel identifies the route as automatically installed; scope link means destinations are directly reachable, and src ${i.ip} is the preferred source address.`;
+          return routeTooltip(output, explanation);
+        })
+      ].join('\n');
+
+      return `
+    <div class="item-card" style="padding:12px;margin-bottom:0;">
+      <div class="item-card-head" style="font-size:14px;">
+        <span class="node-card-title">${nd.name} <span class="pill pill-blue">${nd.role.toUpperCase()}</span></span>
+        <span class="subtitle mono">${interfaces.map(i => `${i.name}=${i.ip}/${i.cidr}`).join(' | ')}</span>
+      </div>
+      ${codeBlock(`/etc/network/interfaces (${nd.name})`, lines.join('\n').trim(), routeTooltips)}
+      <details>
+        <summary style="cursor:pointer;color:var(--accent);font-weight:600;font-size:12.5px;">Preview ${useIproute2 ? 'ip route Output' : 'Kernel Routing Table (route -n)'} &amp; Quick CLI Commands</summary>
+        <div class="details-split">
+          ${useIproute2
+          ? `<pre class="ip-route-output">${ipRouteOutputLines}</pre>`
+          : `<div style="overflow-x:auto;"><table><thead><tr><th>Destination</th><th>Gateway</th><th>Genmask</th><th>Flags</th><th>Iface</th><th class="route-note-cell">Note</th></tr></thead><tbody>${routeRows}</tbody></table></div>`}
+          <div>
+            ${codeBlock(`Quick CLI Commands (${nd.name})`, cliLines.join('\n'), routeTooltips)}
+          </div>
+        </div>
+      </details>
+    </div>
+  `;
+    }
+
+    function routeTooltip(text, explanation) {
+      return `<span class="route-rule" tabindex="0" aria-label="${escapeHtmlAttribute(explanation)}" data-route-tooltip="${escapeHtmlAttribute(explanation)}">${escapeHtml(text)}</span>`;
+    }
+
+    function routeNeedsOnlink(route, nd) {
+      if (!route.gw || !route.dev) return false;
+      if (typeof route.onlink === 'boolean') return route.onlink;
+      const gateway = IPUtils.ipToInt(route.gw);
+      if (gateway === null) return false;
+      return !nd.ifaces.some(inf => {
+        if (inf.name !== route.dev) return false;
+        const subnet = IPUtils.parseCidr(`${inf.ip}/${inf.cidr}`);
+        return subnet && (gateway & subnet.mask) >>> 0 === subnet.net;
+      });
+    }
+
+    function formatIpRoute(route, nd) {
+      const destination = route.type === 'default'
+        ? 'default'
+        : route.type === 'host'
+          ? `${route.target}/32`
+          : route.target;
+      if (route.gw) {
+        return `${destination} via ${route.gw}${route.dev ? ` dev ${route.dev}` : ''}${routeNeedsOnlink(route, nd) ? ' onlink' : ''}`;
+      }
+      return `${destination} dev ${route.dev}${route.type === 'host' ? ' scope link' : ''}`;
+    }
+
+    function renderVdeSwitchMatrix(sw, portRows, sortedVlans, vlanLanMap) {
+      const VLAN_PALETTE = [
+        { bg: 'var(--accent-dim)', text: 'var(--accent)', border: 'rgba(56, 189, 248, 0.4)' },
+        { bg: 'var(--green-dim)', text: 'var(--green)', border: 'rgba(16, 185, 129, 0.4)' },
+        { bg: 'var(--purple-dim)', text: 'var(--purple)', border: 'rgba(167, 139, 250, 0.4)' },
+        { bg: 'var(--amber-dim)', text: 'var(--amber)', border: 'rgba(245, 158, 11, 0.4)' },
+        { bg: 'var(--rose-dim)', text: 'var(--rose)', border: 'rgba(244, 63, 94, 0.4)' }
+      ];
+      const getVlanStyle = idx => VLAN_PALETTE[idx % VLAN_PALETTE.length];
+
+      const headCols = sortedVlans.map((vid, idx) => {
+        const st = getVlanStyle(idx);
+        const lanLabel = vlanLanMap.get(vid);
+        return `
+          <th class="center">
+            <span class="vlan-vid-pill" style="background:${st.bg};color:${st.text};border-color:${st.border};">VID ${vid}</span>
+            ${lanLabel ? `<span class="vlan-vid-sub">${escapeHtml(lanLabel)}</span>` : ''}
+          </th>
+        `;
+      }).join('');
+
+      const bodyRows = portRows.map(row => {
+        const isTrunk = row.taggedVlans.size > 0;
+        const modeBadge = isTrunk
+          ? `<span class="pill pill-purple">Trunk (802.1Q)</span>`
+          : (row.untaggedVlan
+            ? `<span class="pill pill-green">Access (PVID ${row.untaggedVlan})</span>`
+            : `<span class="pill" style="background:var(--bg-panel);color:var(--text-muted);border:1px solid var(--border);">Unassigned</span>`);
+
+        const vlanCells = sortedVlans.map(vid => {
+          if (row.untaggedVlan === vid) {
+            return `<td class="center"><span class="vlan-badge vlan-badge-u" title="Untagged Access Port (PVID ${vid})">U</span></td>`;
+          }
+          if (row.taggedVlans.has(vid)) {
+            return `<td class="center"><span class="vlan-badge vlan-badge-t" title="802.1Q Tagged Trunk Member (VID ${vid})">T</span></td>`;
+          }
+          return `<td class="center"><span class="mono" style="color:var(--text-muted);opacity:0.55;" title="Blocked / Non-Member">-</span></td>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;white-space:nowrap;">Port ${row.portNum}</td>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(row.device)}</div>
+              ${row.subIfaces.length ? `<div class="mono" style="font-size:11px;color:var(--text-muted);">${escapeHtml(row.subIfaces.join(', '))}</div>` : ''}
+            </td>
+            <td style="white-space:nowrap;">${modeBadge}</td>
+            ${vlanCells}
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="vlan-matrix-card">
+          <div class="vlan-matrix-head">
+            <div class="vlan-matrix-title">802.1Q VLAN Membership Matrix (${escapeHtml(sw.id)})</div>
+            <div class="vlan-matrix-legend">
+              <span><span class="vlan-badge vlan-badge-u">U</span> Untagged Access Port (PVID)</span>
+              <span><span class="vlan-badge vlan-badge-t">T</span> Tagged Trunk Member (802.1Q)</span>
+              <span><span class="mono" style="color:var(--text-muted);">-</span> Blocked / Non-Member</span>
+            </div>
+          </div>
+          <div class="vlan-matrix-scroll">
+            <table class="vlan-matrix-table">
+              <thead>
+                <tr>
+                  <th>Switch Port</th>
+                  <th>Connected Device</th>
+                  <th>Port Mode</th>
+                  ${headCols}
+                </tr>
+              </thead>
+              <tbody>
+                ${bodyRows}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVdeSwitchCard(sol) {
+      let html = '';
+      for (const sw of state.switches) {
+        const needs = sol.switchNeedsVlan[sw.id];
+        if (!needs) {
+          html += `<div class="alert alert-ok"><strong>${sw.id}</strong>: Only carries a single subnet (${Array.from(sol.switchLans[sw.id]).join(', ')}). Untagged access links are sufficient; VLAN tagging is unnecessary.</div>`;
+          continue;
+        }
+
+        const vlanTooltips = new Map();
+        const helpCmd = `help   # Get commands reference (skip this line in persistent config file)`;
+        vlanTooltips.set(helpCmd, 'Prints all available vde_switch console commands. Omit this line if saving commands to a startup script.');
+
+        const cmds = [`# vde_switch console commands for ${sw.id}`, helpCmd];
+        const vlanSet = new Set();
+        const vlanLanMap = new Map();
+        const portCmds = [];
+        const portRows = [];
+
+        sw.ports.forEach((pStr, idx) => {
+          const portNum = idx + 1;
+          if (pStr.startsWith('trunk->')) {
+            const other = pStr.split('->')[1];
+            const row = { portNum, device: `Trunk to ${other}`, subIfaces: ['802.1Q inter-switch link'], untaggedVlan: null, taggedVlans: new Set() };
+            for (const lan of sol.vlsm.allocated) {
+              if (lan.switchId.includes(sw.id) && lan.switchId.includes(other) && lan.vlanId > 0) {
+                vlanSet.add(lan.vlanId);
+                vlanLanMap.set(lan.vlanId, lan.id);
+                row.taggedVlans.add(lan.vlanId);
+                const cmd = `vlan/addport ${lan.vlanId} ${portNum}   # Tagged trunk to ${other} (${lan.id})`;
+                portCmds.push(cmd);
+                vlanTooltips.set(cmd, `Adds port ${portNum} (inter-switch link to ${other}) as a Tagged 802.1Q trunk member of VLAN ${lan.vlanId} (${lan.id}), preserving VLAN tags between switches.`);
+              }
+            }
+            portRows.push(row);
+            return;
+          }
+
+          const [nName, pIf] = pStr.includes(':') ? pStr.split(':') : [pStr, 'eth0'];
+          const nd = sol.nodeMap[nName];
+          const ifs = nd ? nd.ifaces.filter(i => i.switchId === sw.id && i.physIf === pIf) : [];
+          const row = { portNum, device: nName, subIfaces: [], untaggedVlan: null, taggedVlans: new Set() };
+
+          for (const inf of ifs) {
+            row.subIfaces.push(inf.name);
+            if (inf.vlanId > 0) {
+              vlanSet.add(inf.vlanId);
+              vlanLanMap.set(inf.vlanId, inf.lanId);
+              if (inf.isTrunk) {
+                row.taggedVlans.add(inf.vlanId);
+                const cmd = `vlan/addport ${inf.vlanId} ${portNum}   # Tagged trunk to ${nName} (${inf.name}, ${inf.lanId})`;
+                portCmds.push(cmd);
+                vlanTooltips.set(cmd, `Adds port ${portNum} (${nName}) as a Tagged 802.1Q trunk member of VLAN ${inf.vlanId} (${inf.lanId}). Frames carry a 4-byte 802.1Q tag so ${nName}'s sub-interface ${inf.name} can separate subnets over one cable.`);
+              } else {
+                row.untaggedVlan = inf.vlanId;
+                const cmd = `port/setvlan ${portNum} ${inf.vlanId}   # Untagged access for ${nName} (${inf.name}, ${inf.lanId})`;
+                portCmds.push(cmd);
+                vlanTooltips.set(cmd, `Sets port ${portNum} (${nName}) as an Untagged access port with PVID ${inf.vlanId} (${inf.lanId}). The switch tags incoming frames and strips tags on egress, so ${nName} needs no VLAN configuration.`);
+              }
+            }
+          }
+          portRows.push(row);
+        });
+
+        for (const br of (state.bridges || [])) {
+          const nd = sol.nodeMap[br.node];
+          const inf = nd ? nd.ifaces.find(i => i.lanId === br.lan) : null;
+          if (inf && inf.vlanId > 0) {
+            const portIdx = sw.ports.findIndex(p => p.startsWith(`${br.node}:eth0`) || p === br.node);
+            if (portIdx >= 0) {
+              vlanSet.add(inf.vlanId);
+              vlanLanMap.set(inf.vlanId, br.lan);
+              const targetRow = portRows[portIdx];
+              if (targetRow) {
+                targetRow.taggedVlans.add(inf.vlanId);
+                targetRow.subIfaces.push(`${br.brName} (${br.ports.join(', ')})`);
+              }
+              const cmd = `vlan/addport ${inf.vlanId} ${portIdx + 1}   # Tagged trunk to ${br.node} bridge ${br.brName} (${br.lan})`;
+              if (!portCmds.includes(cmd)) {
+                portCmds.push(cmd);
+                vlanTooltips.set(cmd, `Adds port ${portIdx + 1} (${br.node}) as a Tagged 802.1Q trunk member of VLAN ${inf.vlanId} (${br.lan}) for Linux bridge ${br.brName}.`);
+              }
+            }
+          }
+        }
+
+        const sortedVlans = Array.from(vlanSet).sort((a, b) => a - b);
+        sortedVlans.forEach(v => {
+          const cmd = `vlan/create ${v}`;
+          const lanLabel = vlanLanMap.get(v);
+          cmds.push(cmd);
+          vlanTooltips.set(cmd, `Registers IEEE 802.1Q VLAN ${v}${lanLabel ? ` (${lanLabel})` : ''} in ${sw.id}'s VLAN database, creating an isolated Layer-2 broadcast domain.`);
+        });
+        cmds.push(...portCmds);
+        const printCmd = `vlan/print   # Verify tagged=1 (Trunk) vs tagged=0 (Access)`;
+        cmds.push(printCmd);
+        vlanTooltips.set(printCmd, 'Displays the switch VLAN table so you can verify each port: tagged=1 means 802.1Q Trunk, tagged=0 means Untagged Access.');
+
+        const portSummary = sw.ports.map((p, i) => `[${i + 1}]=${p.replace('trunk->', 'trunk to ')}`).join(', ');
+        html += `
+          <div class="vde-switch-block">
+            <div class="vde-switch-grid">
+              <div>
+                ${codeBlock(`vde_switch Console: ${sw.id} (Ports: ${portSummary})`, cmds.join('\n'), vlanTooltips)}
+              </div>
+              <div>
+                ${renderVdeSwitchMatrix(sw, portRows, sortedVlans, vlanLanMap)}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const configNote = `
+        <div class="vlan-config-note">
+          <strong>How to configure port-based 802.1Q VLANs on <span class="mono">vde_switch</span>:</strong>
+          <ul>
+            <li><span class="mono">vlan/create &lt;vid&gt;</span>: creates the isolated Layer-2 broadcast domain for that VLAN ID.</li>
+            <li><span class="mono">port/setvlan &lt;port&gt; &lt;vid&gt;</span> (<strong>Access / Untagged <span class="mono">U</span></strong>): assigns a single PVID to a host port. For end hosts (<span class="mono">H1</span>, <span class="mono">H2</span>, <span class="mono">S1</span>…), the VLAN is transparent and their <span class="mono">/etc/network/interfaces</span> is identical to a non-VLAN network. <strong>You can connect only one network in access link mode on the same physical network interface.</strong></li>
+            <li><span class="mono">vlan/addport &lt;vid&gt; &lt;port&gt;</span> (<strong>Trunk / Tagged <span class="mono">T</span></strong>): sends 802.1Q-tagged frames for each allowed VLAN on the same cable. When a router shares one physical interface across two networks, it <strong>must</strong> connect to <strong>at least one</strong> VLAN in <strong>trunk mode</strong> (or you can configure both networks in trunk mode via <span class="mono">ethX.&lt;vid&gt;</span> sub-interfaces).</li>
+          </ul>
+        </div>
+      `;
+
+      return `<div class="item-card" style="padding:14px;"><h3 style="margin-top:0;">vde_switch VLAN Configuration</h3><p class="vlan-link-note"><strong>Access / untagged:</strong> one VLAN per switch port; endpoint frames carry no 802.1Q tag. <strong>Trunk / tagged:</strong> multiple VLANs share a port, and frames carry VLAN tags.</p>${html}${configNote}</div>`;
+    }
+
+    // ==================== NFTABLES GENERATOR (PART 3 & 4) ====================
+    function resolveAddrExpr(token, sol) {
+      if (!token || token === 'any') return null;
+      if (token === 'internet') return sol.extP ? IPUtils.intToIp(sol.extP.ip) : null;
+      if (token === 'GW_PUB') return sol.gwPub ? IPUtils.intToIp(sol.gwPub.ip) : null;
+      if (token === 'GW_LAN4') {
+        const gw = sol.nodeMap['GW'];
+        const i = gw && gw.ifaces.find(x => x.lanId === 'LAN4');
+        return i ? i.ip : null;
+      }
+      if (token === 'R1_LAN3') {
+        const r1 = sol.nodeMap['R1'];
+        const i = r1 && r1.ifaces.find(x => x.lanId === 'LAN3');
+        return i ? i.ip : null;
+      }
+      if (token === 'LAN3_EXTRA') {
+        const lan3 = sol.vlsm.allocated.find(l => l.id === 'LAN3');
+        return lan3 ? IPUtils.intToIp((lan3.net + 3) >>> 0) : null;
+      }
+      if (token === 'CORP_ALL') {
+        const nets = sol.vlsm.allocated.map(a => `${IPUtils.intToIp(a.net)}/${a.cidr}`);
+        return `{ ${nets.join(', ')} }`;
+      }
+      if (token === 'GW_ANY_OR_EXT') {
+        return null;
+      }
+      if (token.includes(',')) {
+        const items = token.split(',').map(t => resolveAddrExpr(t.trim(), sol)).filter(Boolean);
+        return `{ ${items.join(', ')} }`;
+      }
+      if (sol.allSubnets[token]) {
+        const s = sol.allSubnets[token];
+        return `${s.netIp}/${s.cidr}`;
+      }
+      if (sol.nodeMap[token]) {
+        return sol.nodeMap[token].ifaces[0]?.ip || null;
+      }
+      return token;
+    }
+
+    function renderNftables(sol) {
+      const pubIf = state.gwPubIface || 'eth2';
+      const lines = [
+        `#!/usr/sbin/nft -f`,
+        `# Complete nftables configuration for GW (validate with: nft -f /etc/nftables.conf -c)`,
+        `flush ruleset`,
+        ``,
+        `table ip nat {`,
+        `    chain prerouting {`,
+        `        type nat hook prerouting priority dstnat; policy accept;`
+      ];
+
+      const dnats = state.natRules.filter(r => r.type === 'dnat').sort((a, b) => (b.dport ? 1 : 0) - (a.dport ? 1 : 0));
+      for (const r of dnats) {
+        const parts = [];
+        if (r.src === 'internet') parts.push(`iifname "${pubIf}"`);
+        else if (r.src !== 'any') { const s = resolveAddrExpr(r.src, sol); if (s) parts.push(`ip saddr ${s}`); }
+        const d = resolveAddrExpr(r.dst, sol);
+        if (d) parts.push(`ip daddr ${d}`);
+        if (r.proto !== 'any' && r.dport) parts.push(`${r.proto} dport ${r.dport}`);
+        const [tNode, tPort] = r.toTarget.split(':');
+        const tIp = resolveAddrExpr(tNode, sol) || tNode;
+        const toStr = tPort ? `${tIp}:${tPort}` : tIp;
+        lines.push(`        ${parts.join(' ')} dnat to ${toStr}   # ${r.comment}`);
+      }
+
+      lines.push(`    }`, ``, `    chain postrouting {`, `        type nat hook postrouting priority srcnat; policy accept;`);
+
+      const snats = state.natRules.filter(r => r.type === 'snat').sort((a, b) => {
+        const aIsHost = sol.nodeMap[a.src] ? 1 : 0;
+        const bIsHost = sol.nodeMap[b.src] ? 1 : 0;
+        return bIsHost - aIsHost;
+      });
+      for (const r of snats) {
+        const parts = [];
+        if (r.dst === 'internet') parts.push(`oifname "${pubIf}"`);
+        else if (r.dst !== 'any') { const d = resolveAddrExpr(r.dst, sol); if (d) parts.push(`ip daddr ${d}`); }
+        const s = resolveAddrExpr(r.src, sol);
+        if (s) parts.push(`ip saddr ${s}`);
+        if (r.proto !== 'any' && r.dport) parts.push(`${r.proto} dport ${r.dport}`);
+        const toIp = resolveAddrExpr(r.toTarget, sol) || r.toTarget;
+        lines.push(`        ${parts.join(' ')} snat to ${toIp}   # ${r.comment}`);
+      }
+
+      lines.push(`    }`, `}`, ``);
+
+      lines.push(`table inet filter {`);
+      for (const ch of ['input', 'forward', 'output']) {
+        const pol = state.fwPolicy[ch] || 'drop';
+        lines.push(`    chain ${ch} {`, `        type filter hook ${ch} priority filter; policy ${pol};`);
+        if (ch === 'input') lines.push(`        iifname "lo" accept`);
+        if (ch === 'output') lines.push(`        oifname "lo" accept`);
+        if (pol === 'drop') {
+          lines.push(`        ct state established,related accept   # Allow stateful return & related ICMP`);
+        }
+        const rules = state.fwRules.filter(r => r.chain === ch);
+        for (const r of rules) {
+          const parts = [];
+          if (r.src === 'internet') parts.push(ch === 'forward' || ch === 'input' ? `iifname "${pubIf}"` : `oifname "${pubIf}"`);
+          else if (r.src && r.src !== 'any' && r.src !== 'GW' && r.src !== 'GW_PUB') {
+            const s = resolveAddrExpr(r.src, sol);
+            if (s) parts.push(`ip saddr ${s}`);
+          }
+          if (r.dst === 'internet') parts.push(`oifname "${pubIf}"`);
+          else if (r.dst && r.dst !== 'any' && r.dst !== 'GW' && r.dst !== 'GW_PUB' && r.dst !== 'GW_ANY_OR_EXT') {
+            const d = resolveAddrExpr(r.dst, sol);
+            if (d) parts.push(`ip daddr ${d}`);
+          }
+          if (r.dst === 'GW_PUB') {
+            const g = resolveAddrExpr('GW_PUB', sol);
+            if (g) parts.push(`ip daddr ${g}`);
+          }
+          if (r.proto === 'icmp') {
+            parts.push(`icmp type ${r.icmpType || 'echo-request'}`);
+          } else if (r.proto && r.proto !== 'any') {
+            if (r.dport) parts.push(`${r.proto} dport ${r.dport.includes(',') ? `{ ${r.dport} }` : r.dport}`);
+            if (r.sport) parts.push(`${r.proto} sport ${r.sport.includes(',') ? `{ ${r.sport} }` : r.sport}`);
+          }
+          if (r.state && pol === 'drop') parts.push(`ct state ${r.state}`);
+          parts.push(r.action || 'accept');
+          lines.push(`        ${parts.join(' ')}   # ${r.comment}`);
+        }
+        lines.push(`    }`, ``);
+      }
+      lines.push(`}`);
+
+      document.getElementById('nft-alerts').innerHTML = `
+    <div class="alert alert-warn">
+      <strong>Key Rules Applied Automatically:</strong>
+      <ul style="margin:4px 0 0 18px;padding:0;">
+        <li><strong>Specificity Ordering:</strong> More specific NAT rules (e.g., port-mapped DNAT or single-host <code>Server</code>/<code>H2</code> SNAT) are automatically placed <em>above</em> broader subnet rules.</li>
+        <li><strong>Post-DNAT Filtering:</strong> In <code>chain forward</code>, packets already passed <code>prerouting</code> DNAT, so <code>ip daddr</code> matches the <em>internal</em> destination IP (e.g., <code>Server</code>).</li>
+        <li><strong>Dry-run syntax check:</strong> Always validate with <code>nft -f /etc/nftables.conf -c</code> before applying with <code>nft -f /etc/nftables.conf</code>.</li>
+      </ul>
+    </div>
+  `;
+      document.getElementById('nft-output').innerHTML = codeBlock('/etc/nftables.conf (apply on GW, or R1 for Ex. 3)', lines.join('\n'));
+    }
+
+    // ==================== LIVE PACKET TRACER ====================
+    function populateTracerSelects(sol) {
+      const nodeOpts = Object.keys(sol.nodeMap).map(n => `<option value="${n}">${n} (${sol.nodeMap[n].ifaces[0]?.ip || ''})</option>`).join('');
+      document.getElementById('tr-src').innerHTML = nodeOpts;
+      document.getElementById('tr-dst').innerHTML = nodeOpts +
+        state.publicPool.split(',').map(s => s.trim()).filter(s => s.endsWith('/32')).map(s => `<option value="IP:${s.split('/')[0]}">Public IP ${s.split('/')[0]}</option>`).join('');
+      if (sol.nodeMap['External']) document.getElementById('tr-src').value = 'External';
+      if (sol.nodeMap['Server']) document.getElementById('tr-dst').value = 'Server';
+    }
+
+    function runPacketTrace() {
+      const sol = lastSolution;
+      const src = document.getElementById('tr-src').value;
+      const dstRaw = document.getElementById('tr-dst').value;
+      const [proto, port] = document.getElementById('tr-proto').value.split(':');
+
+      const steps = [];
+      const srcNd = sol.nodeMap[src];
+      const srcIp = srcNd.ifaces[0]?.ip;
+      let dstIp = dstRaw.startsWith('IP:') ? dstRaw.slice(3) : sol.nodeMap[dstRaw]?.ifaces[0]?.ip;
+      let dstLabel = dstRaw.startsWith('IP:') ? dstRaw.slice(3) : dstRaw;
+
+      steps.push({ ok: true, msg: `<strong>1. Origin (${src}):</strong> Sending <code>${proto.toUpperCase()}${port !== '0' ? ' dport ' + port : ''}</code> packet from <code>${srcIp}</code> → <code>${dstIp}</code> (${dstLabel}).` });
+
+      const isLocal = srcNd.ifaces.some(i => {
+        const sub = IPUtils.parseCidr(`${i.netIp}/${i.cidr}`);
+        const dip = IPUtils.ipToInt(dstIp);
+        return sub && dip !== null && dip >= sub.net && dip <= sub.bcast;
+      });
+
+      if (isLocal) {
+        steps.push({ ok: true, msg: `<strong>2. L2 Delivery:</strong> Destination is in the same subnet/VLAN. ARP resolves MAC and switch forwards within the same VLAN.` });
+        document.getElementById('trace-output').innerHTML = steps.map(s => `<div class="trace-step ${s.ok ? 'ok' : 'drop'}">${s.msg}</div>`).join('');
+        return;
+      }
+
+      const routeMatch = srcNd.routes.find(r => {
+        if (r.type === 'default') return true;
+        const p = IPUtils.parseCidr(r.target.includes('/') ? r.target : `${r.target}/32`);
+        const dip = IPUtils.ipToInt(dstIp);
+        return p && dip >= p.net && dip <= p.bcast;
+      });
+
+      if (!routeMatch) {
+        steps.push({ ok: false, msg: `<strong>2. Routing Drop on ${src}:</strong> No matching route in ${src}'s routing table for <code>${dstIp}</code> (Destination Net Unreachable).` });
+        document.getElementById('trace-output').innerHTML = steps.map(s => `<div class="trace-step ${s.ok ? 'ok' : 'drop'}">${s.msg}</div>`).join('');
+        return;
+      }
+
+      steps.push({ ok: true, msg: `<strong>2. Routing on ${src}:</strong> Matched <code>${routeMatch.target}</code> → next-hop <code>${routeMatch.gw || routeMatch.dev}</code>.` });
+
+      let effectiveDstIp = dstIp;
+      let effectivePort = port;
+      let effectiveDstNode = dstRaw.startsWith('IP:') ? null : dstRaw;
+      if (src === 'External' || dstRaw.startsWith('IP:')) {
+        const dnats = state.natRules.filter(r => r.type === 'dnat').sort((a, b) => (b.dport ? 1 : 0) - (a.dport ? 1 : 0));
+        for (const r of dnats) {
+          const rDst = resolveAddrExpr(r.dst, sol);
+          const protoMatch = r.proto === 'any' || r.proto === proto;
+          const portMatch = !r.dport || r.dport === port;
+          if (rDst === dstIp && protoMatch && portMatch) {
+            const [tn, tp] = r.toTarget.split(':');
+            effectiveDstNode = tn;
+            effectiveDstIp = resolveAddrExpr(tn, sol) || tn;
+            if (tp) effectivePort = tp;
+            steps.push({ ok: true, msg: `<strong>3. GW PREROUTING (DNAT):</strong> Matched rule (<em>${r.comment}</em>). Translated destination → <code>${effectiveDstIp}${tp ? ':' + tp : ''}</code> (${tn}).` });
+            break;
+          }
+        }
+      }
+
+      const isTargetGW = effectiveDstNode === 'GW' || (sol.gwPub && IPUtils.intToIp(sol.gwPub.ip) === effectiveDstIp);
+      const chain = isTargetGW ? 'input' : 'forward';
+      const defaultPol = state.fwPolicy[chain] || 'drop';
+      let fwVerdict = defaultPol;
+      let matchedFw = null;
+
+      for (const r of state.fwRules.filter(x => x.chain === chain)) {
+        const sExpr = resolveAddrExpr(r.src, sol) || '';
+        const dExpr = resolveAddrExpr(r.dst, sol) || '';
+        const srcOk = r.src === 'any' || (r.src === 'internet' && src === 'External') || sExpr.includes(srcIp) || (srcNd.ifaces[0] && sExpr.includes(srcNd.ifaces[0].netIp));
+        const dstOk = r.dst === 'any' || r.dst === 'GW_ANY_OR_EXT' || (r.dst === 'internet' && dstRaw === 'External') || (r.dst === 'GW' && isTargetGW) || (r.dst === 'GW_PUB' && isTargetGW) || dExpr.includes(effectiveDstIp);
+        const protoOk = r.proto === 'any' || (r.proto === proto && (!r.dport || r.dport.split(',').includes(effectivePort)));
+        if (srcOk && dstOk && protoOk) {
+          fwVerdict = r.action;
+          matchedFw = r;
+          break;
+        }
+      }
+
+      if (fwVerdict === 'accept') {
+        steps.push({ ok: true, msg: `<strong>4. GW nftables (${chain.toUpperCase()}):</strong> <code>ACCEPT</code> ${matchedFw ? `by rule (<em>${matchedFw.comment}</em>)` : '(default policy accept)'}.` });
+      } else {
+        steps.push({ ok: false, msg: `<strong>4. GW nftables (${chain.toUpperCase()}):</strong> <code>DROP</code> ${matchedFw ? `by rule (<em>${matchedFw.comment}</em>)` : '(default policy drop)'}. Packet blocked!` });
+      }
+
+      if (fwVerdict === 'accept' && dstRaw === 'External') {
+        const snats = state.natRules.filter(r => r.type === 'snat').sort((a, b) => (sol.nodeMap[b.src] ? 1 : 0) - (sol.nodeMap[a.src] ? 1 : 0));
+        for (const r of snats) {
+          const sExpr = resolveAddrExpr(r.src, sol) || '';
+          if (sExpr.includes(srcIp) || (srcNd.ifaces[0] && sExpr.includes(srcNd.ifaces[0].netIp))) {
+            const snatIp = resolveAddrExpr(r.toTarget, sol) || r.toTarget;
+            steps.push({ ok: true, msg: `<strong>5. GW POSTROUTING (SNAT):</strong> Source IP translated from <code>${srcIp}</code> → <code>${snatIp}</code> (<em>${r.comment}</em>).` });
+            break;
+          }
+        }
+      }
+
+      document.getElementById('trace-output').innerHTML = steps.map(s => `<div class="trace-step ${s.ok ? 'ok' : 'drop'}">${s.msg}</div>`).join('');
+    }
+
+    // ==================== VERIFICATION COMMANDS ====================
+    function renderVerification(sol) {
+      const cmds = [
+        `# 1. Inspect interfaces & routing tables (verify live state, not just config files)`,
+        `ip addr show`,
+        useIproute2 ? `ip route show` : `route -n`,
+        `cat /proc/sys/net/ipv4/ip_forward   # Must be 1 on R1, R2, GW`,
+        ``,
+        `# 2. Verify vde_switch VLANs (on switch console)`,
+        `vlan/print`,
+        `hash/print`,
+        ``,
+        `# 3. Verify Linux Bridge (if configured)`,
+        useIproute2 ? `bridge link show` : `brctl show`,
+        useIproute2 ? `bridge fdb show br br0` : `brctl showmacs br0`,
+        ``,
+        `# 4. Verify L2 connectivity without IP / ARP resolution`,
+        `arping -i eth0 <target_ip>`,
+        `tcpdump -eni eth0 arp`,
+        `tcpdump -eni eth0 vlan <VID>   # Sniff 802.1Q tagged frames on trunk`,
+        ``,
+        `# 5. Verify L3 connectivity & Path MTU Discovery`,
+        `ping -c 3 ${sol.nodeMap['H2']?.ifaces[0]?.ip || '<H2_IP>'}`,
+        `traceroute --icmp ${sol.nodeMap['External']?.ifaces[0]?.ip || '<EXT_IP>'}`,
+        `ping -M do -s 1000 <target_ip>`,
+        ``,
+        `# 6. Verify L4 Services, NAT & Firewall (netcat)`,
+        `# On Server/H1:`,
+        `nc -nvlp 443`,
+        `# On External:`,
+        `nc -nv ${state.gwPubIp.split('/')[0]} 443`,
+        `# Inspect live nftables ruleset & packet counters on GW:`,
+        `nft list ruleset`
+      ].join('\n');
+
+      document.getElementById('verify-output').innerHTML = codeBlock('Verification & Troubleshooting Playbook', cmds);
+    }
+
+    // ==================== LEFT PANEL CUSTOMIZER UI ====================
+    function renderEditors() {
+      document.getElementById('cfg-baseCidr').value = state.baseCidr;
+      document.getElementById('cfg-reserved').value = state.reserved;
+      document.getElementById('cfg-publicPool').value = state.publicPool;
+      document.getElementById('cfg-gwPubIp').value = state.gwPubIp;
+      document.getElementById('cfg-extIp').value = state.extIp;
+      document.getElementById('cfg-notes').value = state.notes || '';
+      document.getElementById('cfg-fwIn').value = state.fwPolicy.input;
+      document.getElementById('cfg-fwFwd').value = state.fwPolicy.forward;
+      document.getElementById('cfg-fwOut').value = state.fwPolicy.output;
+
+      document.getElementById('lan-editor').innerHTML = state.lans.map((l, i) => `
+    <div class="item-card">
+      <div class="item-card-head">
+        <span>${l.id}</span>
+        <button class="small danger" onclick="state.lans.splice(${i},1);renderEditors();solveAll()">✕</button>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Name</label><input value="${l.id}" onchange="state.lans[${i}].id=this.value;solveAll()" /></div>
+        <div class="field"><label>Max Hosts</label><input type="number" value="${l.maxHosts}" onchange="state.lans[${i}].maxHosts=Number(this.value);solveAll()" /></div>
+        <div class="field"><label>VLAN ID</label><input type="number" value="${l.vlanId}" onchange="state.lans[${i}].vlanId=Number(this.value);solveAll()" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Switch(es)</label><input value="${l.switchId}" onchange="state.lans[${i}].switchId=this.value;solveAll()" /></div>
+        <div class="field"><label>Fixed NetID (opt)</label><input value="${l.fixedNet}" placeholder="auto" onchange="state.lans[${i}].fixedNet=this.value;solveAll()" /></div>
+      </div>
+      <div class="field" style="margin-bottom:0;"><label>Members (Node:first|last|last-1|last-2)</label><input value="${l.members}" onchange="state.lans[${i}].members=this.value;solveAll()" /></div>
+    </div>
+  `).join('');
+
+      document.getElementById('extralink-editor').innerHTML = state.extraLinks.map((e, i) => `
+    <div class="item-card">
+      <div class="item-card-head">
+        <span>${e.id} (${e.aNode} ↔ ${e.bNode})</span>
+        <button class="small danger" onclick="state.extraLinks.splice(${i},1);renderEditors();solveAll()">✕</button>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>CIDR</label><input value="${e.cidr}" onchange="state.extraLinks[${i}].cidr=this.value;solveAll()" /></div>
+        <div class="field"><label>Switch</label><input value="${e.switchId}" onchange="state.extraLinks[${i}].switchId=this.value;solveAll()" /></div>
+        <div class="field"><label>VLAN</label><input type="number" value="${e.vlanId}" onchange="state.extraLinks[${i}].vlanId=Number(this.value);solveAll()" /></div>
+      </div>
+    </div>
+  `).join('') || `<div class="subtitle">No extra private links.</div>`;
+
+      document.getElementById('nat-editor').innerHTML = state.natRules.map((r, i) => `
+    <div class="item-card">
+      <div class="item-card-head">
+        <span>${r.type.toUpperCase()} (${r.src} → ${r.dst})</span>
+        <button class="small danger" onclick="state.natRules.splice(${i},1);renderEditors();solveAll()">✕</button>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Type</label>
+          <select onchange="state.natRules[${i}].type=this.value;solveAll()">
+            <option value="snat" ${r.type === 'snat' ? 'selected' : ''}>SNAT</option>
+            <option value="dnat" ${r.type === 'dnat' ? 'selected' : ''}>DNAT</option>
+          </select>
+        </div>
+        <div class="field"><label>Src</label><input value="${r.src}" onchange="state.natRules[${i}].src=this.value;solveAll()" /></div>
+        <div class="field"><label>Dst</label><input value="${r.dst}" onchange="state.natRules[${i}].dst=this.value;solveAll()" /></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Proto</label><input value="${r.proto}" onchange="state.natRules[${i}].proto=this.value;solveAll()" /></div>
+        <div class="field"><label>Port</label><input value="${r.dport}" placeholder="any" onchange="state.natRules[${i}].dport=this.value;solveAll()" /></div>
+        <div class="field"><label>To IP[:Port]</label><input value="${r.toTarget}" onchange="state.natRules[${i}].toTarget=this.value;solveAll()" /></div>
+      </div>
+    </div>
+  `).join('');
+
+      document.getElementById('fw-editor').innerHTML = state.fwRules.map((r, i) => `
+    <div class="item-card">
+      <div class="item-card-head">
+        <span>${r.chain.toUpperCase()}: ${r.action.toUpperCase()}</span>
+        <button class="small danger" onclick="state.fwRules.splice(${i},1);renderEditors();solveAll()">✕</button>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Chain</label>
+          <select onchange="state.fwRules[${i}].chain=this.value;solveAll()">
+            <option value="input" ${r.chain === 'input' ? 'selected' : ''}>input</option>
+            <option value="forward" ${r.chain === 'forward' ? 'selected' : ''}>forward</option>
+            <option value="output" ${r.chain === 'output' ? 'selected' : ''}>output</option>
+          </select>
+        </div>
+        <div class="field"><label>Src</label><input value="${r.src}" onchange="state.fwRules[${i}].src=this.value;solveAll()" /></div>
+        <div class="field"><label>Dst</label><input value="${r.dst}" onchange="state.fwRules[${i}].dst=this.value;solveAll()" /></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Proto</label><input value="${r.proto}" onchange="state.fwRules[${i}].proto=this.value;solveAll()" /></div>
+        <div class="field"><label>Port/ICMP</label><input value="${r.dport || r.icmpType || ''}" onchange="state.fwRules[${i}].dport=this.value;solveAll()" /></div>
+        <div class="field"><label>Action</label>
+          <select onchange="state.fwRules[${i}].action=this.value;solveAll()">
+            <option value="accept" ${r.action === 'accept' ? 'selected' : ''}>accept</option>
+            <option value="drop" ${r.action === 'drop' ? 'selected' : ''}>drop</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  `).join('');
+    }
+
+    function syncGlobal() {
+      state.baseCidr = document.getElementById('cfg-baseCidr').value.trim();
+      state.reserved = document.getElementById('cfg-reserved').value.trim();
+      state.publicPool = document.getElementById('cfg-publicPool').value.trim();
+      state.gwPubIp = document.getElementById('cfg-gwPubIp').value.trim();
+      state.extIp = document.getElementById('cfg-extIp').value.trim();
+      state.notes = document.getElementById('cfg-notes').value;
+      state.fwPolicy.input = document.getElementById('cfg-fwIn').value;
+      state.fwPolicy.forward = document.getElementById('cfg-fwFwd').value;
+      state.fwPolicy.output = document.getElementById('cfg-fwOut').value;
+      solveAll();
+    }
+
+    function addLan() {
+      const n = state.lans.length + 1;
+      state.lans.push({ id: `LAN${n}`, maxHosts: 10, fixedNet: "", switchId: "sw1", vlanId: n * 10, members: `H${n}:first, R1:last` });
+      renderEditors(); solveAll();
+    }
+    function addExtraLink() {
+      state.extraLinks.push({ id: `PRIV${state.extraLinks.length + 1}`, cidr: "10.10.99.0/24", switchId: "sw1", vlanId: 90, aNode: "M1", aPos: "first", bNode: "GW", bIface: "eth0", bPos: "last", note: "Custom link" });
+      renderEditors(); solveAll();
+    }
+    function addNatRule() {
+      state.natRules.push({ type: "snat", src: "LAN1", dst: "internet", proto: "any", dport: "", toTarget: state.gwPubIp.split('/')[0], comment: "Custom NAT" });
+      renderEditors(); solveAll();
+    }
+    function addFwRule() {
+      state.fwRules.push({ chain: "forward", src: "LAN1", dst: "internet", proto: "tcp", dport: "80", state: "new,established", action: "accept", comment: "Custom FW rule" });
+      renderEditors(); solveAll();
+    }
+
+    function loadPreset(key) {
+      if (!PRESETS[key]) return;
+      currentPresetKey = key;
+      state = structuredClone(PRESETS[key]);
+      activeNodeTab = "ALL";
+      localStorage.setItem(STORAGE_KEYS.preset, key);
+      document.getElementById('exercise-select').value = key;
+      renderPart0();
+      renderEditors();
+      solveAll();
+    }
+
+    function changeExercise(offset) {
+      const keys = ['ex1', 'ex2', 'ex3', 'ex4', 'ex5'];
+      const index = keys.indexOf(currentPresetKey);
+      loadPreset(keys[(index + offset + keys.length) % keys.length]);
+    }
+
+    function switchTab(id, btn) {
+      const targetBtn = btn || document.querySelector(`.tab-btn[data-tab="${id}"]`);
+      if (targetBtn && targetBtn.disabled) return;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById(id);
+      if (panel) panel.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
+      updateSidebarView(id);
+      localStorage.setItem(STORAGE_KEYS.tab, id);
+    }
+
+    function codeBlock(title, code, routeTooltips = null) {
+      const id = 'cb_' + Math.random().toString(36).slice(2, 9);
+      const copyIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+      return `
+    <div class="code-wrap">
+      <div class="code-head">
+        <span>${title}</span>
+        <div class="code-actions">
+          <button class="small code-copy-btn" title="Copy code" aria-label="Copy code" onclick="copyCode('${id}', this)">${copyIcon}</button>
+          <button class="small code-copy-btn" title="Copy code without # comments" onclick="copyCode('${id}', this, true)">${copyIcon}<span>w/o comments</span></button>
+        </div>
+      </div>
+      <pre id="${id}">${highlightCode(code, routeTooltips)}</pre>
+    </div>
+  `;
+    }
+
+    function highlightCode(code, routeTooltips = null) {
+      const commands = new Set([
+        'apt', 'bridge', 'cat', 'ip', 'iptables', 'nc', 'nft', 'ping', 'route',
+        'tcpdump', 'traceroute', 'vde_switch', 'vlan/addport', 'vlan/create',
+        'vlan/print', 'port/setvlan'
+      ]);
+      const keywords = new Set([
+        'accept', 'address', 'auto', 'chain', 'ct', 'default', 'dev', 'dnat',
+        'drop', 'dport', 'dst', 'eth0', 'forward', 'gateway', 'hook', 'icmp',
+        'iface', 'iifname', 'inet', 'input', 'ip', 'lo', 'masquerade', 'netmask',
+        'oifname', 'output', 'policy', 'post-down', 'post-up', 'pre-down',
+        'pre-up', 'priority', 'saddr', 'sport', 'static', 'state', 'table',
+        'tcp', 'type', 'udp', 'via'
+      ]);
+      const commandPattern = /^(?:apt|bridge|cat|ip|iptables|nc|nft|ping|route|tcpdump|traceroute|vde_switch|vlan\/(?:addport|create|print)|port\/setvlan)$/i;
+
+      return code.split('\n').map(line => {
+        let firstWord = true;
+        const highlightedLine = line.replace(/#.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|--?[A-Za-z][\w-]*|\b(?:\d{1,3}\.){3}\d{1,3}(?:\/\d{1,2})?\b|\b\d+(?:\/\d{1,2})?\b|[A-Za-z_][A-Za-z0-9_./:-]*|[\s\S]/g, token => {
+          let className = '';
+          if (token[0] === '#') className = 'syntax-comment';
+          else if (token[0] === '"' || token[0] === "'") className = 'syntax-string';
+          else if (token[0] === '-') className = 'syntax-option';
+          else if (/^(?:\d{1,3}\.){3}\d{1,3}(?:\/\d{1,2})?$/.test(token) || /^\d+(?:\/\d{1,2})?$/.test(token)) className = 'syntax-number';
+          else {
+            const lower = token.toLowerCase();
+            if (firstWord && commandPattern.test(token) && commands.has(lower)) className = 'syntax-command';
+            else if (keywords.has(lower)) className = 'syntax-keyword';
+            firstWord = false;
+          }
+          const escaped = escapeHtml(token);
+          return className ? `<span class="${className}">${escaped}</span>` : escaped;
+        });
+        const tooltip = routeTooltips && routeTooltips.get(line.trim());
+        if (!tooltip) return highlightedLine;
+        const description = typeof tooltip === 'string' ? tooltip : tooltip.description;
+        const note = typeof tooltip === 'string' ? '' : tooltip.note;
+        const accessibleTooltip = note ? `${description} ${note}` : description;
+        return `<span class="route-rule" tabindex="0" aria-label="${escapeHtmlAttribute(accessibleTooltip)}" data-route-tooltip="${escapeHtmlAttribute(description)}"${note ? ` data-route-tooltip-note="${escapeHtmlAttribute(note)}"` : ''}>${highlightedLine}</span>`;
+      }).join('\n');
+    }
+
+    function describeRoute(route, nd, sol) {
+      const targetLan = route.type === 'net'
+        ? Object.entries(sol.allSubnets).find(([, subnet]) =>
+          `${subnet.netIp}/${subnet.cidr}` === route.target)
+        : null;
+      const nextHop = route.gw
+        ? Object.values(sol.nodeMap).find(node =>
+          (node.role === 'router' || node.role === 'gateway' || node.role === 'external') &&
+          node.ifaces.some(inf => inf.ip === route.gw))
+        : null;
+      const nextHopLabel = nextHop ? `${nextHop.name} (${route.gw})` : `router at ${route.gw}`;
+      const iface = route.dev ? nd.ifaces.find(inf => inf.name === route.dev) : null;
+      const via = route.dev
+        ? ` over ${route.dev.includes('.') || (iface && iface.isTrunk) ? 'VLAN sub-interface' : 'interface'} ${route.dev}`
+        : '';
+
+      if (!route.gw) {
+        const destination = route.type === 'host' ? `host ${route.target}` : `subnet ${route.target}`;
+        return `Adds a directly connected route to ${destination}${via}.`;
+      }
+      if (route.type === 'default') {
+        return `Uses ${nextHopLabel} as the default gateway for traffic without a more specific route${via}.`;
+      }
+      const destination = route.type === 'host'
+        ? `host ${route.target}`
+        : targetLan
+          ? `${targetLan[0]} (subnet ${route.target})`
+          : `subnet ${route.target}`;
+      return `Forwards traffic destined for ${destination} to next-hop ${nextHopLabel}${via}.`;
+    }
+
+    function escapeHtmlAttribute(s) {
+      return escapeHtml(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function getRouteTooltip() {
+      let tooltip = document.getElementById('route-tooltip');
+      if (!tooltip) {
+        tooltip = document.createElement('div');
+        tooltip.id = 'route-tooltip';
+        tooltip.className = 'route-tooltip';
+        tooltip.setAttribute('role', 'tooltip');
+        tooltip.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(tooltip);
+      }
+      return tooltip;
+    }
+
+    function showRouteTooltip(rule) {
+      const tooltip = getRouteTooltip();
+      tooltip.textContent = '';
+      tooltip.appendChild(document.createTextNode(rule.dataset.routeTooltip));
+      if (rule.dataset.routeTooltipNote) {
+        const note = document.createElement('span');
+        note.className = 'route-tooltip-note';
+        note.textContent = rule.dataset.routeTooltipNote;
+        tooltip.appendChild(note);
+      }
+      tooltip.classList.add('visible');
+      tooltip.setAttribute('aria-hidden', 'false');
+
+      const ruleRect = rule.getBoundingClientRect();
+      const tooltipRect = tooltip.getBoundingClientRect();
+      const left = Math.max(8, Math.min(
+        ruleRect.left + (ruleRect.width - tooltipRect.width) / 2,
+        window.innerWidth - tooltipRect.width - 8
+      ));
+      const above = ruleRect.top - tooltipRect.height - 8;
+      const maxTop = Math.max(8, window.innerHeight - tooltipRect.height - 8);
+      const top = above >= 8 ? above : Math.min(maxTop, ruleRect.bottom + 8);
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function hideRouteTooltip() {
+      const tooltip = document.getElementById('route-tooltip');
+      if (!tooltip) return;
+      tooltip.classList.remove('visible');
+      tooltip.setAttribute('aria-hidden', 'true');
+    }
+
+    document.addEventListener('pointerover', event => {
+      const rule = event.target instanceof Element ? event.target.closest('.route-rule') : null;
+      if (rule) showRouteTooltip(rule);
+    });
+    document.addEventListener('pointerout', event => {
+      const rule = event.target instanceof Element ? event.target.closest('.route-rule') : null;
+      if (rule && !rule.contains(event.relatedTarget)) hideRouteTooltip();
+    });
+    document.addEventListener('focusin', event => {
+      const rule = event.target instanceof Element ? event.target.closest('.route-rule') : null;
+      if (rule) showRouteTooltip(rule);
+    });
+    document.addEventListener('focusout', event => {
+      const rule = event.target instanceof Element ? event.target.closest('.route-rule') : null;
+      if (rule) hideRouteTooltip();
+    });
+    document.addEventListener('scroll', hideRouteTooltip, true);
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function copyCode(id, btn, withoutComments = false) {
+      const raw = document.getElementById(id).innerText;
+      const txt = withoutComments ? stripCodeComments(raw) : raw;
+      navigator.clipboard.writeText(txt);
+      if (btn.dataset.copyTimer) clearTimeout(Number(btn.dataset.copyTimer));
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+      const checkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+      btn.innerHTML = withoutComments ? `${checkIcon}<span>Copied</span>` : checkIcon;
+      btn.dataset.copyTimer = String(setTimeout(() => {
+        btn.innerHTML = btn.dataset.origHtml;
+        delete btn.dataset.copyTimer;
+      }, 1200));
+    }
+
+    function stripCodeComments(code) {
+      const uncommented = code.split('\n').map(line => {
+        let quote = '';
+        let escaped = false;
+        for (let index = 0; index < line.length; index++) {
+          const character = line[index];
+          if (escaped) {
+            escaped = false;
+            continue;
+          }
+          if (character === '\\') {
+            escaped = true;
+            continue;
+          }
+          if (quote) {
+            if (character === quote) quote = '';
+            continue;
+          }
+          if (character === '"' || character === "'") {
+            quote = character;
+            continue;
+          }
+          if (character === '#') return line.slice(0, index).trimEnd();
+        }
+        return line.trimEnd();
+      }).join('\n');
+      return uncommented.replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function exportAllTxt() {
+      if (!lastSolution) return;
+      let out = `============================================================\n`;
+      out += `NETWORK EXERCISE SOLUTION: ${state.name || state.baseCidr}\n`;
+      out += `============================================================\n\n`;
+      out += `--- PART 1: VLSM SUBNETTING ---\n`;
+      for (const a of lastSolution.vlsm.allocated) {
+        out += `${a.id}: ${IPUtils.intToIp(a.net)}/${a.cidr} (${IPUtils.cidrToMaskStr(a.cidr)}) | Hosts: ${IPUtils.intToIp((a.net + 1) >>> 0)} - ${IPUtils.intToIp((a.bcast - 1) >>> 0)} | Bcast: ${IPUtils.intToIp(a.bcast)}\n`;
+      }
+      out += `\n--- UNALLOCATED / RESERVED ---\n`;
+      for (const r of lastSolution.vlsm.reservedList) out += `RESERVED: ${IPUtils.intToIp(r.net)}/${r.cidr}\n`;
+      for (const u of lastSolution.vlsm.unallocated) out += `UNALLOCATED: ${IPUtils.intToIp(u.net)}/${u.cidr}\n`;
+
+      out += `\n--- PART 2, 3 & 4: GENERATED CONFIGS ---\n`;
+      document.querySelectorAll('#node-config-output pre, #nft-output pre, #verify-output pre').forEach(pre => {
+        out += `\n` + pre.innerText + `\n`;
+      });
+
+      const blob = new Blob([out], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `netlab-solution.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== INIT ====================
+    applyTheme();
+    updateIproute2Btn();
+    updateCidrNotationBtn();
+    updateLoopbackBtn();
+    updateSidebarToggle();
+
+    document.getElementById('exercise-select').value = currentPresetKey;
+    renderPart0();
+    renderEditors();
+    solveAll();
+
+    const savedTab = localStorage.getItem(STORAGE_KEYS.tab);
+    const validTabs = ['tab-part0', 'tab-vlsm', 'tab-topo', 'tab-nodes', 'tab-nft', 'tab-verify'];
+    const savedTabIsAvailable = savedTab !== 'tab-part0' || !document.getElementById('part0-tab-btn').disabled;
+    switchTab(validTabs.includes(savedTab) && savedTabIsAvailable ? savedTab : 'tab-part0');
+  </script>
+</body>
+
+</html>
