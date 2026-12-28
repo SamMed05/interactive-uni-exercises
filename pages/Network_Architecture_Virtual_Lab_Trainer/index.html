@@ -1523,10 +1523,12 @@
 
         <div class="card">
           <!-- <h2>ASCII Binary Split Tree <span class="subtitle">VLSM subdivision from supernet root</span></h2> -->
+          <p class="subtitle" style="margin:0 0 10px;">Tip: try sketching this compact tree by hand first, then toggle the view or compare with your work.</p>
           <div class="code-wrap" style="margin-bottom:0;">
             <div class="code-head">
               <span>VLSM Allocation Tree</span>
               <div class="code-actions">
+                <button class="small active" id="btn-tree-compact" onclick="toggleVlsmTreeCompact()" title="Switch between compact hand-writable tree and detailed tree">Compact: ON</button>
                 <button class="small code-copy-btn" title="Copy tree" aria-label="Copy tree" onclick="copyCode('vlsm-ascii-tree', this)">Copy</button>
               </div>
             </div>
@@ -2963,8 +2965,26 @@
     const COLORS = ["#38bdf8", "#10b981", "#a78bfa", "#f59e0b", "#ec4899", "#06b6d4"];
     const RESERVED_COLOR = "#ef4444";
 
+    let vlsmTreeCompact = true;
+
+    function toggleVlsmTreeCompact() {
+      vlsmTreeCompact = !vlsmTreeCompact;
+      const btn = document.getElementById('btn-tree-compact');
+      if (btn) {
+        btn.textContent = `Compact: ${vlsmTreeCompact ? 'ON' : 'OFF'}`;
+        btn.classList.toggle('active', vlsmTreeCompact);
+      }
+      if (lastSolution) renderVLSM(lastSolution);
+    }
+
     function buildAsciiTree(sol) {
       const { base, allocated, reservedList, unallocated } = sol.vlsm;
+      const sameThirdOctet = base.cidr >= 24;
+      const shortIp = (ipInt) => {
+        const p = IPUtils.intToIp(ipInt).split('.');
+        return sameThirdOctet ? `.${p[3]}` : `${p[2]}.${p[3]}`;
+      };
+
       const leaves = [
         ...allocated.map(a => {
           const members = (sol.lanMembers[a.id] || []).map(m => `${m.node}=${m.ip}`).join(', ');
@@ -2972,6 +2992,7 @@
             start: a.net,
             end: a.bcast,
             prefix: a.cidr,
+            compactLabel: `[${a.id}]`,
             label: `[ALLOCATED: ${a.id} | up to ${a.maxHosts} hosts${members ? ' | ' + members : ''}]`
           };
         }),
@@ -2979,12 +3000,14 @@
           start: r.net,
           end: r.bcast,
           prefix: r.cidr,
+          compactLabel: `[RESERVED]`,
           label: `[RESERVED]`
         })),
         ...unallocated.map(u => ({
           start: u.net,
           end: u.bcast,
           prefix: u.cidr,
+          compactLabel: `[FREE]`,
           label: `[UNALLOCATED (${u.size} IPs)]`
         }))
       ];
@@ -2993,23 +3016,49 @@
         const size = IPUtils.blockSize(prefix);
         const netEnd = (netStart + size - 1) >>> 0;
         const exactLeaf = leaves.find(l => l.start === netStart && l.prefix === prefix);
+
+        if (vlsmTreeCompact) {
+          const cidr = branchBit === null
+            ? `${IPUtils.intToIp(netStart)}/${prefix}`
+            : `${shortIp(netStart)}/${prefix}`;
+          const range = `(${shortIp(netStart)} - ${shortIp(netEnd)})`;
+          const text = `${cidr} ${range}`;
+
+          if (exactLeaf || prefix >= 30) {
+            return { text, tag: exactLeaf ? exactLeaf.compactLabel : '', children: [] };
+          }
+          const hasSubActivity = leaves.some(l => l.start >= netStart && l.end <= netEnd && l.prefix > prefix);
+          if (!hasSubActivity) {
+            return { text, tag: `[FREE]`, children: [] };
+          }
+          const nextPrefix = prefix + 1;
+          const half = IPUtils.blockSize(nextPrefix);
+          return {
+            text,
+            tag: '',
+            children: [
+              buildNode(netStart, nextPrefix, '0'),
+              buildNode((netStart + half) >>> 0, nextPrefix, '1')
+            ]
+          };
+        }
+
         const bitTag = branchBit !== null ? ` (bit ${prefix}=${branchBit})` : ' (ROOT)';
         const cidr = `${IPUtils.intToIp(netStart)}/${prefix}`;
 
         if (exactLeaf || prefix >= 30) {
           const tag = exactLeaf ? ` ${exactLeaf.label}` : '';
-          return { text: `${cidr}${bitTag}${tag}`, children: [] };
+          return { text: `${cidr}${bitTag}${tag}`, tag: '', children: [] };
         }
-
         const hasSubActivity = leaves.some(l => l.start >= netStart && l.end <= netEnd && l.prefix > prefix);
         if (!hasSubActivity) {
-          return { text: `${cidr}${bitTag} [UNALLOCATED (${size} IPs)]`, children: [] };
+          return { text: `${cidr}${bitTag} [UNALLOCATED (${size} IPs)]`, tag: '', children: [] };
         }
-
         const nextPrefix = prefix + 1;
         const half = IPUtils.blockSize(nextPrefix);
         return {
           text: `${cidr}${bitTag}  --> split into /${nextPrefix}`,
+          tag: '',
           children: [
             buildNode(netStart, nextPrefix, '0'),
             buildNode((netStart + half) >>> 0, nextPrefix, '1')
@@ -3018,22 +3067,22 @@
       }
 
       const rootNode = buildNode(base.net, base.cidr, null);
-      const lines = [];
+      const rows = [];
 
-      function renderLines(node, prefixStr, isLast, isRoot) {
-        if (isRoot) {
-          lines.push(node.text);
-        } else {
-          lines.push(prefixStr + (isLast ? '└── ' : '├── ') + node.text);
-        }
-        const childPrefix = isRoot ? '' : prefixStr + (isLast ? '    ' : '│   ');
+      function collectRows(node, prefixStr, isLast, isRoot) {
+        const line = isRoot ? node.text : prefixStr + (isLast ? (vlsmTreeCompact ? '`-- ' : '└── ') : (vlsmTreeCompact ? '|-- ' : '├── ')) + node.text;
+        rows.push({ line, tag: node.tag });
+        const childPrefix = isRoot ? '' : prefixStr + (isLast ? '    ' : (vlsmTreeCompact ? '|   ' : '│   '));
         node.children.forEach((child, i) => {
-          renderLines(child, childPrefix, i === node.children.length - 1, false);
+          collectRows(child, childPrefix, i === node.children.length - 1, false);
         });
       }
 
-      renderLines(rootNode, '', true, true);
-      return lines.join('\n');
+      collectRows(rootNode, '', true, true);
+      if (!vlsmTreeCompact) return rows.map(r => r.line).join('\n');
+
+      const maxLen = Math.max(...rows.map(r => r.line.length));
+      return rows.map(r => r.tag ? `${r.line.padEnd(maxLen + 3)}${r.tag}` : r.line).join('\n');
     }
 
     function renderVLSM(sol) {
@@ -3118,9 +3167,13 @@
         .replace(/(\[ALLOCATED:\s*([^|\s\]]+)[^\]]*\])/g, (_, full, lanId) =>
           `<span style="color:${lanColors[lanId] || 'var(--green)'};font-weight:700;">${full}</span>`
         )
-        .replace(/(\[RESERVED\])/g, `<span style="color:${RESERVED_COLOR};font-weight:700;">$1</span>`)
-        .replace(/(\[UNALLOCATED[^\]]*\])/g, '<span style="color:var(--text-muted);">$1</span>')
-        .replace(/(--&gt; split into \/\d+)/g, '<span style="color:var(--text-muted);">$1</span>');
+        .replace(/(\[([^\]]+)\])/g, (full, _, inner) => {
+          if (lanColors[inner]) return `<span style="color:${lanColors[inner]};font-weight:700;">${full}</span>`;
+          if (inner === 'RESERVED') return `<span style="color:${RESERVED_COLOR};font-weight:700;">${full}</span>`;
+          if (inner === 'FREE' || inner.startsWith('UNALLOCATED')) return `<span style="color:var(--text-muted);">${full}</span>`;
+          return full;
+        })
+        .replace(/(--&gt; split into \/\d+)/g, '<span style="color:var(--accent);">$1</span>');
       document.getElementById('vlsm-ascii-tree').innerHTML = coloredTree;
     }
 
