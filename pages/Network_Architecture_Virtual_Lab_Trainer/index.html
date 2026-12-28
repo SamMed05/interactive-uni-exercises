@@ -1522,7 +1522,20 @@
         </div>
 
         <div class="card">
-          <h2>Worksheet Table 1 — Allocated Subnets (Minimal Subnet / Maximal Netmask)</h2>
+          <!-- <h2>ASCII Binary Split Tree <span class="subtitle">VLSM subdivision from supernet root</span></h2> -->
+          <div class="code-wrap" style="margin-bottom:0;">
+            <div class="code-head">
+              <span>VLSM Allocation Tree</span>
+              <div class="code-actions">
+                <button class="small code-copy-btn" title="Copy tree" aria-label="Copy tree" onclick="copyCode('vlsm-ascii-tree', this)">Copy</button>
+              </div>
+            </div>
+            <pre id="vlsm-ascii-tree"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Allocated Subnets (Minimal Subnet / Maximal Netmask)</h2>
           <div style="overflow-x:auto;">
             <table>
               <thead>
@@ -1542,7 +1555,7 @@
         </div>
 
         <div class="card">
-          <h2>Worksheet Table 2 — Unallocated &amp; Reserved Address Spaces</h2>
+          <h2>Unallocated &amp; Reserved Address Spaces</h2>
           <div style="overflow-x:auto;">
             <table>
               <thead>
@@ -2950,6 +2963,79 @@
     const COLORS = ["#38bdf8", "#10b981", "#a78bfa", "#f59e0b", "#ec4899", "#06b6d4"];
     const RESERVED_COLOR = "#ef4444";
 
+    function buildAsciiTree(sol) {
+      const { base, allocated, reservedList, unallocated } = sol.vlsm;
+      const leaves = [
+        ...allocated.map(a => {
+          const members = (sol.lanMembers[a.id] || []).map(m => `${m.node}=${m.ip}`).join(', ');
+          return {
+            start: a.net,
+            end: a.bcast,
+            prefix: a.cidr,
+            label: `[ALLOCATED: ${a.id} | up to ${a.maxHosts} hosts${members ? ' | ' + members : ''}]`
+          };
+        }),
+        ...reservedList.map(r => ({
+          start: r.net,
+          end: r.bcast,
+          prefix: r.cidr,
+          label: `[RESERVED]`
+        })),
+        ...unallocated.map(u => ({
+          start: u.net,
+          end: u.bcast,
+          prefix: u.cidr,
+          label: `[UNALLOCATED (${u.size} IPs)]`
+        }))
+      ];
+
+      function buildNode(netStart, prefix, branchBit) {
+        const size = IPUtils.blockSize(prefix);
+        const netEnd = (netStart + size - 1) >>> 0;
+        const exactLeaf = leaves.find(l => l.start === netStart && l.prefix === prefix);
+        const bitTag = branchBit !== null ? ` (bit ${prefix}=${branchBit})` : ' (ROOT)';
+        const cidr = `${IPUtils.intToIp(netStart)}/${prefix}`;
+
+        if (exactLeaf || prefix >= 30) {
+          const tag = exactLeaf ? ` ${exactLeaf.label}` : '';
+          return { text: `${cidr}${bitTag}${tag}`, children: [] };
+        }
+
+        const hasSubActivity = leaves.some(l => l.start >= netStart && l.end <= netEnd && l.prefix > prefix);
+        if (!hasSubActivity) {
+          return { text: `${cidr}${bitTag} [UNALLOCATED (${size} IPs)]`, children: [] };
+        }
+
+        const nextPrefix = prefix + 1;
+        const half = IPUtils.blockSize(nextPrefix);
+        return {
+          text: `${cidr}${bitTag}  --> split into /${nextPrefix}`,
+          children: [
+            buildNode(netStart, nextPrefix, '0'),
+            buildNode((netStart + half) >>> 0, nextPrefix, '1')
+          ]
+        };
+      }
+
+      const rootNode = buildNode(base.net, base.cidr, null);
+      const lines = [];
+
+      function renderLines(node, prefixStr, isLast, isRoot) {
+        if (isRoot) {
+          lines.push(node.text);
+        } else {
+          lines.push(prefixStr + (isLast ? '└── ' : '├── ') + node.text);
+        }
+        const childPrefix = isRoot ? '' : prefixStr + (isLast ? '    ' : '│   ');
+        node.children.forEach((child, i) => {
+          renderLines(child, childPrefix, i === node.children.length - 1, false);
+        });
+      }
+
+      renderLines(rootNode, '', true, true);
+      return lines.join('\n');
+    }
+
     function renderVLSM(sol) {
       const { base, allocated, reservedList, unallocated, errors } = sol.vlsm;
       const alertsEl = document.getElementById('vlsm-alerts');
@@ -3025,6 +3111,17 @@
     </tr>`)
       ];
       document.getElementById('unalloc-table-body').innerHTML = rows.join('') || `<tr><td colspan="6" class="subtitle">100% of address space allocated.</td></tr>`;
+      const lanColors = Object.fromEntries(
+        allocated.map((a, idx) => [a.id, COLORS[idx % COLORS.length]])
+      );
+      const coloredTree = escapeHtml(buildAsciiTree(sol))
+        .replace(/(\[ALLOCATED:\s*([^|\s\]]+)[^\]]*\])/g, (_, full, lanId) =>
+          `<span style="color:${lanColors[lanId] || 'var(--green)'};font-weight:700;">${full}</span>`
+        )
+        .replace(/(\[RESERVED\])/g, `<span style="color:${RESERVED_COLOR};font-weight:700;">$1</span>`)
+        .replace(/(\[UNALLOCATED[^\]]*\])/g, '<span style="color:var(--text-muted);">$1</span>')
+        .replace(/(--&gt; split into \/\d+)/g, '<span style="color:var(--text-muted);">$1</span>');
+      document.getElementById('vlsm-ascii-tree').innerHTML = coloredTree;
     }
 
     // ==================== TOPOLOGY SVG RENDERER ====================
