@@ -5233,9 +5233,9 @@
 
     function exportAllTxt() {
       if (!lastSolution) return;
-      let out = `============================================================\n`;
+      let out = `===============================================================\n`;
       out += `NETWORK EXERCISE SOLUTION: ${state.name || state.baseCidr}\n`;
-      out += `============================================================\n\n`;
+      out += `===============================================================\n\n`;
       out += `--- PART 1: VLSM SUBNETTING ---\n`;
       for (const a of lastSolution.vlsm.allocated) {
         out += `${a.id}: ${IPUtils.intToIp(a.net)}/${a.cidr} (${IPUtils.cidrToMaskStr(a.cidr)}) | Hosts: ${IPUtils.intToIp((a.net + 1) >>> 0)} - ${IPUtils.intToIp((a.bcast - 1) >>> 0)} | Bcast: ${IPUtils.intToIp(a.bcast)}\n`;
@@ -5244,16 +5244,22 @@
       for (const r of lastSolution.vlsm.reservedList) out += `RESERVED: ${IPUtils.intToIp(r.net)}/${r.cidr}\n`;
       for (const u of lastSolution.vlsm.unallocated) out += `UNALLOCATED: ${IPUtils.intToIp(u.net)}/${u.cidr}\n`;
 
-      out += `\n--- PART 2, 3 & 4: GENERATED CONFIGS ---\n`;
+      out += `\n--- PART 2, 3 & 4: CONFIGURATIONS ---\n`;
       document.querySelectorAll('#node-config-output pre, #nft-output pre, #verify-output pre').forEach(pre => {
-        out += `\n` + pre.innerText + `\n`;
+        if (pre.classList.contains('ip-route-output')) return;
+        const codeHead = pre.closest('.code-wrap')?.querySelector('.code-head > span');
+        const title = codeHead ? codeHead.innerText.trim() : '';
+        if (title.startsWith('Quick CLI Commands')) return; // skip quick commands
+        if (title) out += `\n====== ${title} ======\n`;
+        out += pre.innerText.trimEnd() + `\n`;
       });
 
       const blob = new Blob([out], { type: 'text/plain' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `netlab-solution.txt`;
+      const exNum = currentPresetKey.replace(/^ex/i, '');
+      a.download = `netlab-configs-ex${exNum}.txt`;
       a.click();
       URL.revokeObjectURL(url);
     }
