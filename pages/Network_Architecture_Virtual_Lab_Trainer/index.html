@@ -1637,7 +1637,7 @@
       <!-- TAB 4: NAT & FIREWALL -->
       <div id="tab-nft" class="tab-panel">
         <div class="card">
-          <h2><span>Complete <span class="mono">/etc/nftables.conf</span> &amp; Rule Priority Explanation</span></h2>
+          <h2><span><span class="mono">/etc/nftables.conf</span> configuration</span></h2>
           <div id="nft-alerts"></div>
           <div id="nft-output"></div>
         </div>
@@ -3092,7 +3092,7 @@
       const resIps = reservedList.reduce((s, a) => s + a.size, 0);
       const freeIps = unallocated.reduce((s, a) => s + a.size, 0);
       if (!errors.length) {
-        htmlAlerts += `<div class="alert alert-ok">✓ Zero overlaps! Optimal Best-Fit Buddy VLSM allocation completed with <strong>${unallocated.length}</strong> unallocated CIDR block(s) — minimal fragmentation achieved.</div>`;
+        htmlAlerts += `<div class="alert alert-ok">✓ Zero overlaps! Optimal Best-Fit VLSM allocation completed with <strong>${unallocated.length}</strong> unallocated CIDR block(s) — minimal fragmentation achieved.</div>`;
       }
       alertsEl.innerHTML = htmlAlerts;
 
@@ -4327,7 +4327,6 @@
 
         const vlanTooltips = new Map();
         const helpCmd = `help   # Get commands reference (skip this line in persistent config file)`;
-        vlanTooltips.set(helpCmd, 'Prints all available vde_switch console commands. Omit this line if saving commands to a startup script.');
 
         const cmds = [`# vde_switch console commands for ${sw.id}`, helpCmd];
         const vlanSet = new Set();
@@ -4485,9 +4484,11 @@
 
     function renderNftables(sol) {
       const pubIf = state.gwPubIface || 'eth2';
+      const natRouters = [...new Set(state.natRules.map(r => getNatRouterName(r)))];
+      const nftTarget = natRouters.length ? natRouters.join(', ') : 'GW';
       const lines = [
         `#!/usr/sbin/nft -f`,
-        `# Complete nftables configuration for GW (validate with: nft -f /etc/nftables.conf -c)`,
+        `# Complete nftables configuration for ${nftTarget} (syntax check only: nft -c -f /etc/nftables.conf; apply with: nft -f /etc/nftables.conf)`,
         `flush ruleset`,
         ``,
         `table ip nat {`,
@@ -4569,17 +4570,7 @@
       }
       lines.push(`}`);
 
-      document.getElementById('nft-alerts').innerHTML = `
-    <div class="alert alert-warn">
-      <strong>Key Rules Applied Automatically:</strong>
-      <ul style="margin:4px 0 0 18px;padding:0;">
-        <li><strong>Specificity Ordering:</strong> More specific NAT rules (e.g., port-mapped DNAT or single-host <code>Server</code>/<code>H2</code> SNAT) are automatically placed <em>above</em> broader subnet rules.</li>
-        <li><strong>Post-DNAT Filtering:</strong> In <code>chain forward</code>, packets already passed <code>prerouting</code> DNAT, so <code>ip daddr</code> matches the <em>internal</em> destination IP (e.g., <code>Server</code>).</li>
-        <li><strong>Dry-run syntax check:</strong> Always validate with <code>nft -f /etc/nftables.conf -c</code> before applying with <code>nft -f /etc/nftables.conf</code>.</li>
-      </ul>
-    </div>
-  `;
-      document.getElementById('nft-output').innerHTML = codeBlock('/etc/nftables.conf (apply on GW, or R1 for Ex. 3)', lines.join('\n'));
+      document.getElementById('nft-output').innerHTML = codeBlock(`/etc/nftables.conf (apply on ${nftTarget})`, lines.join('\n'));
     }
 
     // ==================== LIVE PACKET TRACER ====================
