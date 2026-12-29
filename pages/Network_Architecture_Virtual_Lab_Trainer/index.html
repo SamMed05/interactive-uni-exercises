@@ -1592,7 +1592,6 @@
           <div class="svg-stage">
             <svg id="topo-svg" viewBox="0 0 980 500" width="100%"></svg>
           </div>
-          <div id="cable-guide" style="margin-top:12px;"></div>
         </div>
 
         <div class="card">
@@ -3189,7 +3188,6 @@
       const svg = document.getElementById('topo-svg');
       const nodes = Object.keys(sol.nodeMap);
       const sws = state.switches;
-      const isLogicalView = activeTopoView === 'logical';
 
       const pos = {};
       const extX = 830, extY = 95;
@@ -3223,29 +3221,28 @@
         sol.vlsm.allocated.forEach((lan, idx) => {
           const mems = (sol.lanMembers[lan.id] || []).map(m => pos[m.node]).filter(Boolean);
           if (!mems.length) return;
-          const minX = Math.min(...mems.map(p => p.x)) - 48;
-          const maxX = Math.max(...mems.map(p => p.x)) + 48;
-          const topY = Math.min(...mems.map(p => p.y)) - 64;
-          const maxY = Math.max(...mems.map(p => p.y)) + 90;
+          const minX = Math.min(...mems.map(p => p.x)) - 52;
+          const maxX = Math.max(...mems.map(p => p.x)) + 52;
+          const topY = Math.min(...mems.map(p => p.y)) - 66;
+          const maxY = Math.max(...mems.map(p => p.y)) + 96;
           const col = COLORS[idx % COLORS.length];
           const label = `${lan.id}: ${IPUtils.intToIp(lan.net)}/${lan.cidr}`;
-          const labelWidth = label.length * 6.6;
+          const labelWidth = label.length * 8.4;
           const labelX = Math.min(Math.max(minX + 10, 8), 980 - labelWidth - 8);
-          let labelY = topY + 15;
+          let labelY = topY + 16;
           while (placedSubnetLabels.some(labelPos =>
-            labelX < labelPos.right && labelX + labelWidth > labelPos.left && Math.abs(labelY - labelPos.y) < 14
+            labelX < labelPos.right && labelX + labelWidth > labelPos.left && Math.abs(labelY - labelPos.y) < 18
           )) {
-            labelY -= 14;
+            labelY -= 18;
           }
           placedSubnetLabels.push({ left: labelX, right: labelX + labelWidth, y: labelY });
-          const rectY = Math.min(topY, labelY - 12);
+          const rectY = Math.min(topY, labelY - 15);
           svgContent += `<rect x="${minX}" y="${rectY}" width="${maxX - minX}" height="${maxY - rectY}" rx="14"
         fill="${col}" fill-opacity="0.07" stroke="${col}" stroke-opacity="0.55" stroke-dasharray="6,4" />`;
-          svgContent += `<text x="${labelX}" y="${labelY}" fill="${col}" font-size="10" font-weight="700" font-family="monospace">${label}</text>`;
+          svgContent += `<text x="${labelX}" y="${labelY}" fill="${col}" font-size="13.5" font-weight="700" font-family="monospace">${label}</text>`;
         });
       }
 
-      const cables = [];
       for (const sw of sws) {
         const sp = pos[sw.id];
         sw.ports.forEach((pStr, portIdx) => {
@@ -3255,18 +3252,17 @@
             if (sw.id < targetSw && pos[targetSw]) {
               const tp = pos[targetSw];
               svgContent += `<line x1="${sp.x}" y1="${sp.y}" x2="${tp.x}" y2="${tp.y}" stroke="#f43f5e" stroke-width="3" stroke-dasharray="5,3" />`;
-              svgContent += `<text x="${(sp.x + tp.x) / 2}" y="${(sp.y + tp.y) / 2 - 8}" text-anchor="middle" fill="#f43f5e" font-size="11" font-weight="700">CROSSOVER (Trunk)</text>`;
+              svgContent += `<text x="${(sp.x + tp.x) / 2}" y="${(sp.y + tp.y) / 2 - 9}" text-anchor="middle" fill="#f43f5e" font-size="12" font-weight="700">802.1Q TRUNK</text>`;
               const p1x = sp.x + (tp.x - sp.x) * 0.22, p1y = sp.y + (tp.y - sp.y) * 0.22;
-              svgContent += `<rect x="${p1x - 11}" y="${p1y - 8}" width="22" height="15" rx="4" fill="var(--svg-sw-bg)" stroke="#f43f5e" stroke-width="1" />`;
-              svgContent += `<text x="${p1x}" y="${p1y + 3}" fill="var(--svg-text)" font-size="9" font-weight="700" text-anchor="middle" font-family="monospace">P${portNum}</text>`;
+              svgContent += `<rect x="${p1x - 12}" y="${p1y - 8}" width="24" height="16" rx="4" fill="var(--svg-sw-bg)" stroke="#f43f5e" stroke-width="1" />`;
+              svgContent += `<text x="${p1x}" y="${p1y + 3.5}" fill="var(--svg-text)" font-size="10.5" font-weight="700" text-anchor="middle" font-family="monospace">P${portNum}</text>`;
               const targetObj = sws.find(s => s.id === targetSw);
               const targetPortIdx = targetObj ? targetObj.ports.findIndex(p => p === `trunk->${sw.id}`) : -1;
               if (targetPortIdx >= 0) {
                 const p2x = sp.x + (tp.x - sp.x) * 0.78, p2y = sp.y + (tp.y - sp.y) * 0.78;
-                svgContent += `<rect x="${p2x - 11}" y="${p2y - 8}" width="22" height="15" rx="4" fill="var(--svg-sw-bg)" stroke="#f43f5e" stroke-width="1" />`;
-                svgContent += `<text x="${p2x}" y="${p2y + 3}" fill="var(--svg-text)" font-size="9" font-weight="700" text-anchor="middle" font-family="monospace">P${targetPortIdx + 1}</text>`;
+                svgContent += `<rect x="${p2x - 12}" y="${p2y - 8}" width="24" height="16" rx="4" fill="var(--svg-sw-bg)" stroke="#f43f5e" stroke-width="1" />`;
+                svgContent += `<text x="${p2x}" y="${p2y + 3.5}" fill="var(--svg-text)" font-size="10.5" font-weight="700" text-anchor="middle" font-family="monospace">P${targetPortIdx + 1}</text>`;
               }
-              cables.push({ a: sw.id, b: targetSw, type: "Crossover (Switch–Switch)", reason: "Same TCP/IP stack layer (L2–L2)" });
             }
             return;
           }
@@ -3282,8 +3278,8 @@
           // Port number badge near switch
           const px = sp.x + (np.x - sp.x) * 0.24;
           const py = sp.y + (np.y - sp.y) * 0.24;
-          svgContent += `<rect x="${px - 11}" y="${py - 7.5}" width="22" height="15" rx="4" fill="var(--svg-sw-bg)" stroke="${strokeCol}" stroke-width="1" />`;
-          svgContent += `<text x="${px}" y="${py + 6}" fill="var(--svg-text)" font-size="9" font-weight="700" text-anchor="middle" font-family="monospace">P${portNum}</text>`;
+          svgContent += `<rect x="${px - 12}" y="${py - 8}" width="24" height="16" rx="4" fill="var(--svg-sw-bg)" stroke="${strokeCol}" stroke-width="1" />`;
+          svgContent += `<text x="${px}" y="${py + 3.5}" fill="var(--svg-text)" font-size="10.5" font-weight="700" text-anchor="middle" font-family="monospace">P${portNum}</text>`;
 
           // Stagger label positions along bottom cables so adjacent badges do not collide
           const labelT = np.y > sp.y ? (portIdx % 2 === 0 ? 0.52 : 0.72) : 0.56;
@@ -3291,18 +3287,23 @@
           const ly = sp.y + (np.y - sp.y) * labelT;
 
           if (activeTopoView === 'physical') {
-            const physLabel = `Straight (${pIf})`;
-            const boxW = Math.max(66, physLabel.length * 6.1 + 12);
-            svgContent += `<rect x="${lx - boxW / 2}" y="${ly - 8.5}" width="${boxW}" height="17" rx="4" fill="var(--svg-node-bg)" stroke="var(--accent)" stroke-opacity="0.65" />`;
-            svgContent += `<text x="${lx}" y="${ly + 3.5}" fill="var(--accent)" font-size="9.5" font-weight="600" text-anchor="middle" font-family="monospace">${physLabel}</text>`;
+            const physLabel = `${pIf}`;
+            const labelT = np.y > sp.y ? 0.75 : 0.70; // Adjust labels distance from nodes here
+            const lx = sp.x + (np.x - sp.x) * labelT;
+            const ly = sp.y + (np.y - sp.y) * labelT;
+            const boxW = Math.max(52, physLabel.length * 8 + 16);
+            svgContent += `<rect x="${lx - boxW / 2}" y="${ly - 10.5}" width="${boxW}" height="21" rx="4" fill="var(--svg-node-bg)" stroke="var(--accent)" stroke-opacity="0.7" />`;
+            svgContent += `<text x="${lx}" y="${ly + 4.5}" fill="var(--accent)" font-size="12.5" font-weight="700" text-anchor="middle" font-family="monospace">${physLabel}</text>`;
           } else if (activeTopoView === 'vlan') {
+            const labelT = np.y > sp.y ? (portIdx % 2 === 0 ? 0.56 : 0.76) : 0.56;
+            const lx = sp.x + (np.x - sp.x) * labelT;
+            const ly = sp.y + (np.y - sp.y) * labelT;
             const vlans = ifsOnSw.map(i => i.vlanId ? `${i.vlanId}` : 'untagged').join(', ');
             const vlanLabel = `${isTrunk ? 'TRUNK' : 'ACC'} · ${vlans}`;
-            const boxW = Math.max(58, vlanLabel.length * 6.3 + 14);
-            svgContent += `<rect x="${lx - boxW / 2}" y="${ly - 9}" width="${boxW}" height="18" rx="5" fill="var(--svg-node-bg)" stroke="${strokeCol}" stroke-width="1.4" />`;
-            svgContent += `<text x="${lx}" y="${ly + 6}" fill="var(--svg-text)" font-size="9.5" font-weight="700" text-anchor="middle" font-family="monospace">${vlanLabel}</text>`;
+            const boxW = Math.max(70, vlanLabel.length * 7.8 + 18);
+            svgContent += `<rect x="${lx - boxW / 2}" y="${ly - 10.5}" width="${boxW}" height="21" rx="5" fill="var(--svg-node-bg)" stroke="${strokeCol}" stroke-width="1.5" />`;
+            svgContent += `<text x="${lx}" y="${ly + 4.5}" fill="var(--svg-text)" font-size="12" font-weight="700" text-anchor="middle" font-family="monospace">${vlanLabel}</text>`;
           }
-          cables.push({ a: `${nName} (${pIf}) [P${portNum}]`, b: sw.id, type: "Straight (Host/Router–Switch)", reason: "Different layer (L3 host/router – L2 switch)" });
         });
       }
 
@@ -3310,19 +3311,17 @@
         const gp = pos['GW'], cp = pos['InternetL2'], ep = pos['External'];
         svgContent += `<line x1="${gp.x + 35}" y1="${gp.y}" x2="${cp.x - 42}" y2="${cp.y}" stroke="var(--accent)" stroke-width="2" />`;
         svgContent += `<line x1="${cp.x + 42}" y1="${cp.y}" x2="${ep.x - 35}" y2="${ep.y}" stroke="var(--accent)" stroke-width="2" />`;
-        svgContent += `<ellipse cx="${cp.x}" cy="${cp.y}" rx="48" ry="24" fill="var(--svg-cloud-bg)" stroke="var(--accent)" stroke-dasharray="4,3" />`;
-        svgContent += `<text x="${cp.x}" y="${cp.y + 4}" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">L2 Cloud</text>`;
-        cables.push({ a: `GW (${state.gwPubIface})`, b: "Internet L2 Cloud", type: "Straight (if Unknown L2) / Crossover (if direct)", reason: "Unknown L2 sub-network acts as a 2-port switch" });
-        cables.push({ a: "Internet L2 Cloud", b: "External (eth0)", type: "Straight", reason: "Host to L2 switch cloud" });
+        svgContent += `<ellipse cx="${cp.x}" cy="${cp.y}" rx="52" ry="26" fill="var(--svg-cloud-bg)" stroke="var(--accent)" stroke-dasharray="4,3" />`;
+        svgContent += `<text x="${cp.x}" y="${cp.y + 4.5}" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="700">L2 Cloud</text>`;
       }
 
       for (const sw of sws) {
         const p = pos[sw.id];
         const needsV = sol.switchNeedsVlan[sw.id];
         const col = needsV ? '#a78bfa' : '#64748b';
-        svgContent += `<rect x="${p.x - 46}" y="${p.y - 16}" width="92" height="32" rx="6" fill="var(--svg-sw-bg)" stroke="${col}" stroke-width="2" />`;
-        svgContent += `<text x="${p.x}" y="${p.y - 1}" text-anchor="middle" fill="var(--svg-text)" font-size="${isLogicalView ? 11 : 12}" font-weight="700">${sw.id}</text>`;
-        svgContent += `<text x="${p.x}" y="${p.y + 11}" text-anchor="middle" fill="${col}" font-size="${isLogicalView ? 9 : 9.5}" font-family="monospace">${needsV ? 'VLAN-aware' : 'No VLAN needed'}</text>`;
+        svgContent += `<rect x="${p.x - 50}" y="${p.y - 18}" width="100" height="36" rx="6" fill="var(--svg-sw-bg)" stroke="${col}" stroke-width="2" />`;
+        svgContent += `<text x="${p.x}" y="${p.y - 1}" text-anchor="middle" fill="var(--svg-text)" font-size="14.5" font-weight="700">${sw.id}</text>`;
+        svgContent += `<text x="${p.x}" y="${p.y + 13}" text-anchor="middle" fill="${col}" font-size="11.5" font-family="monospace">${needsV ? 'VLAN-aware' : 'No VLAN needed'}</text>`;
       }
 
       for (const [nName, nd] of Object.entries(sol.nodeMap)) {
@@ -3330,19 +3329,19 @@
         if (!p) continue;
         const col = nd.role === 'gateway' ? '#f43f5e' : (nd.role === 'router' ? '#f59e0b' : (nd.role === 'external' ? '#38bdf8' : '#10b981'));
         svgContent += `<g style="cursor:pointer" onclick="jumpToNode('${nName}')">`;
-        svgContent += `<rect x="${p.x - 42}" y="${p.y - 22}" width="84" height="44" rx="8" fill="var(--svg-node-bg)" stroke="${col}" stroke-width="2.2" />`;
-        svgContent += `<text x="${p.x}" y="${p.y - 3}" text-anchor="middle" fill="var(--svg-text)" font-size="${isLogicalView ? 12 : 13}" font-weight="800">${nName}</text>`;
-        svgContent += `<text x="${p.x}" y="${p.y + 12}" text-anchor="middle" fill="${col}" font-size="${isLogicalView ? 9 : 9.5}" font-family="monospace">${nd.role.toUpperCase()}</text>`;
+        svgContent += `<rect x="${p.x - 46}" y="${p.y - 24}" width="92" height="48" rx="8" fill="var(--svg-node-bg)" stroke="${col}" stroke-width="2.2" />`;
+        svgContent += `<text x="${p.x}" y="${p.y - 3}" text-anchor="middle" fill="var(--svg-text)" font-size="15.5" font-weight="800">${nName}</text>`;
+        svgContent += `<text x="${p.x}" y="${p.y + 14}" text-anchor="middle" fill="${col}" font-size="11.5" font-family="monospace">${nd.role.toUpperCase()}</text>`;
         svgContent += `</g>`;
 
         const ipSummary = nd.ifaces.map(i => `${i.name}: ${i.ip}`).slice(0, 3);
         if (nName === 'GW') {
           ipSummary.forEach((txt, idx) => {
-            svgContent += `<text x="${p.x - 52}" y="${p.y - 8 + idx * 13}" text-anchor="end" fill="var(--svg-subtext)" font-size="${isLogicalView ? 8 : 8.5}" font-family="monospace">${txt}</text>`;
+            svgContent += `<text x="${p.x - 56}" y="${p.y - 10 + idx * 15}" text-anchor="end" fill="var(--svg-subtext)" font-size="12.5" font-family="monospace">${txt}</text>`;
           });
         } else {
           ipSummary.forEach((txt, idx) => {
-            svgContent += `<text x="${p.x}" y="${p.y + 45 + idx * 15}" text-anchor="middle" fill="var(--svg-subtext)" font-size="${isLogicalView ? 8 : 8.5}" font-family="monospace">${txt}</text>`;
+            svgContent += `<text x="${p.x}" y="${p.y + 46 + idx * 17}" text-anchor="middle" fill="var(--svg-subtext)" font-size="12" font-family="monospace">${txt}</text>`;
           });
         }
       }
@@ -3350,15 +3349,6 @@
       svg.innerHTML = svgContent;
       const previewSvg = document.getElementById('diagram-preview-svg');
       if (previewSvg) previewSvg.innerHTML = svgContent;
-
-      document.getElementById('cable-guide').innerHTML = `
-    <div class="alert alert-info" style="margin-bottom:0;">
-      <strong>Cabling Rule (legacy):</strong> Use <strong>Straight</strong> cables for Host/Router ↔ Switch, and <strong>Crossover</strong> cables for Switch ↔ Switch or direct Router ↔ Router links.
-      <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
-        ${cables.map(c => `<span class="pill ${c.type.includes('Crossover') ? 'pill-rose' : 'pill-green'}">${c.a} ↔ ${c.b}: ${c.type}</span>`).join('')}
-      </div>
-    </div>
-  `;
     }
 
     function jumpToNode(name) {
@@ -4602,105 +4592,239 @@
       if (sol.nodeMap['Server']) document.getElementById('tr-dst').value = 'Server';
     }
 
+    function ipMatchesExpr(ipStr, expr) {
+      if (!expr || !ipStr) return false;
+      const ipInt = IPUtils.ipToInt(ipStr);
+      if (ipInt === null) return false;
+      const cleaned = expr.replace(/[{}]/g, '').trim();
+      const tokens = cleaned.split(',').map(t => t.trim()).filter(Boolean);
+      for (const tok of tokens) {
+        if (tok.includes('/')) {
+          const p = IPUtils.parseCidr(tok);
+          if (p && ipInt >= p.net && ipInt <= p.bcast) return true;
+        } else {
+          if (tok === ipStr) return true;
+        }
+      }
+      return false;
+    }
+
     function runPacketTrace() {
       const sol = lastSolution;
       const src = document.getElementById('tr-src').value;
       const dstRaw = document.getElementById('tr-dst').value;
       const [proto, port] = document.getElementById('tr-proto').value.split(':');
 
-      const steps = [];
       const srcNd = sol.nodeMap[src];
       const srcIp = srcNd.ifaces[0]?.ip;
       let dstIp = dstRaw.startsWith('IP:') ? dstRaw.slice(3) : sol.nodeMap[dstRaw]?.ifaces[0]?.ip;
       let dstLabel = dstRaw.startsWith('IP:') ? dstRaw.slice(3) : dstRaw;
 
-      steps.push({ ok: true, msg: `<strong>1. Origin (${src}):</strong> Sending <code>${proto.toUpperCase()}${port !== '0' ? ' dport ' + port : ''}</code> packet from <code>${srcIp}</code> → <code>${dstIp}</code> (${dstLabel}).` });
+      const steps = [];
+      let currentIpSrc = srcIp;
+      let currentIpDst = dstIp;
+      let currentPort = port;
+      let currentDstNode = dstRaw.startsWith('IP:') ? null : dstRaw;
+      let curNodeName = src;
+      const visited = new Set();
+      let blocked = false;
+      let delivered = false;
+      let dnatApplied = false;
+      let snatApplied = false;
 
-      const isLocal = srcNd.ifaces.some(i => {
-        const sub = IPUtils.parseCidr(`${i.netIp}/${i.cidr}`);
-        const dip = IPUtils.ipToInt(dstIp);
-        return sub && dip !== null && dip >= sub.net && dip <= sub.bcast;
+      steps.push({
+        ok: true,
+        msg: `<strong>1. Origin (${src}):</strong> Packet <code>${proto.toUpperCase()}${port !== '0' ? ' dport ' + port : ''}</code> from <code>${currentIpSrc}</code> → <code>${currentIpDst}</code> (${dstLabel}).`
       });
 
-      if (isLocal) {
-        steps.push({ ok: true, msg: `<strong>2. L2 Delivery:</strong> Destination is in the same subnet/VLAN. ARP resolves MAC and switch forwards within the same VLAN.` });
-        document.getElementById('trace-output').innerHTML = steps.map(s => `<div class="trace-step ${s.ok ? 'ok' : 'drop'}">${s.msg}</div>`).join('');
-        return;
-      }
-
-      const routeMatch = srcNd.routes.find(r => {
-        if (r.type === 'default') return true;
-        const p = IPUtils.parseCidr(r.target.includes('/') ? r.target : `${r.target}/32`);
-        const dip = IPUtils.ipToInt(dstIp);
-        return p && dip >= p.net && dip <= p.bcast;
-      });
-
-      if (!routeMatch) {
-        steps.push({ ok: false, msg: `<strong>2. Routing Drop on ${src}:</strong> No matching route in ${src}'s routing table for <code>${dstIp}</code> (Destination Net Unreachable).` });
-        document.getElementById('trace-output').innerHTML = steps.map(s => `<div class="trace-step ${s.ok ? 'ok' : 'drop'}">${s.msg}</div>`).join('');
-        return;
-      }
-
-      steps.push({ ok: true, msg: `<strong>2. Routing on ${src}:</strong> Matched <code>${routeMatch.target}</code> → next-hop <code>${routeMatch.gw || routeMatch.dev}</code>.` });
-
-      let effectiveDstIp = dstIp;
-      let effectivePort = port;
-      let effectiveDstNode = dstRaw.startsWith('IP:') ? null : dstRaw;
-      if (src === 'External' || dstRaw.startsWith('IP:')) {
-        const dnats = state.natRules.filter(r => r.type === 'dnat').sort((a, b) => (b.dport ? 1 : 0) - (a.dport ? 1 : 0));
-        for (const r of dnats) {
-          const rDst = resolveAddrExpr(r.dst, sol);
-          const protoMatch = r.proto === 'any' || r.proto === proto;
-          const portMatch = !r.dport || r.dport === port;
-          if (rDst === dstIp && protoMatch && portMatch) {
-            const [tn, tp] = r.toTarget.split(':');
-            effectiveDstNode = tn;
-            effectiveDstIp = resolveAddrExpr(tn, sol) || tn;
-            if (tp) effectivePort = tp;
-            steps.push({ ok: true, msg: `<strong>3. GW PREROUTING (DNAT):</strong> Matched rule (<em>${r.comment}</em>). Translated destination → <code>${effectiveDstIp}${tp ? ':' + tp : ''}</code> (${tn}).` });
-            break;
-          }
-        }
-      }
-
-      const isTargetGW = effectiveDstNode === 'GW' || (sol.gwPub && IPUtils.intToIp(sol.gwPub.ip) === effectiveDstIp);
-      const chain = isTargetGW ? 'input' : 'forward';
-      const defaultPol = state.fwPolicy[chain] || 'drop';
-      let fwVerdict = defaultPol;
-      let matchedFw = null;
-
-      for (const r of state.fwRules.filter(x => x.chain === chain)) {
-        const sExpr = resolveAddrExpr(r.src, sol) || '';
-        const dExpr = resolveAddrExpr(r.dst, sol) || '';
-        const srcOk = r.src === 'any' || (r.src === 'internet' && src === 'External') || sExpr.includes(srcIp) || (srcNd.ifaces[0] && sExpr.includes(srcNd.ifaces[0].netIp));
-        const dstOk = r.dst === 'any' || r.dst === 'GW_ANY_OR_EXT' || (r.dst === 'internet' && dstRaw === 'External') || (r.dst === 'GW' && isTargetGW) || (r.dst === 'GW_PUB' && isTargetGW) || dExpr.includes(effectiveDstIp);
-        const protoOk = r.proto === 'any' || (r.proto === proto && (!r.dport || r.dport.split(',').includes(effectivePort)));
-        if (srcOk && dstOk && protoOk) {
-          fwVerdict = r.action;
-          matchedFw = r;
+      let stepNum = 2;
+      for (let hop = 0; hop < 12; hop++) {
+        if (visited.has(curNodeName)) {
+          steps.push({ ok: false, msg: `<strong>${stepNum++}. Routing Loop Detected:</strong> Packet returned to <code>${curNodeName}</code>. Dropped!` });
+          blocked = true;
           break;
         }
-      }
+        visited.add(curNodeName);
+        const curNd = sol.nodeMap[curNodeName];
+        if (!curNd) {
+          steps.push({ ok: false, msg: `<strong>${stepNum++}. Error:</strong> Node <code>${curNodeName}</code> not found.` });
+          blocked = true;
+          break;
+        }
 
-      if (fwVerdict === 'accept') {
-        steps.push({ ok: true, msg: `<strong>4. GW nftables (${chain.toUpperCase()}):</strong> <code>ACCEPT</code> ${matchedFw ? `by rule (<em>${matchedFw.comment}</em>)` : '(default policy accept)'}.` });
-      } else {
-        steps.push({ ok: false, msg: `<strong>4. GW nftables (${chain.toUpperCase()}):</strong> <code>DROP</code> ${matchedFw ? `by rule (<em>${matchedFw.comment}</em>)` : '(default policy drop)'}. Packet blocked!` });
-      }
+        // Check DNAT on GW (or R1 if rule targets R1_LAN3)
+        if (!dnatApplied && (curNodeName === 'GW' || curNodeName === 'R1')) {
+          const dnats = state.natRules
+            .filter(r => r.type === 'dnat')
+            .sort((a, b) => (b.dport ? 1 : 0) - (a.dport ? 1 : 0));
+          for (const r of dnats) {
+            const targetRouter = getNatRouterName(r);
+            if (targetRouter !== curNodeName) continue;
+            const rDst = resolveAddrExpr(r.dst, sol);
+            const rSrc = resolveAddrExpr(r.src, sol);
+            const srcOk = r.src === 'any' || (r.src === 'internet' && src === 'External') || ipMatchesExpr(currentIpSrc, rSrc);
+            const dstOk = ipMatchesExpr(currentIpDst, rDst);
+            const protoOk = r.proto === 'any' || r.proto === proto;
+            const portOk = !r.dport || r.dport === currentPort;
+            if (srcOk && dstOk && protoOk && portOk) {
+              const [tn, tp] = r.toTarget.split(':');
+              const newIp = resolveAddrExpr(tn, sol) || tn;
+              steps.push({
+                ok: true,
+                msg: `<strong>${stepNum++}. ${curNodeName} PREROUTING (DNAT):</strong> Rewrote dst <code>${currentIpDst}${currentPort !== '0' ? ':' + currentPort : ''}</code> → <code>${newIp}${tp ? ':' + tp : ''}</code> (${tn}). <em>${escapeHtml(r.comment || '')}</em>`
+              });
+              currentIpDst = newIp;
+              currentDstNode = sol.nodeMap[tn] ? tn : currentDstNode;
+              if (tp) currentPort = tp;
+              dnatApplied = true;
+              break;
+            }
+          }
+        }
 
-      if (fwVerdict === 'accept' && dstRaw === 'External') {
-        const snats = state.natRules.filter(r => r.type === 'snat').sort((a, b) => (sol.nodeMap[b.src] ? 1 : 0) - (sol.nodeMap[a.src] ? 1 : 0));
-        for (const r of snats) {
-          const sExpr = resolveAddrExpr(r.src, sol) || '';
-          if (sExpr.includes(srcIp) || (srcNd.ifaces[0] && sExpr.includes(srcNd.ifaces[0].netIp))) {
-            const snatIp = resolveAddrExpr(r.toTarget, sol) || r.toTarget;
-            steps.push({ ok: true, msg: `<strong>5. GW POSTROUTING (SNAT):</strong> Source IP translated from <code>${srcIp}</code> → <code>${snatIp}</code> (<em>${r.comment}</em>).` });
+        // Check if current node owns the destination IP
+        const ownsDst = curNd.ifaces.some(i => i.ip === currentIpDst || (i.aliases && i.aliases.some(a => a.split('/')[0] === currentIpDst)));
+        if (ownsDst) {
+          if (curNodeName === 'GW') {
+            const defaultPol = state.fwPolicy.input || 'drop';
+            let fwVerdict = defaultPol;
+            let matchedFw = null;
+            for (const r of state.fwRules.filter(x => x.chain === 'input')) {
+              const sExpr = resolveAddrExpr(r.src, sol);
+              const dExpr = resolveAddrExpr(r.dst, sol);
+              const srcOk = r.src === 'any' || (r.src === 'internet' && src === 'External') || ipMatchesExpr(currentIpSrc, sExpr);
+              const dstOk = r.dst === 'any' || r.dst === 'GW' || r.dst === 'GW_PUB' || ipMatchesExpr(currentIpDst, dExpr);
+              const protoOk = r.proto === 'any' || (r.proto === proto && (!r.dport || r.dport.split(',').includes(currentPort)));
+              if (srcOk && dstOk && protoOk) {
+                fwVerdict = r.action;
+                matchedFw = r;
+                break;
+              }
+            }
+            if (fwVerdict === 'accept') {
+              steps.push({ ok: true, msg: `<strong>${stepNum++}. GW nftables (INPUT):</strong> <code>ACCEPT</code> ${matchedFw ? `by rule (<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy accept)'}.` });
+            } else {
+              steps.push({ ok: false, msg: `<strong>${stepNum++}. GW nftables (INPUT):</strong> <code>DROP</code> ${matchedFw ? `by rule (<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy drop)'}.` });
+              blocked = true;
+              break;
+            }
+          }
+          steps.push({ ok: true, msg: `<strong>${stepNum++}. Delivered (${curNodeName}):</strong> Packet reached destination <code>${currentIpDst}${currentPort !== '0' ? ':' + currentPort : ''}</code>.` });
+          delivered = true;
+          break;
+        }
+
+        // Firewall FORWARD check on GW (when not originating from GW)
+        if (curNodeName === 'GW' && src !== 'GW') {
+          const defaultPol = state.fwPolicy.forward || 'drop';
+          let fwVerdict = defaultPol;
+          let matchedFw = null;
+          for (const r of state.fwRules.filter(x => x.chain === 'forward')) {
+            const sExpr = resolveAddrExpr(r.src, sol);
+            const dExpr = resolveAddrExpr(r.dst, sol);
+            const srcOk = r.src === 'any' || (r.src === 'internet' && src === 'External') || ipMatchesExpr(currentIpSrc, sExpr);
+            const dstOk = r.dst === 'any' || r.dst === 'GW_ANY_OR_EXT' || (r.dst === 'internet' && dstRaw === 'External') || ipMatchesExpr(currentIpDst, dExpr);
+            const protoOk = r.proto === 'any' || (r.proto === proto && (!r.dport || r.dport.split(',').includes(currentPort)));
+            if (srcOk && dstOk && protoOk) {
+              fwVerdict = r.action;
+              matchedFw = r;
+              break;
+            }
+          }
+          if (fwVerdict === 'accept') {
+            steps.push({ ok: true, msg: `<strong>${stepNum++}. GW nftables (FORWARD):</strong> <code>ACCEPT</code> ${matchedFw ? `by rule (<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy accept)'}.` });
+          } else {
+            steps.push({ ok: false, msg: `<strong>${stepNum++}. GW nftables (FORWARD):</strong> <code>DROP</code> ${matchedFw ? `by rule (<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy drop)'}.` });
+            blocked = true;
             break;
           }
         }
+
+        // Check if destination is directly connected on this node
+        const connectedIf = curNd.ifaces.find(i => {
+          const sub = IPUtils.parseCidr(`${i.netIp}/${i.cidr}`);
+          const dip = IPUtils.ipToInt(currentIpDst);
+          return sub && dip !== null && dip >= sub.net && dip <= sub.bcast;
+        });
+
+        let nextHopNode = null;
+        let outIf = null;
+        let routeInfo = '';
+
+        if (connectedIf) {
+          outIf = connectedIf;
+          const targetEntry = Object.entries(sol.nodeMap).find(([, n]) => n.ifaces.some(i => i.ip === currentIpDst));
+          nextHopNode = targetEntry ? targetEntry[0] : currentDstNode;
+          routeInfo = `directly connected on <code>${connectedIf.name}</code>${connectedIf.vlanId ? ` (VLAN ${connectedIf.vlanId})` : ''}`;
+        } else {
+          // Longest prefix match
+          const matchingRoutes = curNd.routes
+            .map(r => {
+              const p = r.type === 'default'
+                ? { net: 0, bcast: 0xFFFFFFFF, cidr: 0 }
+                : IPUtils.parseCidr(r.target.includes('/') ? r.target : `${r.target}/32`);
+              const dip = IPUtils.ipToInt(currentIpDst);
+              if (!p || dip === null || dip < p.net || dip > p.bcast) return null;
+              return { r, cidr: p.cidr };
+            })
+            .filter(Boolean)
+            .sort((a, b) => b.cidr - a.cidr);
+
+          if (!matchingRoutes.length) {
+            steps.push({ ok: false, msg: `<strong>${stepNum++}. Routing Drop (${curNodeName}):</strong> No matching route for <code>${currentIpDst}</code> (Destination Net Unreachable).` });
+            blocked = true;
+            break;
+          }
+
+          const best = matchingRoutes[0].r;
+          outIf = curNd.ifaces.find(i => i.name === best.dev) || curNd.ifaces[0];
+          const nextIp = best.gw || currentIpDst;
+          const nextEntry = Object.entries(sol.nodeMap).find(([, n]) => n.ifaces.some(i => i.ip === nextIp));
+          nextHopNode = nextEntry ? nextEntry[0] : null;
+          routeInfo = `matched <code>${best.target}</code> → via <code>${best.gw || best.dev}</code> (out <code>${best.dev || outIf?.name || '-'}</code>${outIf?.vlanId ? `, VLAN ${outIf.vlanId}` : ''})`;
+        }
+
+        // Check SNAT in POSTROUTING on GW / R1
+        if (!snatApplied && (curNodeName === 'GW' || curNodeName === 'R1')) {
+          const snats = state.natRules
+            .filter(r => r.type === 'snat')
+            .sort((a, b) => (sol.nodeMap[b.src] ? 1 : 0) - (sol.nodeMap[a.src] ? 1 : 0));
+          for (const r of snats) {
+            const targetRouter = getNatRouterName(r);
+            if (targetRouter !== curNodeName) continue;
+            const sExpr = resolveAddrExpr(r.src, sol);
+            const dExpr = resolveAddrExpr(r.dst, sol);
+            const srcOk = r.src === 'any' || ipMatchesExpr(currentIpSrc, sExpr);
+            const dstOk = r.dst === 'any' || (r.dst === 'internet' && (dstRaw === 'External' || !sol.nodeMap[currentDstNode] || nextHopNode === 'External')) || ipMatchesExpr(currentIpDst, dExpr);
+            if (srcOk && dstOk) {
+              const snatIp = resolveAddrExpr(r.toTarget, sol) || r.toTarget;
+              steps.push({
+                ok: true,
+                msg: `<strong>${stepNum++}. ${curNodeName} POSTROUTING (SNAT):</strong> Rewrote src <code>${currentIpSrc}</code> → <code>${snatIp}</code>. <em>${escapeHtml(r.comment || '')}</em>`
+              });
+              currentIpSrc = snatIp;
+              snatApplied = true;
+              break;
+            }
+          }
+        }
+
+        if (!nextHopNode) {
+          steps.push({ ok: false, msg: `<strong>${stepNum++}. Next-Hop Error (${curNodeName}):</strong> ${routeInfo}, but next-hop node not found in topology.` });
+          blocked = true;
+          break;
+        }
+
+        steps.push({ ok: true, msg: `<strong>${stepNum++}. Forward (${curNodeName} → ${nextHopNode}):</strong> ${routeInfo}.` });
+        curNodeName = nextHopNode;
       }
 
-      document.getElementById('trace-output').innerHTML = steps.map(s => `<div class="trace-step ${s.ok ? 'ok' : 'drop'}">${s.msg}</div>`).join('');
+      const verdictHtml = delivered
+        ? `<div class="alert alert-ok" style="margin-top:8px;margin-bottom:0;"><strong>✓ RESULT: DELIVERED</strong> — Packet successfully reached <code>${currentIpDst}${currentPort !== '0' ? ':' + currentPort : ''}</code>.</div>`
+        : `<div class="alert alert-err" style="margin-top:8px;margin-bottom:0;"><strong>✕ RESULT: ${blocked ? 'DROPPED / BLOCKED' : 'TTL EXPIRED'}</strong> — Packet did not reach its destination.</div>`;
+
+      document.getElementById('trace-output').innerHTML =
+        steps.map(s => `<div class="trace-step ${s.ok ? 'ok' : 'drop'}">${s.msg}</div>`).join('') + verdictHtml;
     }
 
     // ==================== VERIFICATION COMMANDS ====================
