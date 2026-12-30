@@ -612,6 +612,10 @@
       border-color: var(--accent);
     }
 
+    .tab-btn.modified:not(.active) {
+      border-style: dashed;
+    }
+
     [data-theme="dark"] .tab-btn.active {
       color: #0b1120;
     }
@@ -1394,7 +1398,10 @@
           <div class="section-box">
             <div class="section-title">
               <span>1. Global IP Addressing</span>
-              <button class="small" onclick="solveAll()">↻ Recalculate</button>
+              <span style="display:flex;gap:4px;">
+                <button class="small" onclick="loadPreset(currentPresetKey)" title="Reset current exercise to defaults">↺ Reset</button>
+                <button class="small" onclick="solveAll()">↻ Recalculate</button>
+              </span>
             </div>
             <div class="grid-2">
               <div class="field">
@@ -2502,14 +2509,12 @@
     function updatePart0Availability() {
       const button = document.getElementById('part0-tab-btn');
       if (!button) return;
-      const available = isPresetConfiguration();
-      button.disabled = !available;
-      button.title = available
+      const isPreset = isPresetConfiguration();
+      button.disabled = false;
+      button.classList.toggle('modified', !isPreset);
+      button.title = isPreset
         ? 'Show the overview and requirements for this built-in exercise'
-        : 'The overview is disabled while using a custom configuration';
-      if (!available && document.getElementById('tab-part0').classList.contains('active')) {
-        switchTab('tab-vlsm');
-      }
+        : 'Show the overview (config has custom edits)';
     }
 
     function renderPart0() {
