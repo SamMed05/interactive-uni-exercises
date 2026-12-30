@@ -1535,6 +1535,7 @@
             <div class="code-head">
               <span>VLSM Allocation Tree</span>
               <div class="code-actions">
+                <button class="small active" id="btn-left-branch" onclick="togglePreferLeftBranch()" title="Prefer allocating from the .0 / left branch of the binary tree (smallest subnets first) to simplify manual VLSM math when possible">Left-first (.0): ON</button>
                 <button class="small active" id="btn-tree-compact" onclick="toggleVlsmTreeCompact()" title="Switch between compact hand-writable tree and detailed tree">Compact: ON</button>
                 <button class="small code-copy-btn" title="Copy tree" aria-label="Copy tree" onclick="copyCode('vlsm-ascii-tree', this)">Copy</button>
               </div>
@@ -1757,7 +1758,8 @@
       loopback: 'netlab_loopback',
       theme: 'netlab_theme',
       sidebarCollapsed: 'netlab_sidebar_collapsed',
-      progress: 'netlab_progress'
+      progress: 'netlab_progress',
+      preferLeftBranch: 'netlab_prefer_left_branch'
     };
 
     const savedIproute2 = localStorage.getItem(STORAGE_KEYS.iproute2);
@@ -1862,6 +1864,23 @@
       localStorage.setItem(STORAGE_KEYS.loopback, String(showLoopback));
       updateLoopbackBtn();
       if (lastSolution) renderNodes(lastSolution);
+    }
+
+    const savedPreferLeftBranch = localStorage.getItem(STORAGE_KEYS.preferLeftBranch);
+    let preferLeftBranch = savedPreferLeftBranch === null ? true : savedPreferLeftBranch === 'true';
+
+    function updatePreferLeftBranchBtn() {
+      const btn = document.getElementById('btn-left-branch');
+      if (!btn) return;
+      btn.textContent = `Left-first (.0): ${preferLeftBranch ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('active', preferLeftBranch);
+    }
+
+    function togglePreferLeftBranch() {
+      preferLeftBranch = !preferLeftBranch;
+      localStorage.setItem(STORAGE_KEYS.preferLeftBranch, String(preferLeftBranch));
+      updatePreferLeftBranchBtn();
+      solveAll();
     }
 
     // ==================== IPv4 MATH & VLSM ENGINE ====================
@@ -2032,8 +2051,8 @@
         ],
         fwPolicy: { input: "drop", forward: "drop", output: "drop" },
         fwRules: [
-          { chain: "forward", src: "LAN1", dst: "GW_ANY_OR_EXT", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4b: LAN1 -> GW & Internet" },
-          { chain: "forward", src: "LAN2", dst: "GW_ANY_OR_EXT", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4b: LAN2 -> GW & Internet" },
+          { chain: "forward", src: "LAN1", dst: "internet", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4b: LAN1 -> GW & Internet" },
+          { chain: "forward", src: "LAN2", dst: "internet", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4b: LAN2 -> GW & Internet" },
           { chain: "input", src: "LAN1", dst: "GW", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4b: LAN1 -> GW input" },
           { chain: "input", src: "LAN2", dst: "GW", proto: "any", dport: "", state: "new,established", action: "accept", comment: "Part 4b: LAN2 -> GW input" },
           { chain: "forward", src: "internet", dst: "M1", proto: "tcp", dport: "443", state: "new,established", action: "accept", comment: "Part 4c: Internet -> M1 HTTPS" },
@@ -2067,6 +2086,7 @@
         natRules: [
           { type: "dnat", src: "internet", dst: "R1_LAN3", proto: "tcp", dport: "80", toTarget: "M1:8080", comment: "Part 3b (on R1): HTTP 80->M1:8080" },
           { type: "dnat", src: "internet", dst: "R1_LAN3", proto: "tcp", dport: "443", toTarget: "M1:4433", comment: "Part 3b (on R1): HTTPS 443->M1:4433" },
+          { type: "dnat", src: "CORP_ALL", dst: "LAN3_EXTRA", proto: "any", dport: "", toTarget: "M1", comment: "Part 3c (on R1): Corp -> M1 via dedicated LAN3 IP" },
           { type: "snat", src: "M1_NET", dst: "CORP_ALL", proto: "any", dport: "", toTarget: "LAN3_EXTRA", comment: "Part 3c (on R1): M1 <-> Corp dedicated LAN3 IP" },
           { type: "snat", src: "M1_NET", dst: "internet", proto: "any", dport: "", toTarget: "R1_LAN3", comment: "Part 3a (on R1): M1 -> Internet via R1 LAN3 IP" }
         ],
@@ -2604,7 +2624,10 @@
         }
       }
 
-      unplaced.sort((a, b) => a.reqCidr - b.reqCidr || a.id.localeCompare(b.id));
+      unplaced.sort((a, b) =>
+        (preferLeftBranch ? b.reqCidr - a.reqCidr : a.reqCidr - b.reqCidr) ||
+        a.id.localeCompare(b.id)
+      );
 
       for (const lan of unplaced) {
         const candidates = freeBlocks.filter(b => b.cidr <= lan.reqCidr).sort((a, b) => b.cidr - a.cidr || a.net - b.net);
@@ -2921,6 +2944,17 @@
             nd.routes.push({
               type: 'net', target: `${info.netIp}/${info.cidr}`, mask: info.mask,
               gw: found.firstHopIp, dev: found.dev, comment: `Reach ${targetLan} via ${found.firstHopIp}`
+            });
+          }
+        }
+
+        if (isLeafHost && !nd.routes.some(r => r.type === 'default') && !(nName === 'M1' && state.notes.includes('M1->LAN1 only'))) {
+          const gwPeer = localPeers.find(lp => lp.router === 'GW') || localPeers[0];
+          if (gwPeer) {
+            nd.routes.push({
+              type: 'default', target: '0.0.0.0/0', mask: '0.0.0.0',
+              gw: gwPeer.gwIp, dev: gwPeer.viaIface,
+              comment: 'Default route towards GW / Internet'
             });
           }
         }
@@ -4368,6 +4402,9 @@
             if (inf.vlanId > 0) {
               vlanSet.add(inf.vlanId);
               vlanLanMap.set(inf.vlanId, inf.lanId);
+              if (inf.isBridge) {
+                continue; // handled below as tagged trunk for Linux bridge br0
+              }
               if (inf.isTrunk) {
                 row.taggedVlans.add(inf.vlanId);
                 const cmd = `vlan/addport ${inf.vlanId} ${portNum}   # Tagged trunk to ${nName} (${inf.name}, ${inf.lanId})`;
@@ -4504,7 +4541,7 @@
       const dnats = state.natRules.filter(r => r.type === 'dnat').sort((a, b) => (b.dport ? 1 : 0) - (a.dport ? 1 : 0));
       for (const r of dnats) {
         const parts = [];
-        if (r.src === 'internet') parts.push(`iifname "${pubIf}"`);
+        if (r.src === 'internet') parts.push(`iifname "${getNatInterfaceName(r, 'in', sol)}"`);
         else if (r.src !== 'any') { const s = resolveAddrExpr(r.src, sol); if (s) parts.push(`ip saddr ${s}`); }
         const d = resolveAddrExpr(r.dst, sol);
         if (d) parts.push(`ip daddr ${d}`);
@@ -4541,10 +4578,10 @@
         lines.push(`    chain ${ch} {`, `        type filter hook ${ch} priority filter; policy ${pol};`);
         if (ch === 'input') lines.push(`        iifname "lo" accept`);
         if (ch === 'output') lines.push(`        oifname "lo" accept`);
-        if (pol === 'drop') {
+        const rules = state.fwRules.filter(r => r.chain === ch);
+        if (pol === 'drop' || rules.some(r => r.action === 'drop')) {
           lines.push(`        ct state established,related accept   # Allow stateful return & related ICMP`);
         }
-        const rules = state.fwRules.filter(r => r.chain === ch);
         for (const r of rules) {
           const parts = [];
           if (r.src === 'internet') parts.push(ch === 'forward' || ch === 'input' ? `iifname "${pubIf}"` : `oifname "${pubIf}"`);
@@ -4552,7 +4589,7 @@
             const s = resolveAddrExpr(r.src, sol);
             if (s) parts.push(`ip saddr ${s}`);
           }
-          if (r.dst === 'internet') parts.push(`oifname "${pubIf}"`);
+          if (r.dst === 'internet') parts.push(`oifname "${getNatInterfaceName(r, 'out', sol)}"`);
           else if (r.dst && r.dst !== 'any' && r.dst !== 'GW' && r.dst !== 'GW_PUB' && r.dst !== 'GW_ANY_OR_EXT') {
             const d = resolveAddrExpr(r.dst, sol);
             if (d) parts.push(`ip daddr ${d}`);
@@ -5266,6 +5303,7 @@
     updateCidrNotationBtn();
     updateLoopbackBtn();
     updateSidebarToggle();
+    updatePreferLeftBranchBtn();
 
     document.getElementById('exercise-select').value = currentPresetKey;
     renderPart0();
