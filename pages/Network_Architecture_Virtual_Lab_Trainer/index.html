@@ -1311,6 +1311,242 @@
       border-left-color: var(--green);
     }
 
+    /* Wide-screen side-by-side layout for Network Visualizer & Live Packet Simulator */
+    .topo-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 1480px) {
+      .topo-workspace {
+        grid-template-columns: minmax(0, 1fr) 420px;
+      }
+
+      .topo-workspace .sim-card {
+        position: sticky;
+        top: 0;
+        max-height: calc(100vh - 150px);
+        overflow-y: auto;
+      }
+    }
+
+    .tab-btn-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn-icon svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Live Packet Simulator Controls & Header Inspector */
+    .sim-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sim-speed-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      margin: 4px 0 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sim-speed-wrap input[type="range"] {
+      flex: 1;
+      padding: 0;
+      accent-color: var(--accent);
+      background: transparent;
+      border: none;
+    }
+
+    .sim-speed-val {
+      min-width: 40px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .sim-packet-hud {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sim-hud-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .sim-hud-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .sim-hud-cell {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .sim-hud-cell .lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .sim-hud-cell .val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .sim-hud-cell.flash-nat {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+      box-shadow: 0 0 0 1px var(--amber);
+    }
+
+    .sim-hud-cell.flash-vlan {
+      border-color: var(--purple);
+      background: var(--purple-dim);
+      box-shadow: 0 0 0 1px var(--purple);
+    }
+
+    .sim-hud-cell.flash-drop {
+      border-color: var(--rose);
+      background: var(--rose-dim);
+      box-shadow: 0 0 0 1px var(--rose);
+    }
+
+    .sim-hud-cell.flash-ok {
+      border-color: var(--green);
+      background: var(--green-dim);
+      box-shadow: 0 0 0 1px var(--green);
+    }
+
+    .trace-list {
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .trace-step {
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    }
+
+    .trace-step:hover {
+      background: var(--bg-panel);
+    }
+
+    .trace-step.active {
+      background: var(--accent-dim);
+      border-left-width: 4px;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .trace-step.nat {
+      border-left-color: var(--amber);
+    }
+
+    .trace-step.vlan {
+      border-left-color: var(--purple);
+    }
+
+    .sim-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sim-legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Verification overlay */
+    .verify-overlay {
+      position: fixed;
+      right: 16px;
+      bottom: 124px;
+      z-index: 1099;
+      width: min(680px, calc(100vw - 24px));
+      max-height: min(82vh, 860px);
+      overflow: auto;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-card);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    .verify-overlay[hidden] {
+      display: none;
+    }
+
+    .verify-overlay .code-wrap {
+      margin: 0;
+    }
+
+    .verify-overlay pre {
+      max-height: 60vh;
+      overflow: auto;
+    }
+
+    /* Keep floating overlays above all buttons neatly */
+    .interface-reference-overlay,
+    .diagram-preview-overlay,
+    .nat-preview-overlay,
+    .verify-overlay {
+      bottom: 160px;
+    }
+
+    @keyframes packetBurst {
+      0% { transform: scale(0.7); opacity: 1; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .sim-burst {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: packetBurst 0.65s ease-out forwards;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -1498,14 +1734,21 @@
           Network Brief</button>
         <button class="tab-btn" data-tab="tab-vlsm" onclick="switchTab('tab-vlsm', this)">Part 1: VLSM &amp; Address
           Map</button>
-        <button class="tab-btn" data-tab="tab-topo" onclick="switchTab('tab-topo', this)">Topology &amp; Packet
-          Tracer</button>
         <button class="tab-btn" data-tab="tab-nodes" onclick="switchTab('tab-nodes', this)">Part 2: Nodes, Routing, VLAN
           &amp; Bridge</button>
         <button class="tab-btn" data-tab="tab-nft" onclick="switchTab('tab-nft', this)">Part 3 &amp; 4: NAT &amp;
           nftables Firewall</button>
-        <button class="tab-btn" data-tab="tab-verify" onclick="switchTab('tab-verify', this)">Verification &amp; Lab
-          Commands</button>
+        <button class="tab-btn tab-btn-icon" data-tab="tab-topo" onclick="switchTab('tab-topo', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="5" rx="1"></rect>
+            <rect x="2" y="17" width="6" height="5" rx="1"></rect>
+            <rect x="16" y="17" width="6" height="5" rx="1"></rect>
+            <path d="M12 7v5m0 0H5v5m7-5h7v5"></path>
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"></circle>
+          </svg>
+          <span>Network Visualizer</span>
+        </button>
       </div>
 
       <div id="tab-part0" class="tab-panel">
@@ -1585,37 +1828,47 @@
       </div>
 
       <!-- TAB 2: TOPOLOGY & PACKET TRACER -->
+      <!-- TAB: NETWORK VISUALIZER & LIVE PACKET SIMULATOR -->
       <div id="tab-topo" class="tab-panel">
-        <div class="card">
-          <h2>
-            <span>Interactive Network Topology Visualizer</span>
-            <span style="display:flex;gap:6px;">
-              <button class="small active" id="view-logical" onclick="setTopoView('logical', this)">Logical Subnets
-                &amp; IPs</button>
-              <button class="small" id="view-physical" onclick="setTopoView('physical', this)">Physical &amp;
-                Cables</button>
-              <button class="small" id="view-vlan" onclick="setTopoView('vlan', this)">VLANs &amp; Bridges</button>
-            </span>
-          </h2>
-          <div class="svg-stage">
-            <svg id="topo-svg" viewBox="0 0 980 500" width="100%"></svg>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Live Hop-by-Hop Packet &amp; Policy Tracer</h2>
-          <div class="grid-3" style="margin-bottom:10px;">
-            <div class="field">
-              <label>Source Node</label>
-              <select id="tr-src"></select>
+        <div class="topo-workspace">
+          <div class="card" style="margin-bottom:0;">
+            <h2>
+              <span>Interactive Network Visualizer</span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="small active" id="view-physical" onclick="setTopoView('physical', this)">Physical &amp;
+                  Cables</button>
+                <button class="small" id="view-logical" onclick="setTopoView('logical', this)">Logical Subnets
+                  &amp; IPs</button>
+                <button class="small" id="view-vlan" onclick="setTopoView('vlan', this)">VLANs &amp; Bridges</button>
+              </span>
+            </h2>
+            <div class="svg-stage">
+              <svg id="topo-svg" viewBox="0 0 980 500" width="100%"></svg>
             </div>
-            <div class="field">
-              <label>Destination Node / IP</label>
-              <select id="tr-dst"></select>
+            <div class="sim-legend">
+              <span><span class="sim-legend-dot" style="background:var(--accent)"></span>Packet in transit</span>
+              <span><span class="sim-legend-dot" style="background:var(--purple)"></span>802.1Q VLAN tag added/removed</span>
+              <span><span class="sim-legend-dot" style="background:var(--amber)"></span>SNAT / DNAT rewrite</span>
+              <span><span class="sim-legend-dot" style="background:var(--green)"></span>Firewall ACCEPT / Delivered</span>
+              <span><span class="sim-legend-dot" style="background:var(--rose)"></span>Firewall DROP / Blocked</span>
+            </div>
+          </div>
+
+          <div class="card sim-card" style="margin-bottom:0;">
+            <h2><span>Live Packet Flow Simulator</span></h2>
+            <div class="grid-2" style="margin-bottom:4px;">
+              <div class="field">
+                <label>Source Node</label>
+                <select id="tr-src" onchange="resetPacketSim(true)"></select>
+              </div>
+              <div class="field">
+                <label>Destination Node / IP</label>
+                <select id="tr-dst" onchange="resetPacketSim(true)"></select>
+              </div>
             </div>
             <div class="field">
               <label>Protocol &amp; Port</label>
-              <select id="tr-proto">
+              <select id="tr-proto" onchange="resetPacketSim(true)">
                 <option value="icmp:0">ICMP Echo Request (ping)</option>
                 <option value="tcp:443">TCP 443 (HTTPS)</option>
                 <option value="tcp:80">TCP 80 (HTTP)</option>
@@ -1625,10 +1878,49 @@
                 <option value="tcp:25">TCP 25 (SMTP)</option>
               </select>
             </div>
+
+            <div class="sim-controls-row">
+              <button class="primary small" id="sim-play-btn" onclick="togglePacketSim()">▶ Play</button>
+              <button class="small" onclick="stepPacketSim(-1)" title="Previous step">⏮</button>
+              <button class="small" onclick="stepPacketSim(1)" title="Next step">⏭</button>
+              <button class="small" onclick="resetPacketSim(false)" title="Reset simulation">↺ Reset</button>
+              <span class="subtitle mono" id="sim-step-counter" style="margin-left:auto;">0 / 0</span>
+            </div>
+
+            <div class="sim-speed-wrap">
+              <span>Speed</span>
+              <input type="range" id="sim-speed" min="0.25" max="3" step="0.25" value="0.5"
+                oninput="updateSimSpeed(this.value)" aria-label="Animation speed" />
+              <span class="sim-speed-val" id="sim-speed-val">0.5×</span>
+            </div>
+
+            <div class="sim-packet-hud" id="sim-packet-hud">
+              <div class="sim-hud-title">
+                <span>Live Packet Header</span>
+                <span class="pill pill-blue" id="sim-hud-event">READY</span>
+              </div>
+              <div class="sim-hud-grid">
+                <div class="sim-hud-cell" id="sim-hud-src-cell">
+                  <div class="lbl">Source IP:Port</div>
+                  <div class="val" id="sim-hud-src">—</div>
+                </div>
+                <div class="sim-hud-cell" id="sim-hud-dst-cell">
+                  <div class="lbl">Dest IP:Port</div>
+                  <div class="val" id="sim-hud-dst">—</div>
+                </div>
+                <div class="sim-hud-cell" id="sim-hud-vlan-cell">
+                  <div class="lbl">802.1Q VLAN Tag</div>
+                  <div class="val" id="sim-hud-vlan">Untagged</div>
+                </div>
+                <div class="sim-hud-cell" id="sim-hud-proto-cell">
+                  <div class="lbl">Protocol / Hop</div>
+                  <div class="val" id="sim-hud-proto">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="trace-output" class="trace-list"></div>
           </div>
-          <button class="primary" onclick="runPacketTrace()">▶ Trace Packet Flow (L2 / Routing / NAT /
-            Firewall)</button>
-          <div id="trace-output" style="margin-top:12px;"></div>
         </div>
       </div>
 
@@ -1648,14 +1940,6 @@
           <h2><span><span class="mono">/etc/nftables.conf</span> configuration</span></h2>
           <div id="nft-alerts"></div>
           <div id="nft-output"></div>
-        </div>
-      </div>
-
-      <!-- TAB 5: VERIFICATION -->
-      <div id="tab-verify" class="tab-panel">
-        <div class="card">
-          <h2>Verification &amp; Lab Command Reference</h2>
-          <div id="verify-output"></div>
         </div>
       </div>
     </main>
@@ -1704,6 +1988,26 @@
     </div>
   </section>
 
+  <section id="verify-overlay" class="verify-overlay" role="dialog"
+    aria-labelledby="verify-overlay-title" hidden>
+    <div class="interface-reference-head">
+      <strong id="verify-overlay-title">Verification &amp; Lab Commands</strong>
+      <button class="small" type="button" aria-label="Close Verification & Lab Commands"
+        onclick="toggleVerifyOverlay(false)">×</button>
+    </div>
+    <div id="verify-output"></div>
+  </section>
+
+  <section id="verify-overlay" class="verify-overlay" role="dialog"
+    aria-labelledby="verify-overlay-title" hidden>
+    <div class="interface-reference-head">
+      <strong id="verify-overlay-title">Verification &amp; Lab Commands</strong>
+      <button class="small" type="button" aria-label="Close Verification & Lab Commands"
+        onclick="toggleVerifyOverlay(false)">×</button>
+    </div>
+    <div id="verify-output"></div>
+  </section>
+
   <section id="interface-reference-overlay" class="interface-reference-overlay" role="dialog"
     aria-labelledby="cli-cheat-sheet-title" hidden>
     <div class="interface-reference-head">
@@ -1736,6 +2040,15 @@
         <path d="M12 7v5m0 0H5v5m7-5h7v5"></path>
       </svg>
       <span>Network diagram</span>
+    </button>
+    <button id="verify-toggle" class="small quick-floating-btn" type="button" aria-expanded="false"
+      aria-controls="verify-overlay" onclick="toggleVerifyOverlay()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 11l3 3L22 4"></path>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+      </svg>
+      <span>Verification &amp; Lab Commands</span>
     </button>
     <button id="cli-cheat-sheet-toggle" class="small primary quick-floating-btn" type="button" aria-expanded="false"
       aria-controls="interface-reference-overlay" onclick="toggleCliCheatSheet()">
@@ -2519,9 +2832,10 @@
     if (!PRESETS[initialPresetKey]) initialPresetKey = 'ex5';
     let currentPresetKey = initialPresetKey;
     let state = structuredClone(PRESETS[initialPresetKey]);
-    let activeTopoView = "logical";
+    let activeTopoView = "physical";
     let activeNodeTab = "ALL";
     let lastSolution = null;
+    let lastTopoPos = {};
 
     function isPresetConfiguration() {
       return JSON.stringify(state) === JSON.stringify(PRESETS[currentPresetKey]);
@@ -3386,9 +3700,14 @@
         }
       }
 
+      lastTopoPos = pos;
+      svgContent += `<g id="packet-anim-layer"></g>`;
       svg.innerHTML = svgContent;
       const previewSvg = document.getElementById('diagram-preview-svg');
       if (previewSvg) previewSvg.innerHTML = svgContent;
+      if (typeof simState !== 'undefined' && simState.events.length) {
+        drawSimFrame(simState.index, simState.progress);
+      }
     }
 
     function jumpToNode(name) {
@@ -3545,9 +3864,23 @@
       button.setAttribute('aria-expanded', String(open));
     }
 
+    function toggleVerifyOverlay(forceOpen) {
+      const panel = document.getElementById('verify-overlay');
+      const button = document.getElementById('verify-toggle');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : panel.hidden;
+      if (open) {
+        toggleCliCheatSheet(false);
+        toggleDiagramPreview(false);
+        toggleNatPreview(false);
+      }
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    }
+
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
         toggleCliCheatSheet(false);
+        toggleVerifyOverlay(false);
         toggleDiagramPreview(false);
         toggleNatPreview(false);
       }
@@ -4622,8 +4955,13 @@
       document.getElementById('tr-src').innerHTML = nodeOpts;
       document.getElementById('tr-dst').innerHTML = nodeOpts +
         state.publicPool.split(',').map(s => s.trim()).filter(s => s.endsWith('/32')).map(s => `<option value="IP:${s.split('/')[0]}">Public IP ${s.split('/')[0]}</option>`).join('');
-      if (sol.nodeMap['External']) document.getElementById('tr-src').value = 'External';
-      if (sol.nodeMap['Server']) document.getElementById('tr-dst').value = 'Server';
+      const nodes = Object.keys(sol.nodeMap);
+      if (sol.nodeMap['H1']) document.getElementById('tr-src').value = 'H1';
+      else if (nodes[0]) document.getElementById('tr-src').value = nodes[0];
+
+      if (sol.nodeMap['H2']) document.getElementById('tr-dst').value = 'H2';
+      else if (sol.nodeMap['Server']) document.getElementById('tr-dst').value = 'Server';
+      else if (nodes[1]) document.getElementById('tr-dst').value = nodes[1];
     }
 
     function ipMatchesExpr(ipStr, expr) {
@@ -4643,7 +4981,151 @@
       return false;
     }
 
-    function runPacketTrace() {
+    const simState = {
+      events: [],
+      index: 0,
+      progress: 0,
+      playing: false,
+      speed: 0.5,
+      rafId: null,
+      lastTs: 0,
+      verdictHtml: ''
+    };
+
+    function updateSimSpeed(val) {
+      simState.speed = parseFloat(val) || 1;
+      const el = document.getElementById('sim-speed-val');
+      if (el) el.textContent = `${simState.speed.toFixed(simState.speed % 1 === 0 ? 1 : 2).replace(/\.00$/, '.0')}×`;
+    }
+
+    function stopSimLoop() {
+      simState.playing = false;
+      if (simState.rafId !== null) {
+        cancelAnimationFrame(simState.rafId);
+        simState.rafId = null;
+      }
+      const btn = document.getElementById('sim-play-btn');
+      if (btn) btn.textContent = '▶ Play';
+    }
+
+    function resetPacketSim(clearLayer = false) {
+      stopSimLoop();
+      simState.events = [];
+      simState.index = 0;
+      simState.progress = 0;
+      simState.verdictHtml = '';
+      if (clearLayer) {
+        const layer = document.getElementById('packet-anim-layer');
+        if (layer) layer.innerHTML = '';
+        const trace = document.getElementById('trace-output');
+        if (trace) trace.innerHTML = '';
+        const counter = document.getElementById('sim-step-counter');
+        if (counter) counter.textContent = '0 / 0';
+        const evt = document.getElementById('sim-hud-event');
+        if (evt) { evt.textContent = 'READY'; evt.className = 'pill pill-blue'; }
+        ['sim-hud-src', 'sim-hud-dst', 'sim-hud-proto'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.textContent = '—';
+        });
+        const vlan = document.getElementById('sim-hud-vlan');
+        if (vlan) vlan.textContent = 'Untagged';
+        ['sim-hud-src-cell', 'sim-hud-dst-cell', 'sim-hud-vlan-cell', 'sim-hud-proto-cell'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.className = 'sim-hud-cell';
+        });
+      } else {
+        buildAndRenderSim();
+        jumpToSimStep(0);
+      }
+    }
+
+    function buildAndRenderSim() {
+      const built = buildPacketTraceEvents();
+      simState.events = built.events;
+      simState.verdictHtml = built.verdictHtml;
+      simState.index = 0;
+      simState.progress = 0;
+      renderSimTraceList();
+    }
+
+    function togglePacketSim() {
+      if (simState.playing) {
+        stopSimLoop();
+        return;
+      }
+      if (!simState.events.length) {
+        buildAndRenderSim();
+      } else if (simState.index >= simState.events.length - 1 && simState.progress >= 1) {
+        simState.index = 0;
+        simState.progress = 0;
+      }
+      simState.playing = true;
+      simState.lastTs = performance.now();
+      const btn = document.getElementById('sim-play-btn');
+      if (btn) btn.textContent = '⏸ Pause';
+      simState.rafId = requestAnimationFrame(simTick);
+    }
+
+    function stepPacketSim(delta) {
+      stopSimLoop();
+      if (!simState.events.length) buildAndRenderSim();
+      const next = Math.max(0, Math.min(simState.events.length - 1, simState.index + delta));
+      jumpToSimStep(next);
+    }
+
+    function jumpToSimStep(idx) {
+      if (!simState.events.length) return;
+      simState.index = Math.max(0, Math.min(simState.events.length - 1, idx));
+      simState.progress = 1;
+      updateSimHudAndList(simState.index);
+      drawSimFrame(simState.index, 1);
+    }
+
+    function simTick(now) {
+      if (!simState.playing) return;
+      const dt = Math.min(64, now - simState.lastTs);
+      simState.lastTs = now;
+      const ev = simState.events[simState.index];
+      if (!ev) { stopSimLoop(); return; }
+
+      const duration = (ev.duration || 850) / simState.speed;
+      simState.progress += dt / duration;
+
+      if (simState.progress >= 1) {
+        drawSimFrame(simState.index, 1);
+        updateSimHudAndList(simState.index);
+        if (simState.index >= simState.events.length - 1) {
+          stopSimLoop();
+          return;
+        }
+        simState.index++;
+        simState.progress = 0;
+        updateSimHudAndList(simState.index);
+      } else {
+        drawSimFrame(simState.index, simState.progress);
+      }
+      simState.rafId = requestAnimationFrame(simTick);
+    }
+
+    function findSwitchPath(swA, swB) {
+      if (!swA || !swB || swA === 'InternetL2' || swB === 'InternetL2') return [];
+      if (swA === swB) return [swA];
+      const q = [[swA]];
+      const seen = new Set([swA]);
+      while (q.length) {
+        const path = q.shift();
+        const cur = path[path.length - 1];
+        const swObj = state.switches.find(s => s.id === cur);
+        if (!swObj) continue;
+        for (const p of swObj.ports) {
+          if (!p.startsWith('trunk->')) continue;
+          const next = p.split('->')[1];
+          if (next === swB) return [...path, next];
+          if (!seen.has(next)) { seen.add(next); q.push([...path, next]); }
+        }
+      }
+      return [swA, swB];
+    }
+
+    function buildPacketTraceEvents() {
       const sol = lastSolution;
       const src = document.getElementById('tr-src').value;
       const dstRaw = document.getElementById('tr-dst').value;
@@ -4651,13 +5133,15 @@
 
       const srcNd = sol.nodeMap[src];
       const srcIp = srcNd.ifaces[0]?.ip;
-      let dstIp = dstRaw.startsWith('IP:') ? dstRaw.slice(3) : sol.nodeMap[dstRaw]?.ifaces[0]?.ip;
-      let dstLabel = dstRaw.startsWith('IP:') ? dstRaw.slice(3) : dstRaw;
+      const dstIpInitial = dstRaw.startsWith('IP:') ? dstRaw.slice(3) : sol.nodeMap[dstRaw]?.ifaces[0]?.ip;
+      const dstLabel = dstRaw.startsWith('IP:') ? dstRaw.slice(3) : dstRaw;
 
-      const steps = [];
+      const events = [];
       let currentIpSrc = srcIp;
-      let currentIpDst = dstIp;
-      let currentPort = port;
+      let currentIpDst = dstIpInitial;
+      let currentSrcPort = proto === 'icmp' ? '0' : '50000';
+      let currentDstPort = port;
+      let currentVlan = null;
       let currentDstNode = dstRaw.startsWith('IP:') ? null : dstRaw;
       let curNodeName = src;
       const visited = new Set();
@@ -4665,116 +5149,156 @@
       let delivered = false;
       let dnatApplied = false;
       let snatApplied = false;
+      let stepNum = 1;
 
-      steps.push({
-        ok: true,
-        msg: `<strong>1. Origin (${src}):</strong> Packet <code>${proto.toUpperCase()}${port !== '0' ? ' dport ' + port : ''}</code> from <code>${currentIpSrc}</code> → <code>${currentIpDst}</code> (${dstLabel}).`
+      const posOf = (name) => lastTopoPos[name] || { x: 490, y: 245 };
+
+      const push = (opts) => {
+        const p = opts.pos || posOf(opts.node || curNodeName);
+        events.push({
+          step: stepNum++,
+          kind: opts.kind || 'info',
+          ok: opts.ok !== false,
+          node: opts.node || curNodeName,
+          fromPos: opts.fromPos || p,
+          toPos: opts.toPos || p,
+          duration: opts.duration || 850,
+          srcIp: currentIpSrc,
+          dstIp: currentIpDst,
+          srcPort: currentSrcPort,
+          dstPort: currentDstPort,
+          proto: proto.toUpperCase(),
+          vlanTag: currentVlan,
+          badge: opts.badge || '',
+          eventLabel: opts.eventLabel || opts.kind.toUpperCase(),
+          changedField: opts.changedField || null,
+          html: opts.html
+        });
+      };
+
+      push({
+        kind: 'origin',
+        node: src,
+        duration: 700,
+        eventLabel: 'ORIGIN',
+        badge: proto.toUpperCase(),
+        html: `<strong>${stepNum}. Origin (${src}):</strong> Packet <code>${proto.toUpperCase()}${port !== '0' ? ' dport ' + port : ''}</code> from <code>${currentIpSrc}</code> → <code>${currentIpDst}</code> (${dstLabel}).`
       });
 
-      let stepNum = 2;
       for (let hop = 0; hop < 12; hop++) {
         if (visited.has(curNodeName)) {
-          steps.push({ ok: false, msg: `<strong>${stepNum++}. Routing Loop Detected:</strong> Packet returned to <code>${curNodeName}</code>. Dropped!` });
+          push({
+            kind: 'fw_drop', ok: false, node: curNodeName, duration: 900,
+            eventLabel: 'LOOP DROP', badge: 'LOOP', changedField: 'drop',
+            html: `<strong>${stepNum}. Routing Loop (${curNodeName}):</strong> Packet looped back. Dropped!`
+          });
           blocked = true;
           break;
         }
         visited.add(curNodeName);
         const curNd = sol.nodeMap[curNodeName];
-        if (!curNd) {
-          steps.push({ ok: false, msg: `<strong>${stepNum++}. Error:</strong> Node <code>${curNodeName}</code> not found.` });
-          blocked = true;
-          break;
-        }
+        if (!curNd) { blocked = true; break; }
 
-        // Check DNAT on GW (or R1 if rule targets R1_LAN3)
+        // 1) DNAT check on GW / R1
         if (!dnatApplied && (curNodeName === 'GW' || curNodeName === 'R1')) {
           const dnats = state.natRules
             .filter(r => r.type === 'dnat')
             .sort((a, b) => (b.dport ? 1 : 0) - (a.dport ? 1 : 0));
           for (const r of dnats) {
-            const targetRouter = getNatRouterName(r);
-            if (targetRouter !== curNodeName) continue;
+            if (getNatRouterName(r) !== curNodeName) continue;
             const rDst = resolveAddrExpr(r.dst, sol);
             const rSrc = resolveAddrExpr(r.src, sol);
             const srcOk = r.src === 'any' || (r.src === 'internet' && src === 'External') || ipMatchesExpr(currentIpSrc, rSrc);
             const dstOk = ipMatchesExpr(currentIpDst, rDst);
             const protoOk = r.proto === 'any' || r.proto === proto;
-            const portOk = !r.dport || r.dport === currentPort;
+            const portOk = !r.dport || r.dport === currentDstPort;
             if (srcOk && dstOk && protoOk && portOk) {
               const [tn, tp] = r.toTarget.split(':');
               const newIp = resolveAddrExpr(tn, sol) || tn;
-              steps.push({
-                ok: true,
-                msg: `<strong>${stepNum++}. ${curNodeName} PREROUTING (DNAT):</strong> Rewrote dst <code>${currentIpDst}${currentPort !== '0' ? ':' + currentPort : ''}</code> → <code>${newIp}${tp ? ':' + tp : ''}</code> (${tn}). <em>${escapeHtml(r.comment || '')}</em>`
-              });
+              const oldDst = `${currentIpDst}${currentDstPort !== '0' ? ':' + currentDstPort : ''}`;
               currentIpDst = newIp;
               currentDstNode = sol.nodeMap[tn] ? tn : currentDstNode;
-              if (tp) currentPort = tp;
+              if (tp) currentDstPort = tp;
               dnatApplied = true;
+              push({
+                kind: 'dnat', node: curNodeName, duration: 1050,
+                eventLabel: 'DNAT', badge: 'DNAT', changedField: 'dst',
+                html: `<strong>${stepNum}. ${curNodeName} PREROUTING (DNAT):</strong> <code>${oldDst}</code> → <code>${currentIpDst}${currentDstPort !== '0' ? ':' + currentDstPort : ''}</code> (${tn}). <em>${escapeHtml(r.comment || '')}</em>`
+              });
               break;
             }
           }
         }
 
-        // Check if current node owns the destination IP
+        // 2) Delivered locally?
         const ownsDst = curNd.ifaces.some(i => i.ip === currentIpDst || (i.aliases && i.aliases.some(a => a.split('/')[0] === currentIpDst)));
         if (ownsDst) {
           if (curNodeName === 'GW') {
-            const defaultPol = state.fwPolicy.input || 'drop';
-            let fwVerdict = defaultPol;
+            let fwVerdict = state.fwPolicy.input || 'drop';
             let matchedFw = null;
             for (const r of state.fwRules.filter(x => x.chain === 'input')) {
               const sExpr = resolveAddrExpr(r.src, sol);
               const dExpr = resolveAddrExpr(r.dst, sol);
               const srcOk = r.src === 'any' || (r.src === 'internet' && src === 'External') || ipMatchesExpr(currentIpSrc, sExpr);
               const dstOk = r.dst === 'any' || r.dst === 'GW' || r.dst === 'GW_PUB' || ipMatchesExpr(currentIpDst, dExpr);
-              const protoOk = r.proto === 'any' || (r.proto === proto && (!r.dport || r.dport.split(',').includes(currentPort)));
-              if (srcOk && dstOk && protoOk) {
-                fwVerdict = r.action;
-                matchedFw = r;
-                break;
-              }
+              const protoOk = r.proto === 'any' || (r.proto === proto && (!r.dport || r.dport.split(',').includes(currentDstPort)));
+              if (srcOk && dstOk && protoOk) { fwVerdict = r.action; matchedFw = r; break; }
             }
             if (fwVerdict === 'accept') {
-              steps.push({ ok: true, msg: `<strong>${stepNum++}. GW nftables (INPUT):</strong> <code>ACCEPT</code> ${matchedFw ? `by rule (<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy accept)'}.` });
+              push({
+                kind: 'fw_accept', node: 'GW', duration: 850,
+                eventLabel: 'FW ACCEPT', badge: 'ALLOW', changedField: 'ok',
+                html: `<strong>${stepNum}. GW nftables (INPUT):</strong> <code>ACCEPT</code> ${matchedFw ? `(<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy)'}.`
+              });
             } else {
-              steps.push({ ok: false, msg: `<strong>${stepNum++}. GW nftables (INPUT):</strong> <code>DROP</code> ${matchedFw ? `by rule (<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy drop)'}.` });
+              push({
+                kind: 'fw_drop', ok: false, node: 'GW', duration: 1000,
+                eventLabel: 'FW DROP', badge: 'DROP', changedField: 'drop',
+                html: `<strong>${stepNum}. GW nftables (INPUT):</strong> <code>DROP</code> ${matchedFw ? `(<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy drop)'}.`
+              });
               blocked = true;
               break;
             }
           }
-          steps.push({ ok: true, msg: `<strong>${stepNum++}. Delivered (${curNodeName}):</strong> Packet reached destination <code>${currentIpDst}${currentPort !== '0' ? ':' + currentPort : ''}</code>.` });
+          push({
+            kind: 'deliver', node: curNodeName, duration: 900,
+            eventLabel: 'DELIVERED', badge: '✓ OK', changedField: 'ok',
+            html: `<strong>${stepNum}. Delivered (${curNodeName}):</strong> Reached <code>${currentIpDst}${currentDstPort !== '0' ? ':' + currentDstPort : ''}</code>.`
+          });
           delivered = true;
           break;
         }
 
-        // Firewall FORWARD check on GW (when not originating from GW)
+        // 3) Firewall FORWARD check on GW
         if (curNodeName === 'GW' && src !== 'GW') {
-          const defaultPol = state.fwPolicy.forward || 'drop';
-          let fwVerdict = defaultPol;
+          let fwVerdict = state.fwPolicy.forward || 'drop';
           let matchedFw = null;
           for (const r of state.fwRules.filter(x => x.chain === 'forward')) {
             const sExpr = resolveAddrExpr(r.src, sol);
             const dExpr = resolveAddrExpr(r.dst, sol);
             const srcOk = r.src === 'any' || (r.src === 'internet' && src === 'External') || ipMatchesExpr(currentIpSrc, sExpr);
             const dstOk = r.dst === 'any' || r.dst === 'GW_ANY_OR_EXT' || (r.dst === 'internet' && dstRaw === 'External') || ipMatchesExpr(currentIpDst, dExpr);
-            const protoOk = r.proto === 'any' || (r.proto === proto && (!r.dport || r.dport.split(',').includes(currentPort)));
-            if (srcOk && dstOk && protoOk) {
-              fwVerdict = r.action;
-              matchedFw = r;
-              break;
-            }
+            const protoOk = r.proto === 'any' || (r.proto === proto && (!r.dport || r.dport.split(',').includes(currentDstPort)));
+            if (srcOk && dstOk && protoOk) { fwVerdict = r.action; matchedFw = r; break; }
           }
           if (fwVerdict === 'accept') {
-            steps.push({ ok: true, msg: `<strong>${stepNum++}. GW nftables (FORWARD):</strong> <code>ACCEPT</code> ${matchedFw ? `by rule (<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy accept)'}.` });
+            push({
+              kind: 'fw_accept', node: 'GW', duration: 850,
+              eventLabel: 'FW ACCEPT', badge: 'ALLOW', changedField: 'ok',
+              html: `<strong>${stepNum}. GW nftables (FORWARD):</strong> <code>ACCEPT</code> ${matchedFw ? `(<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy)'}.`
+            });
           } else {
-            steps.push({ ok: false, msg: `<strong>${stepNum++}. GW nftables (FORWARD):</strong> <code>DROP</code> ${matchedFw ? `by rule (<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy drop)'}.` });
+            push({
+              kind: 'fw_drop', ok: false, node: 'GW', duration: 1000,
+              eventLabel: 'FW DROP', badge: 'DROP', changedField: 'drop',
+              html: `<strong>${stepNum}. GW nftables (FORWARD):</strong> <code>DROP</code> ${matchedFw ? `(<em>${escapeHtml(matchedFw.comment || '')}</em>)` : '(default policy drop)'}.`
+            });
             blocked = true;
             break;
           }
         }
 
-        // Check if destination is directly connected on this node
+        // 4) Routing lookup
         const connectedIf = curNd.ifaces.find(i => {
           const sub = IPUtils.parseCidr(`${i.netIp}/${i.cidr}`);
           const dip = IPUtils.ipToInt(currentIpDst);
@@ -4789,9 +5313,8 @@
           outIf = connectedIf;
           const targetEntry = Object.entries(sol.nodeMap).find(([, n]) => n.ifaces.some(i => i.ip === currentIpDst));
           nextHopNode = targetEntry ? targetEntry[0] : currentDstNode;
-          routeInfo = `directly connected on <code>${connectedIf.name}</code>${connectedIf.vlanId ? ` (VLAN ${connectedIf.vlanId})` : ''}`;
+          routeInfo = `directly connected on <code>${connectedIf.name}</code>`;
         } else {
-          // Longest prefix match
           const matchingRoutes = curNd.routes
             .map(r => {
               const p = r.type === 'default'
@@ -4805,60 +5328,260 @@
             .sort((a, b) => b.cidr - a.cidr);
 
           if (!matchingRoutes.length) {
-            steps.push({ ok: false, msg: `<strong>${stepNum++}. Routing Drop (${curNodeName}):</strong> No matching route for <code>${currentIpDst}</code> (Destination Net Unreachable).` });
+            push({
+              kind: 'fw_drop', ok: false, node: curNodeName, duration: 950,
+              eventLabel: 'NO ROUTE', badge: 'UNREACH', changedField: 'drop',
+              html: `<strong>${stepNum}. Routing Drop (${curNodeName}):</strong> No route to <code>${currentIpDst}</code>.`
+            });
             blocked = true;
             break;
           }
-
           const best = matchingRoutes[0].r;
           outIf = curNd.ifaces.find(i => i.name === best.dev) || curNd.ifaces[0];
           const nextIp = best.gw || currentIpDst;
           const nextEntry = Object.entries(sol.nodeMap).find(([, n]) => n.ifaces.some(i => i.ip === nextIp));
           nextHopNode = nextEntry ? nextEntry[0] : null;
-          routeInfo = `matched <code>${best.target}</code> → via <code>${best.gw || best.dev}</code> (out <code>${best.dev || outIf?.name || '-'}</code>${outIf?.vlanId ? `, VLAN ${outIf.vlanId}` : ''})`;
+          routeInfo = `matched <code>${best.target}</code> → via <code>${best.gw || best.dev}</code> (out <code>${best.dev || outIf?.name || '-'}</code>)`;
         }
 
-        // Check SNAT in POSTROUTING on GW / R1
+        // 5) SNAT check in POSTROUTING
         if (!snatApplied && (curNodeName === 'GW' || curNodeName === 'R1')) {
           const snats = state.natRules
             .filter(r => r.type === 'snat')
             .sort((a, b) => (sol.nodeMap[b.src] ? 1 : 0) - (sol.nodeMap[a.src] ? 1 : 0));
           for (const r of snats) {
-            const targetRouter = getNatRouterName(r);
-            if (targetRouter !== curNodeName) continue;
+            if (getNatRouterName(r) !== curNodeName) continue;
             const sExpr = resolveAddrExpr(r.src, sol);
             const dExpr = resolveAddrExpr(r.dst, sol);
             const srcOk = r.src === 'any' || ipMatchesExpr(currentIpSrc, sExpr);
             const dstOk = r.dst === 'any' || (r.dst === 'internet' && (dstRaw === 'External' || !sol.nodeMap[currentDstNode] || nextHopNode === 'External')) || ipMatchesExpr(currentIpDst, dExpr);
             if (srcOk && dstOk) {
+              const oldSrc = currentIpSrc;
               const snatIp = resolveAddrExpr(r.toTarget, sol) || r.toTarget;
-              steps.push({
-                ok: true,
-                msg: `<strong>${stepNum++}. ${curNodeName} POSTROUTING (SNAT):</strong> Rewrote src <code>${currentIpSrc}</code> → <code>${snatIp}</code>. <em>${escapeHtml(r.comment || '')}</em>`
-              });
               currentIpSrc = snatIp;
               snatApplied = true;
+              push({
+                kind: 'snat', node: curNodeName, duration: 1050,
+                eventLabel: 'SNAT', badge: 'SNAT', changedField: 'src',
+                html: `<strong>${stepNum}. ${curNodeName} POSTROUTING (SNAT):</strong> <code>${oldSrc}</code> → <code>${snatIp}</code>. <em>${escapeHtml(r.comment || '')}</em>`
+              });
               break;
             }
           }
         }
 
-        if (!nextHopNode) {
-          steps.push({ ok: false, msg: `<strong>${stepNum++}. Next-Hop Error (${curNodeName}):</strong> ${routeInfo}, but next-hop node not found in topology.` });
+        if (!nextHopNode || !sol.nodeMap[nextHopNode]) {
+          push({
+            kind: 'fw_drop', ok: false, node: curNodeName, duration: 900,
+            eventLabel: 'DROP', badge: 'ERR', changedField: 'drop',
+            html: `<strong>${stepNum}. Next-Hop Error (${curNodeName}):</strong> ${routeInfo}, next-hop node missing.`
+          });
           blocked = true;
           break;
         }
 
-        steps.push({ ok: true, msg: `<strong>${stepNum++}. Forward (${curNodeName} → ${nextHopNode}):</strong> ${routeInfo}.` });
+        const nextNd = sol.nodeMap[nextHopNode];
+        const inIf = nextNd.ifaces.find(i => i.lanId === outIf?.lanId) || nextNd.ifaces[0];
+
+        // 6) Egress node -> Switch / L2 Cloud -> Ingress node (with VLAN tag animations!)
+        const isL2Cloud = outIf?.switchId === 'InternetL2' || inIf?.switchId === 'InternetL2';
+
+        if (isL2Cloud) {
+          currentVlan = null;
+          push({
+            kind: 'move', node: 'InternetL2', fromPos: posOf(curNodeName), toPos: posOf('InternetL2'), duration: 750,
+            eventLabel: 'L2 CLOUD', badge: 'L2',
+            html: `<strong>${stepNum}. ${curNodeName} → L2 Cloud:</strong> ${routeInfo}.`
+          });
+          push({
+            kind: 'move', node: nextHopNode, fromPos: posOf('InternetL2'), toPos: posOf(nextHopNode), duration: 750,
+            eventLabel: 'TRANSIT', badge: '',
+            html: `<strong>${stepNum}. L2 Cloud → ${nextHopNode}:</strong> Arriving on <code>${inIf?.name || 'eth0'}</code>.`
+          });
+        } else {
+          const swA = outIf?.switchId;
+          const swB = inIf?.switchId;
+          const egressTagged = !!(outIf?.isTrunk && outIf?.vlanId > 0);
+          const ingressTagged = !!(inIf?.isTrunk && inIf?.vlanId > 0);
+          const vid = outIf?.vlanId || inIf?.vlanId || 0;
+
+          if (egressTagged) {
+            currentVlan = vid;
+            push({
+              kind: 'vlan_tag', node: curNodeName, duration: 750,
+              eventLabel: `+TAG ${vid}`, badge: `802.1Q ${vid}`, changedField: 'vlan',
+              html: `<strong>${stepNum}. ${curNodeName} (${outIf.name}):</strong> Sub-interface adds <strong>802.1Q Tag ${vid}</strong>.`
+            });
+          } else {
+            currentVlan = null;
+          }
+
+          if (swA && lastTopoPos[swA]) {
+            push({
+              kind: 'move', node: swA, fromPos: posOf(curNodeName), toPos: posOf(swA), duration: 700,
+              eventLabel: 'TO SWITCH', badge: currentVlan ? `VID ${currentVlan}` : 'UNTAG',
+              html: `<strong>${stepNum}. ${curNodeName} → ${swA}:</strong> ${egressTagged ? `Tagged VLAN ${vid}` : 'Untagged frame'} (${routeInfo}).`
+            });
+
+            if (!egressTagged && vid > 0 && sol.switchNeedsVlan[swA]) {
+              currentVlan = vid;
+              push({
+                kind: 'vlan_tag', node: swA, duration: 750,
+                eventLabel: `+TAG ${vid}`, badge: `+TAG ${vid}`, changedField: 'vlan',
+                html: `<strong>${stepNum}. ${swA} (Access PVID ${vid}):</strong> Switch adds <strong>802.1Q Tag ${vid}</strong> inside VLAN fabric.`
+              });
+            }
+
+            if (swB && swA !== swB && lastTopoPos[swB]) {
+              const swPath = findSwitchPath(swA, swB);
+              for (let k = 0; k < swPath.length - 1; k++) {
+                push({
+                  kind: 'move', node: swPath[k + 1], fromPos: posOf(swPath[k]), toPos: posOf(swPath[k + 1]), duration: 800,
+                  eventLabel: 'TRUNK', badge: currentVlan ? `TRUNK ${currentVlan}` : 'TRUNK',
+                  html: `<strong>${stepNum}. ${swPath[k]} ⇄ ${swPath[k + 1]}:</strong> Traversing <strong>802.1Q inter-switch trunk</strong>${currentVlan ? ` (VID ${currentVlan})` : ''}.`
+                });
+              }
+            }
+
+            const exitSw = (swB && lastTopoPos[swB]) ? swB : swA;
+            if (!ingressTagged && currentVlan !== null) {
+              const stripped = currentVlan;
+              currentVlan = null;
+              push({
+                kind: 'vlan_untag', node: exitSw, duration: 750,
+                eventLabel: `-TAG ${stripped}`, badge: `-TAG ${stripped}`, changedField: 'vlan',
+                html: `<strong>${stepNum}. ${exitSw} (Access Egress):</strong> Switch removes <strong>802.1Q Tag ${stripped}</strong> → untagged frame to ${nextHopNode}.`
+              });
+            }
+
+            push({
+              kind: 'move', node: nextHopNode, fromPos: posOf(exitSw), toPos: posOf(nextHopNode), duration: 700,
+              eventLabel: 'ARRIVE', badge: currentVlan ? `VID ${currentVlan}` : 'UNTAG',
+              html: `<strong>${stepNum}. ${exitSw} → ${nextHopNode}:</strong> Arriving on <code>${inIf?.name || 'eth0'}</code>${currentVlan ? ` (tagged VLAN ${currentVlan})` : ''}.`
+            });
+
+            if (ingressTagged && currentVlan !== null) {
+              const handled = currentVlan;
+              currentVlan = null;
+              push({
+                kind: 'vlan_untag', node: nextHopNode, duration: 700,
+                eventLabel: `RX .${handled}`, badge: `-TAG ${handled}`, changedField: 'vlan',
+                html: `<strong>${stepNum}. ${nextHopNode} (${inIf.name}):</strong> Sub-interface strips <strong>802.1Q Tag ${handled}</strong> for L3 processing.`
+              });
+            }
+          } else {
+            push({
+              kind: 'move', node: nextHopNode, fromPos: posOf(curNodeName), toPos: posOf(nextHopNode), duration: 850,
+              eventLabel: 'FORWARD', badge: '',
+              html: `<strong>${stepNum}. ${curNodeName} → ${nextHopNode}:</strong> ${routeInfo}.`
+            });
+          }
+        }
+
         curNodeName = nextHopNode;
       }
 
       const verdictHtml = delivered
-        ? `<div class="alert alert-ok" style="margin-top:8px;margin-bottom:0;"><strong>✓ RESULT: DELIVERED</strong> — Packet successfully reached <code>${currentIpDst}${currentPort !== '0' ? ':' + currentPort : ''}</code>.</div>`
-        : `<div class="alert alert-err" style="margin-top:8px;margin-bottom:0;"><strong>✕ RESULT: ${blocked ? 'DROPPED / BLOCKED' : 'TTL EXPIRED'}</strong> — Packet did not reach its destination.</div>`;
+        ? `<div class="alert alert-ok" style="margin-top:8px;margin-bottom:0;"><strong>✓ DELIVERED</strong> — Reached <code>${currentIpDst}${currentDstPort !== '0' ? ':' + currentDstPort : ''}</code>.</div>`
+        : `<div class="alert alert-err" style="margin-top:8px;margin-bottom:0;"><strong>✕ ${blocked ? 'DROPPED / BLOCKED' : 'TTL EXPIRED'}</strong> — Packet did not reach its destination.</div>`;
 
-      document.getElementById('trace-output').innerHTML =
-        steps.map(s => `<div class="trace-step ${s.ok ? 'ok' : 'drop'}">${s.msg}</div>`).join('') + verdictHtml;
+      return { events, verdictHtml };
+    }
+
+    function renderSimTraceList() {
+      const trace = document.getElementById('trace-output');
+      if (!trace) return;
+      trace.innerHTML = simState.events.map((ev, i) => {
+        const cls = !ev.ok ? 'drop'
+          : (ev.kind === 'dnat' || ev.kind === 'snat') ? 'nat'
+          : (ev.kind === 'vlan_tag' || ev.kind === 'vlan_untag') ? 'vlan'
+          : 'ok';
+        return `<div class="trace-step ${cls}" id="sim-step-${i}" onclick="stopSimLoop();jumpToSimStep(${i})">${ev.html}</div>`;
+      }).join('') + simState.verdictHtml;
+    }
+
+    function updateSimHudAndList(idx) {
+      const ev = simState.events[idx];
+      if (!ev) return;
+
+      const counter = document.getElementById('sim-step-counter');
+      if (counter) counter.textContent = `${idx + 1} / ${simState.events.length}`;
+
+      const badge = document.getElementById('sim-hud-event');
+      if (badge) {
+        badge.textContent = ev.eventLabel;
+        badge.className = 'pill ' + (!ev.ok ? 'pill-rose'
+          : (ev.kind === 'dnat' || ev.kind === 'snat') ? 'pill-amber'
+          : (ev.kind === 'vlan_tag' || ev.kind === 'vlan_untag') ? 'pill-purple'
+          : (ev.kind === 'fw_accept' || ev.kind === 'deliver') ? 'pill-green'
+          : 'pill-blue');
+      }
+
+      document.getElementById('sim-hud-src').textContent = `${ev.srcIp}${ev.srcPort !== '0' ? ':' + ev.srcPort : ''}`;
+      document.getElementById('sim-hud-dst').textContent = `${ev.dstIp}${ev.dstPort !== '0' ? ':' + ev.dstPort : ''}`;
+      document.getElementById('sim-hud-vlan').textContent = ev.vlanTag ? `VID ${ev.vlanTag} (802.1Q)` : 'Untagged';
+      document.getElementById('sim-hud-proto').textContent = `${ev.proto} @ ${ev.node}`;
+
+      const clear = (id) => { const el = document.getElementById(id); if (el) el.className = 'sim-hud-cell'; return el; };
+      const sCell = clear('sim-hud-src-cell');
+      const dCell = clear('sim-hud-dst-cell');
+      const vCell = clear('sim-hud-vlan-cell');
+      const pCell = clear('sim-hud-proto-cell');
+      if (ev.changedField === 'src' && sCell) sCell.classList.add('flash-nat');
+      if (ev.changedField === 'dst' && dCell) dCell.classList.add('flash-nat');
+      if (ev.changedField === 'vlan' && vCell) vCell.classList.add('flash-vlan');
+      if (ev.changedField === 'drop' && pCell) pCell.classList.add('flash-drop');
+      if (ev.changedField === 'ok' && pCell) pCell.classList.add('flash-ok');
+
+      document.querySelectorAll('#trace-output .trace-step').forEach((el, i) => {
+        el.classList.toggle('active', i === idx);
+      });
+      const activeEl = document.getElementById(`sim-step-${idx}`);
+      if (activeEl) activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function drawSimFrame(idx, t) {
+      const layer = document.getElementById('packet-anim-layer');
+      const ev = simState.events[idx];
+      if (!layer || !ev) return;
+
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const x = ev.fromPos.x + (ev.toPos.x - ev.fromPos.x) * ease;
+      const y = ev.fromPos.y + (ev.toPos.y - ev.fromPos.y) * ease;
+
+      const color = !ev.ok ? '#f43f5e'
+        : (ev.kind === 'dnat' || ev.kind === 'snat') ? '#f59e0b'
+        : (ev.kind === 'vlan_tag' || ev.kind === 'vlan_untag') ? '#a78bfa'
+        : (ev.kind === 'fw_accept' || ev.kind === 'deliver') ? '#10b981'
+        : '#38bdf8';
+
+      const isEventBurst = ev.kind !== 'move' && ev.kind !== 'origin';
+      let svg = '';
+
+      if (isEventBurst) {
+        svg += `<circle class="sim-burst" cx="${x}" cy="${y}" r="22" fill="none" stroke="${color}" stroke-width="3.5" />`;
+      }
+
+      // Main packet envelope/pill
+      svg += `<g transform="translate(${x}, ${y})">`;
+      svg += `<circle r="13" fill="${color}" stroke="#0b1120" stroke-width="2.5" />`;
+      svg += `<text y="4.5" text-anchor="middle" fill="#0b1120" font-size="11" font-weight="900" font-family="monospace">${!ev.ok ? '✕' : (ev.kind === 'deliver' || ev.kind === 'fw_accept' ? '✓' : 'P')}</text>`;
+
+      // Small VLAN tag indicator attached to the packet when tagged
+      if (ev.vlanTag) {
+        svg += `<rect x="10" y="-20" width="44" height="16" rx="4" fill="#a78bfa" stroke="#0b1120" stroke-width="1.5" />`;
+        svg += `<text x="32" y="-8.5" text-anchor="middle" fill="#0b1120" font-size="10" font-weight="800" font-family="monospace">V${ev.vlanTag}</text>`;
+      }
+
+      // Floating action badge (SNAT, DNAT, +TAG, -TAG, DROP, ALLOW)
+      if (ev.badge) {
+        const bw = Math.max(46, ev.badge.length * 7.2 + 12);
+        svg += `<rect x="${-bw / 2}" y="-38" width="${bw}" height="18" rx="5" fill="#0b1120" stroke="${color}" stroke-width="1.8" />`;
+        svg += `<text y="-25.5" text-anchor="middle" fill="${color}" font-size="10.5" font-weight="800" font-family="monospace">${escapeHtml(ev.badge)}</text>`;
+      }
+      svg += `</g>`;
+
+      layer.innerHTML = svg;
     }
 
     // ==================== VERIFICATION COMMANDS ====================
@@ -5039,6 +5762,7 @@
       document.getElementById('exercise-select').value = key;
       renderPart0();
       renderEditors();
+      resetPacketSim(true);
       solveAll();
     }
 
@@ -5312,7 +6036,7 @@
     solveAll();
 
     const savedTab = localStorage.getItem(STORAGE_KEYS.tab);
-    const validTabs = ['tab-part0', 'tab-vlsm', 'tab-topo', 'tab-nodes', 'tab-nft', 'tab-verify'];
+    const validTabs = ['tab-part0', 'tab-vlsm', 'tab-nodes', 'tab-nft', 'tab-topo'];
     const savedTabIsAvailable = savedTab !== 'tab-part0' || !document.getElementById('part0-tab-btn').disabled;
     switchTab(validTabs.includes(savedTab) && savedTabIsAvailable ? savedTab : 'tab-part0');
   </script>
